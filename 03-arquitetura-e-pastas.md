@@ -1,0 +1,91 @@
+# Arquitetura e organização de pastas
+
+## Direção
+
+Aplicação única com módulos por funcionalidade. A interface chama serviços de aplicação, que utilizam repositórios para persistência. Regras puras de planejamento ficam independentes de Vue e do fornecedor de banco. A estrutura abaixo é proposta para implementação futura.
+
+## Estrutura proposta
+
+~~~text
+planejador-estudos-ti/
+├── docs/
+│   ├── 01-requisitos-e-regras.md
+│   ├── 02-especificacao-tecnica.md
+│   └── 03-arquitetura-e-pastas.md
+├── src/
+│   ├── app/
+│   │   ├── router/
+│   │   └── stores/
+│   ├── modules/
+│   │   ├── plans/
+│   │   ├── subjects/
+│   │   ├── scheduling/
+│   │   ├── study-sessions/
+│   │   ├── reviews/
+│   │   └── dashboard/
+│   ├── shared/
+│   │   ├── components/
+│   │   ├── composables/
+│   │   ├── types/
+│   │   └── utils/
+│   ├── infrastructure/
+│   │   └── supabase/
+│   ├── App.vue
+│   └── main.ts
+├── supabase/
+│   ├── migrations/
+│   └── seed.sql
+├── tests/
+│   ├── unit/
+│   └── integration/
+├── public/
+├── package.json
+├── vite.config.ts
+└── README.md
+~~~
+
+## Organização interna
+
+Cada módulo pode conter views, components, services, repositories e types conforme a necessidade. Criar somente pastas utilizadas. Componentes compartilhados entram em shared quando houver reutilização concreta.
+
+- plans — criação, edição, seleção e arquivo de planos.
+- subjects — disciplinas, tópicos e prioridades.
+- scheduling — cálculo do ciclo, previsão e reorganização.
+- study-sessions — cronômetro, registros manuais e histórico.
+- reviews — agendamento e acompanhamento de revisões.
+- dashboard — consultas e indicadores agregados.
+- infrastructure/supabase — inicialização do cliente e adaptadores de persistência.
+
+## Dados e relacionamentos
+
+- study_plans — proprietário, nome, data da prova e estado.
+- subjects — disciplina do plano, peso e dificuldade.
+- topics — tópicos da disciplina.
+- weekly_availability — minutos disponíveis por plano e dia da semana.
+- cycle_items — ordem, duração, estado e referência ao tópico.
+- study_sessions — tempo real, tipo, data, tópico, bloco opcional e contagens opcionais.
+- reviews — tópico, sessão de origem, intervalo, vencimento e estado.
+- timer_state — estado do cronômetro ativo por usuário.
+
+Identificadores de usuários são associados às contas do serviço de autenticação. O histórico de sessões permanece separado dos blocos pendentes. Arquivar um plano preserva seus registros.
+
+## Responsabilidades e fluxo
+
+1. A página recebe a ação do usuário e valida os campos.
+2. O serviço de planejamento calcula a distribuição a partir de pesos, dificuldades e disponibilidade.
+3. O repositório persiste o ciclo e suas alterações de forma consistente.
+4. Ao finalizar um estudo, registrar o tempo real e criar revisões solicitadas sem duplicação.
+5. O painel consulta os registros concluídos e calcula os indicadores.
+
+## Testes prioritários
+
+- Distribuição com capacidade zero, pesos distintos e disponibilidade reduzida.
+- Sessão parcial com manutenção ou encerramento do restante.
+- Revisão sem duplicação após repetição da gravação.
+- Reorganização sem alteração do histórico.
+- Acesso aos dados da mesma conta em dois navegadores.
+- Exportação e restauração de uma cópia de teste.
+
+## Evolução
+
+Adicionar modelos de editais e importação de listas em módulos próprios quando houver uso validado. Manter resolução de questões, processamento de PDF e recursos de IA fora do MVP. Caso surja necessidade de processamento no servidor, avaliar uma função hospedada ou um backend dedicado conforme custo e volume.

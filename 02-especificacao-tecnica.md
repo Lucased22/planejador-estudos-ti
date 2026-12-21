@@ -1,0 +1,75 @@
+# Especificação técnica — Stack e operação
+
+## Decisão
+
+Aplicação web responsiva em Vue 3 e TypeScript, compilada com Vite e publicada como arquivos estáticos no Cloudflare Pages. Supabase Free fornece PostgreSQL e acesso por API com autenticação. A combinação elimina a necessidade de manter um servidor PHP para este MVP e pode operar sem mensalidade dentro das cotas gratuitas. O domínio fornecido pelo serviço é suficiente. Não há garantia de gratuidade ilimitada ou permanente.
+
+## Banco recomendado
+
+PostgreSQL hospedado no Supabase. Os dados possuem relações claras entre planos, disciplinas, tópicos, blocos, sessões e revisões. O modelo relacional facilita consultas e relatórios. O plano gratuito consultado oferece 500 MB por projeto, 5 GB de transferência de saída e pausa por baixa atividade durante uma semana. Os limites podem mudar. O banco local de cada navegador não atende à sincronização entre dispositivos.
+
+Neon também oferece PostgreSQL gratuito e é uma alternativa viável. A escolha do Supabase reúne banco e autenticação na mesma plataforma. SQLite é útil para desenvolvimento local, mas exigiria um serviço central adicional para acesso simultâneo por dispositivos.
+
+## Componentes
+
+| Componente | Escolha | Papel |
+|---|---|---|
+| Interface | Vue 3, TypeScript e Vite | Páginas responsivas e compilação estática |
+| Navegação | Vue Router | Rotas das telas |
+| Estado | Pinia | Sessão e estado compartilhado de interface |
+| Dados | Supabase JS e PostgreSQL | Persistência central e consultas |
+| Identificação | Supabase Auth | Conta pessoal e acesso entre dispositivos |
+| Gráficos | Chart.js | Indicadores simples |
+| Testes | Vitest e Vue Test Utils | Regras e componentes |
+| Hospedagem | Cloudflare Pages Free | Publicação estática com endereço fornecido |
+
+Não foi escolhido Laravel nesta versão porque uma aplicação PHP em produção exigiria hospedagem de execução adicional. Se o produto crescer e precisar de processamento no servidor, reavaliar essa decisão.
+
+## Fluxo de dados
+
+Navegador → aplicação Vue → serviço de dados da aplicação → API do Supabase → PostgreSQL. O planejamento é uma função determinística compartilhada pela interface e executada no navegador. A persistência de alterações relacionadas deve ser atômica, usando operação transacional no banco quando necessário. A propriedade dos dados deve ser aplicada na camada de dados hospedada.
+
+## Ambiente e publicação
+
+- Desenvolvimento local com Node.js em versão LTS compatível com o Vite e gerenciador npm.
+- Manter migrações SQL versionadas e ambientes local e hospedado identificados.
+- Compilar a aplicação com npm run build e publicar a saída dist no Cloudflare Pages.
+- Configurar a navegação de aplicação de página única para que links internos funcionem ao recarregar.
+- Usar o endereço gratuito fornecido. Nenhum serviço pago é necessário para o escopo previsto.
+
+## Operação e limites
+
+O Supabase Free pode pausar projetos com baixa atividade. A retomada pode exigir ação no painel e causar indisponibilidade temporária. O plano gratuito não inclui backups automáticos diários. Manter exportações pessoais periódicas e cópias lógicas do banco fora do serviço. Testar a restauração em ambiente separado. As exportações da aplicação cobrem dados de estudo; contas e configuração do serviço exigem procedimento próprio.
+
+O MVP depende de conexão com a internet para sincronizar. Exibir estado de gravação e avisar sobre falhas. Não prometer edição offline. Recarregar dados ao retornar à aplicação e tratar conflitos de edição entre dispositivos com controle de versão do registro.
+
+## Fontes consultadas em 21/12/2026
+
+- [Preços e limites do Supabase](https://supabase.com/pricing)
+- [Pausa de projetos gratuitos](https://supabase.com/docs/guides/platform/free-project-pausing)
+- [Backups do banco](https://supabase.com/docs/guides/platform/backups)
+- [Integração Vue e Supabase](https://supabase.com/docs/guides/getting-started/quickstarts/vue)
+- [Cloudflare Pages e Vue](https://developers.cloudflare.com/pages/framework-guides/deploy-a-vue-site/)
+- [Plano gratuito do Neon](https://neon.com/docs/introduction/plans)
+
+## Decisão de hospedagem e controle de custos
+
+**Decisão confirmada** — usar Cloudflare Pages Free para hospedar a interface estática e Supabase Free para PostgreSQL, autenticação e API. A URL pública será fornecida pelo Pages em um endereço *.pages.dev. Vercel não integra a arquitetura escolhida.
+
+### Política de custo zero
+
+- Manter ambos os serviços exclusivamente em planos gratuitos. Não contratar domínio próprio, planos pagos, créditos ou períodos de teste com renovação paga.
+- Publicar somente arquivos estáticos no Pages. A documentação consultada informa requisições estáticas gratuitas e ilimitadas. Pages Functions e Workers têm cotas próprias e podem gerar cobrança no plano pago. Eles ficam fora do MVP.
+- O Pages Free possui limites de compilação e tamanho de arquivos. Consultar os limites vigentes antes de mudar a forma de publicação.
+- O Supabase Free oferece 500 MB de banco por projeto e 5 GB de transferência de saída segundo a consulta de 21/12/2026. Projetos com baixa atividade podem ser pausados. Os limites e termos podem mudar.
+- Acompanhar o consumo de banco e transferência no painel. Ao se aproximar de uma cota, revisar o uso, reduzir consultas ou suspender a funcionalidade afetada. Qualquer migração paga depende de decisão explícita do proprietário.
+- Não habilitar complementos pagos nem alterar o plano automaticamente. Uma interrupção temporária é aceitável caso o limite gratuito impeça a operação.
+- Manter exportações periódicas e testar a recuperação. O plano gratuito do Supabase não inclui backups automáticos diários.
+
+### Referências de custo
+
+- [Requisições estáticas e Functions](https://developers.cloudflare.com/pages/functions/pricing/)
+- [Limites do Pages](https://developers.cloudflare.com/pages/platform/limits/)
+- [Planos e preços do Workers](https://developers.cloudflare.com/workers/platform/pricing/)
+- [Planos do Supabase](https://supabase.com/pricing)
+- [Backups no Supabase Free](https://supabase.com/kb/faqs/platform/free-plan-backups)
