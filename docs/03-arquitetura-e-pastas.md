@@ -9,6 +9,8 @@ Aplicação única com módulos por funcionalidade. A interface chama serviços 
 ~~~text
 planejador-estudos-ti/
 ├── docs/
+│   ├── adr/
+│   ├── agents/
 │   ├── 01-requisitos-e-regras.md
 │   ├── 02-especificacao-tecnica.md
 │   └── 03-arquitetura-e-pastas.md
@@ -41,6 +43,7 @@ planejador-estudos-ti/
 ├── public/
 ├── package.json
 ├── vite.config.ts
+├── AGENTS.md
 └── README.md
 ~~~
 
