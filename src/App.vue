@@ -1,0 +1,42 @@
+<script setup lang="ts">
+import { useRouter } from 'vue-router';
+import { useAuthStore } from '@/app/stores/useAuthStore';
+
+const authStore = useAuthStore();
+const router = useRouter();
+
+async function handleSignOut() {
+  try {
+    await authStore.signOut();
+    await router.push({ name: 'login' });
+  } catch {
+    // O erro já fica visível no estado da loja.
+  }
+}
+</script>
+
+<template>
+  <a href="#conteudo-principal" class="skip-link">Pular para o conteúdo principal</a>
+
+  <header v-if="authStore.isAuthenticated" class="app-header">
+    <div class="app-header__inner">
+      <RouterLink to="/" class="app-brand">Planejador de Estudos TI</RouterLink>
+      <nav class="app-nav" aria-label="Navegação principal">
+        <RouterLink to="/" class="app-nav__link">Início</RouterLink>
+        <RouterLink to="/perfil" class="app-nav__link">Perfil</RouterLink>
+        <button
+          type="button"
+          class="button button--secondary"
+          :disabled="authStore.loading"
+          @click="handleSignOut"
+        >
+          Sair
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="conteudo-principal" class="page-container">
+    <RouterView />
+  </main>
+</template>

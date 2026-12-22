@@ -1,0 +1,52 @@
+import { createRouter, createWebHistory } from 'vue-router';
+import { useAuthStore } from '@/app/stores/useAuthStore';
+import LoginView from '@/modules/auth/views/LoginView.vue';
+import ProfileView from '@/modules/auth/views/ProfileView.vue';
+import HomeView from '@/app/views/HomeView.vue';
+
+const router = createRouter({
+  history: createWebHistory(),
+  routes: [
+    {
+      path: '/entrar',
+      name: 'login',
+      component: LoginView,
+      meta: { requiresGuest: true },
+    },
+    {
+      path: '/',
+      name: 'home',
+      component: HomeView,
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/perfil',
+      name: 'profile',
+      component: ProfileView,
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/:pathMatch(.*)*',
+      redirect: '/',
+    },
+  ],
+});
+
+router.beforeEach(async (to) => {
+  const authStore = useAuthStore();
+  if (!authStore.initialized) {
+    await authStore.initialize();
+  }
+
+  if (to.meta.requiresAuth && !authStore.isAuthenticated) {
+    return { name: 'login' };
+  }
+
+  if (to.meta.requiresGuest && authStore.isAuthenticated) {
+    return { name: 'home' };
+  }
+
+  return true;
+});
+
+export default router;
