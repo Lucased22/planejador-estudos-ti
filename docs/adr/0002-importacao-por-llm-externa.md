@@ -1,0 +1,3 @@
+# Importação de Modelo de plano por LLM externa, sem integração de IA
+
+O MVP não chama serviços de IA nem lê PDF, porque ambos estão fora do escopo (`AGENTS.md`) e exigiriam chave de API, backend ou cota paga (`RNF02`). O sistema oferece um prompt padrão para o usuário copiar e colar em qualquer LLM externa, e importa só o JSON resultante, validado de forma estrita (`RN14`). Como a saída de uma LLM não é confiável, nada é gravado sem prévia e confirmação. Alternativa descartada: chamar uma API de IA a partir do app, o que exigiria guardar a chave em um backend. Consequência: a cópia e a colagem são manuais, mas trocar de LLM não exige mudança no sistema.

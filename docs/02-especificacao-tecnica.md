@@ -29,9 +29,27 @@ Não foi escolhido Laravel nesta versão porque uma aplicação PHP em produçã
 
 Navegador → aplicação Vue → serviço de dados da aplicação → API do Supabase → PostgreSQL. O planejamento é uma função determinística compartilhada pela interface e executada no navegador. A persistência de alterações relacionadas deve ser atômica, usando operação transacional no banco quando necessário. A propriedade dos dados deve ser aplicada na camada de dados hospedada.
 
+### Consistência das gravações
+
+- Identificadores de sessões, revisões e conclusões de tópico são UUIDs gerados no navegador; repetir a mesma gravação não cria registros novos. Revisões são únicas por tópico, intervalo e conclusão.
+- Finalizar sessão, criar plano com disciplinas e tópicos, concluir tópico e refazer a volta são funções transacionais no PostgreSQL chamadas por RPC (ver `docs/adr/0001-escritas-criticas-em-funcoes-transacionais.md`). O restante usa a API comum protegida por RLS.
+- Registros editáveis têm coluna de versão. Gravação com versão desatualizada é recusada; a interface avisa que o item foi alterado em outro dispositivo e recarrega, sem mesclagem automática.
+
+### Importação de Modelo de plano
+
+- Leitura, limpeza da marcação de bloco de código e validação são funções puras executadas no navegador, sem serviços externos.
+- O sistema não chama nenhum serviço de IA e não lê PDF (ver `docs/adr/0002-importacao-por-llm-externa.md`).
+- Cada tentativa de criação gera um UUID no navegador, reaproveitado em repetições do botão, para que a mesma importação não crie dois planos.
+
+### Exportação e restauração
+
+- A exportação inclui todos os dados do usuário, inclusive planos arquivados, com o campo `schema_version`.
+- A restauração importa os planos como novos registros na conta conectada. A validação do `RNF08` usa uma conta separada.
+
 ## Ambiente e publicação
 
 - Desenvolvimento local com Node.js em versão LTS compatível com o Vite e gerenciador npm.
+- Supabase local via CLI e Docker Desktop (`supabase start`) para desenvolvimento e testes de integração; o projeto hospedado é usado apenas como produção.
 - Manter migrações SQL versionadas e ambientes local e hospedado identificados.
 - Compilar a aplicação com npm run build e publicar a saída dist no Cloudflare Pages.
 - Configurar a navegação de aplicação de página única para que links internos funcionem ao recarregar.

@@ -1,0 +1,3 @@
+# Escritas críticas em funções transacionais do PostgreSQL
+
+Não há backend próprio, e o cliente Supabase não oferece transações entre várias chamadas à API. Por isso, finalizar sessão (sessão, bloco e cronômetro), concluir tópico (conclusão e revisões), criar plano com disciplinas e tópicos e refazer a volta (substituir blocos pendentes) são funções transacionais no PostgreSQL, chamadas por RPC e sujeitas às mesmas regras de propriedade do RLS. Orquestrar essas escritas no navegador deixaria estado inconsistente quando uma das chamadas falhasse; um backend dedicado violaria a política de custo zero. As regras de planejamento continuam como funções puras no front-end. O banco só garante atomicidade, idempotência e propriedade.

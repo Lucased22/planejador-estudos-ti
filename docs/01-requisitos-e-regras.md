@@ -8,19 +8,21 @@ Aplicação web pessoal para planejar e acompanhar estudos para concursos de TI.
 
 | ID | Requisito | Prioridade |
 |---|---|---|
-| RF01 | Identificar o usuário e recuperar sua sessão em outro dispositivo mediante acesso à mesma conta. | Essencial |
+| RF01 | Identificar o usuário por e-mail e senha e recuperar sua sessão em outro dispositivo mediante acesso à mesma conta. O fuso horário é definido por usuário. | Essencial |
 | RF02 | Criar, editar e arquivar planos com nome e data de prova opcional. Selecionar um plano ativo. | Essencial |
-| RF03 | Cadastrar e editar disciplinas e tópicos por plano, incluindo peso de 1 a 5 e dificuldade de 1 a 3 por disciplina. | Essencial |
-| RF04 | Informar minutos disponíveis por dia da semana e duração preferida dos blocos. | Essencial |
+| RF03 | Cadastrar e editar disciplinas e tópicos por plano, incluindo peso de 1 a 5 (1 pouco cobrado, 3 cobrança média, 5 muito cobrado) e dificuldade de 1 a 3 (1 tenho boa base, 2 base parcial, 3 pouca ou nenhuma base) por disciplina. Disciplina pode ficar sem tópicos no cadastro manual. Marcar tópicos como concluídos ou dispensados. | Essencial |
+| RF04 | Informar minutos disponíveis por dia da semana, uma duração de bloco por plano (de 15 a 240 minutos) e uma duração de revisão (de 10 a 120 minutos). | Essencial |
 | RF05 | Gerar um ciclo ordenado proporcional às prioridades e uma previsão semanal conforme a disponibilidade. | Essencial |
 | RF06 | Exibir a próxima atividade, sua disciplina, tópico, tipo e duração. Permitir reordenar ou pular blocos pendentes. | Essencial |
 | RF07 | Registrar estudo manualmente ou com cronômetro que inicia, pausa e finaliza. Aceitar sessões parciais. | Essencial |
 | RF08 | Classificar sessões como teoria, questões externas, revisão ou simulado e registrar questões respondidas e corretas opcionalmente. | Essencial |
 | RF09 | Oferecer revisões após concluir um tópico, com intervalos iniciais de 1, 7 e 30 dias, editáveis. Listar, concluir, adiar e dispensar revisões. | Essencial |
 | RF10 | Recalcular a previsão dos blocos pendentes quando a disponibilidade ou prioridade mudar, apresentando a nova previsão antes de confirmar. | Essencial |
-| RF11 | Mostrar histórico de sessões e painel com tempo semanal, meta, distribuição por disciplina, acertos e revisões pendentes. | Essencial |
-| RF12 | Permitir editar registros com correção dos totais e exportar os dados pessoais em JSON para cópia local. | Essencial |
-| RF13 | Oferecer modelos editáveis de disciplinas de TI e colagem de listas de tópicos. | Posterior |
+| RF11 | Mostrar histórico de sessões e painel com tempo semanal, meta semanal igual à disponibilidade, distribuição por disciplina, aproveitamento por disciplina, revisões pendentes e sequência de estudos. A semana começa na segunda-feira. | Essencial |
+| RF12 | Permitir editar e apagar sessões com correção dos totais, exportar todos os dados pessoais em JSON e restaurar uma exportação como planos novos. | Essencial |
+| RF13 | Oferecer outros modelos editáveis de disciplinas de TI e colagem de listas de tópicos. | Posterior |
+| RF14 | Oferecer, na criação de plano, o Modelo de plano embutido do edital ANPD 2026, Cargo 4 (`docs/editais/anpd-2026-cargo-4.md`), com disciplinas, tópicos e data da prova preenchidos. Passa pela mesma validação e prévia do RF15. | Essencial |
+| RF15 | Criar plano por importação de Modelo de plano em JSON, colado ou enviado como arquivo `.json`, com validação estrita, lista de erros em português, prévia e confirmação. Oferecer o prompt padrão para copiar e usar em LLM externa, com campos para concurso e cargo (formato em `docs/modelo-de-plano.md`). | Essencial |
 
 ## Requisitos não funcionais
 
@@ -39,13 +41,19 @@ Aplicação web pessoal para planejar e acompanhar estudos para concursos de TI.
 ## Regras de negócio
 
 - RN01 — Cada plano pertence a um usuário. Disciplinas e tópicos pertencem ao plano; o histórico deve manter sua associação ao plano original.
-- RN02 — A disponibilidade é expressa em minutos inteiros de 0 a 1.440 por dia. Exigir ao menos um dia com tempo positivo para gerar o ciclo.
-- RN03 — A prioridade inicial é peso multiplicado pela dificuldade. Distribuir blocos proporcionalmente, assegurando presença das disciplinas ativas ao longo do ciclo e evitando repetições consecutivas quando possível.
-- RN04 — O ciclo guarda uma ordem independente das datas previstas. Se o usuário faltar, continua do próximo bloco pendente. A previsão usa a disponibilidade restante e informa quando o prazo da prova é insuficiente.
-- RN05 — Minutos de revisão contam na capacidade diária. Revisões vencidas ficam visíveis e podem ser adiadas. Não criar uma segunda revisão do mesmo tópico, intervalo e evento de origem ao repetir a gravação.
-- RN06 — Sessão parcial registra o tempo real. O usuário escolhe manter o restante pendente ou encerrar o bloco. Não contabilizar tempo planejado como tempo realizado.
-- RN07 — Alterações no ciclo afetam apenas blocos pendentes. Arquivar um plano preserva sessões e revisões; exclusão definitiva exige ação explícita e confirmação.
-- RN08 — Questões corretas devem ficar entre zero e o total respondido. Aproveitamento é a soma de acertos dividida pela soma de questões respondidas; sem respostas, exibir sem dados.
+- RN02 — A disponibilidade é expressa em minutos inteiros de 0 a 1.440 por dia. Exigir ao menos um dia com tempo positivo para gerar o ciclo. Duração de bloco de 15 a 240 minutos e de revisão de 10 a 120 minutos.
+- RN03 — A prioridade inicial é peso multiplicado pela dificuldade. Distribuir blocos proporcionalmente, com ao menos um bloco por disciplina ativa e sobras pelo método do maior resto. Ordenar a volta por rodízio ponderado suave, desempatando pela ordem de cadastro, evitando repetições consecutivas quando possível. A mesma entrada gera sempre o mesmo ciclo. Com uma única disciplina ativa, repetições seguidas são aceitas.
+- RN04 — O ciclo guarda uma ordem independente das datas previstas. Se o usuário faltar, continua do próximo bloco pendente. Cada volta tem os blocos que cabem na disponibilidade semanal, com ao menos um por disciplina ativa, e uma nova volta é gerada ao concluir a anterior. Pular um bloco o move para o fim da volta. A previsão não divide blocos entre dias e informa quando o prazo da prova é insuficiente, isto é, quando não comporta ao menos um bloco por tópico pendente de cada disciplina.
+- RN05 — Minutos de revisão contam na capacidade diária, com duração padrão de 30 minutos editável por plano. Revisões vencidas ficam visíveis e podem ser adiadas; adiar muda só aquela revisão, e os intervalos seguintes continuam contados da conclusão do tópico. Concluir uma revisão abre o registro de uma sessão do tipo revisão. Reabrir um tópico dispensa suas revisões pendentes; concluí-lo de novo gera novas revisões. Não criar uma segunda revisão do mesmo tópico, intervalo e evento de origem ao repetir a gravação.
+- RN11 — Quando o próximo bloco não cabe na sobra de um dia e a sobra é de 10 minutos ou mais, a previsão sugere um período de questões da disciplina desse bloco. O período de questões não pertence ao ciclo e não o avança.
+- RN12 — Mudar prioridade ou ativar e desativar disciplinas refaz os blocos pendentes da volta atual após confirmação. Mudar a disponibilidade recalcula apenas a previsão; o novo tamanho de volta vale a partir da próxima volta.
+- RN13 — Ao finalizar um cronômetro com mais que o dobro da duração do bloco ou mais de 4 horas, pedir confirmação do tempo real antes de gravar.
+- RN14 — O Modelo de plano é validado de forma estrita antes da criação: versão do formato obrigatória, nome de até 200 caracteres, data da prova opcional, de 1 a 40 disciplinas com peso inteiro de 1 a 5 e dificuldade inteira de 1 a 3, e de 1 a 150 tópicos por disciplina, cada um de até 200 caracteres. Disciplina sem tópicos e nome de disciplina repetido são recusados. Data da prova anterior a hoje gera aviso. Chaves desconhecidas são ignoradas. Todos os erros aparecem em português. A marcação de bloco de código é aceita e removida. Nada é gravado sem prévia e confirmação. A criação grava plano, disciplinas e tópicos de forma atômica e idempotente (`RN05`, `RN09`).
+- RN15 — O sistema não chama serviços de IA nem lê PDF. Oferece um texto de prompt para copiar e importa somente o JSON colado ou enviado (`docs/adr/0002-importacao-por-llm-externa.md`).
+- RN16 — O Modelo de plano é formato de importação e não substitui a Exportação (`RF12`), que inclui sessões e revisões.
+- RN06 — Sessão parcial registra o tempo real. Encerrar o cronômetro antes da duração do bloco exige confirmação. O usuário escolhe manter o restante pendente, como próximo bloco com a duração que falta, ou encerrar o bloco. Não contabilizar tempo planejado como tempo realizado. Sessões sem bloco contam no histórico, mas não avançam o ciclo.
+- RN07 — Alterações no ciclo afetam apenas blocos pendentes. Editar ou apagar uma sessão não altera o bloco vinculado. Arquivar um plano preserva sessões e revisões; exclusão definitiva só vale para planos arquivados, exige digitar o nome do plano e apaga em cascata o que pertence a ele. Restaurar uma exportação nunca sobrescreve dados existentes.
+- RN08 — Questões corretas devem ficar entre zero e o total respondido. Aproveitamento é a soma de acertos dividida pela soma de questões respondidas; sem respostas, exibir sem dados. No painel, disciplinas com menos de 20 questões respondidas aparecem como sem dados.
 - RN09 — Um cronômetro ativo por usuário. Ao retomar em outro dispositivo, recuperar o estado salvo e permitir finalizar. Gravações repetidas não devem duplicar sessões.
 - RN10 — Ao alterar prioridades, mostrar a distribuição proposta. Recomendações por desempenho, se adicionadas depois, devem considerar tamanho da amostra e depender de confirmação.
 
