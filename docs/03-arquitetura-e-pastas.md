@@ -51,6 +51,7 @@ planejador-estudos-ti/
 
 Cada módulo pode conter views, components, services, repositories e types conforme a necessidade. Criar somente pastas utilizadas. Componentes compartilhados entram em shared quando houver reutilização concreta.
 
+- auth — conta (e-mail e senha), sessão e perfil com fuso horário.
 - plans — criação, edição, seleção e arquivo de planos, além da validação e importação do Modelo de plano (função pura).
 - subjects — disciplinas, tópicos e prioridades.
 - scheduling — cálculo do ciclo, previsão e reorganização.

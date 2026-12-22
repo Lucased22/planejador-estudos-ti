@@ -41,7 +41,7 @@ Antes de concluir qualquer tarefa, rode `npm run lint`, `npm run test` e `npm ru
 
 ## Arquitetura
 
-- Módulos por funcionalidade em `src/modules/`: `plans`, `subjects`, `scheduling`, `study-sessions`, `reviews`, `dashboard`.
+- Módulos por funcionalidade em `src/modules/`: `auth` (conta e perfil, incluindo fuso horário), `plans`, `subjects`, `scheduling`, `study-sessions`, `reviews`, `dashboard`.
 - Fluxo em camadas: página/componente → serviço de aplicação → repositório → Supabase. Componentes Vue nunca chamam o cliente Supabase diretamente.
 - O cliente Supabase e os adaptadores de persistência ficam só em `src/infrastructure/supabase/`.
 - Regras de planejamento (ciclo, distribuição, previsão, revisões) são **funções puras e determinísticas**, sem dependência de Vue, Pinia ou Supabase, e são a parte mais testada do sistema (`RNF05`).

@@ -97,7 +97,9 @@ async function submitForm() {
       <button type="submit" class="button button--primary" :disabled="authStore.loading">
         {{
           authStore.loading
-            ? 'Salvando...'
+            ? mode === 'signin'
+              ? 'Entrando...'
+              : 'Criando conta...'
             : mode === 'signin'
               ? 'Entrar'
               : 'Criar conta'

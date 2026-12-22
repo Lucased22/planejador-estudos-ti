@@ -55,13 +55,16 @@ describe.skipIf(!SUPABASE_ANON_KEY)('RLS de user_profiles contra Supabase local 
       password: 'senha-segura-123',
     });
 
-    // Usuário B não consegue ler o perfil do Usuário A
-    const readAttempt = await profileRepoB.getByUserId(resultA.user.id);
-    expect(readAttempt).toBeNull();
+    expect(await profileRepoB.getByUserId(resultA.user.id)).toBeNull();
 
-    // Usuário B não consegue alterar o perfil do Usuário A
     await expect(
       profileRepoB.updateTimezone(resultA.user.id, 'UTC', updatedA.version),
     ).rejects.toBeInstanceOf(VersionConflictError);
+
+    const profileAAfterAttack = await createSupabaseProfileRepository(clientA).getByUserId(
+      resultA.user.id,
+    );
+    expect(profileAAfterAttack?.timezone).toBe('America/Recife');
+    expect(profileAAfterAttack?.version).toBe(updatedA.version);
   });
 });

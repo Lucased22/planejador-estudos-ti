@@ -1,16 +1,19 @@
 <script setup lang="ts">
+import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/app/stores/useAuthStore';
 
 const authStore = useAuthStore();
 const router = useRouter();
+const signOutError = ref<string | null>(null);
 
 async function handleSignOut() {
+  signOutError.value = null;
   try {
     await authStore.signOut();
     await router.push({ name: 'login' });
-  } catch {
-    // O erro já fica visível no estado da loja.
+  } catch (err) {
+    signOutError.value = err instanceof Error ? err.message : 'Não foi possível sair da conta.';
   }
 }
 </script>
@@ -37,6 +40,12 @@ async function handleSignOut() {
   </header>
 
   <main id="conteudo-principal" class="page-container">
+    <div v-if="signOutError" class="alert alert--error" role="alert">
+      <span>{{ signOutError }}</span>
+      <button type="button" class="button button--secondary" @click="handleSignOut">
+        Tentar novamente
+      </button>
+    </div>
     <RouterView />
   </main>
 </template>

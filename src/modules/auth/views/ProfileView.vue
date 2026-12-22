@@ -1,11 +1,9 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/app/stores/useAuthStore';
 import { detectBrowserTimezone, getAvailableTimezones } from '@/modules/auth/services/timezone';
 
 const authStore = useAuthStore();
-const router = useRouter();
 
 const selectedTimezone = ref(authStore.profile?.timezone ?? detectBrowserTimezone());
 const feedbackSuccess = ref<string | null>(null);
@@ -38,15 +36,6 @@ async function saveTimezone() {
   } catch (err) {
     feedbackError.value =
       err instanceof Error ? err.message : 'Não foi possível salvar o fuso horário.';
-  }
-}
-
-async function handleSignOut() {
-  try {
-    await authStore.signOut();
-    await router.push({ name: 'login' });
-  } catch (err) {
-    feedbackError.value = err instanceof Error ? err.message : 'Não foi possível sair da conta.';
   }
 }
 </script>
@@ -102,18 +91,5 @@ async function handleSignOut() {
         </button>
       </div>
     </form>
-
-    <hr style="margin: 1.5rem 0; border: none; border-top: 1px solid var(--color-border)" />
-
-    <div class="actions-row">
-      <button
-        type="button"
-        class="button button--danger"
-        :disabled="authStore.loading"
-        @click="handleSignOut"
-      >
-        Sair da conta
-      </button>
-    </div>
   </section>
 </template>
