@@ -4,9 +4,14 @@ import { createClient } from '@supabase/supabase-js';
 import { createSupabaseAuthRepository } from '@/infrastructure/supabase/auth-repository';
 import { createSupabaseProfileRepository } from '@/infrastructure/supabase/profile-repository';
 import { createAuthService, VersionConflictError } from '@/modules/auth/services/auth-service';
+import { assertLocalSupabaseUrl } from './local-supabase-url';
 
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL ?? 'http://127.0.0.1:54321';
 const SUPABASE_ANON_KEY = process.env.VITE_SUPABASE_ANON_KEY ?? '';
+
+if (SUPABASE_ANON_KEY) {
+  assertLocalSupabaseUrl(SUPABASE_URL);
+}
 
 function createIsolatedClient() {
   return createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
