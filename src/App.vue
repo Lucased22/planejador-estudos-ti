@@ -1,11 +1,20 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/app/stores/useAuthStore';
 
 const authStore = useAuthStore();
 const router = useRouter();
 const signOutError = ref<string | null>(null);
+
+watch(
+  () => authStore.isAuthenticated,
+  async (authenticated) => {
+    if (!authenticated && router.currentRoute.value.meta.requiresAuth) {
+      await router.push({ name: 'login' });
+    }
+  },
+);
 
 async function handleSignOut() {
   signOutError.value = null;

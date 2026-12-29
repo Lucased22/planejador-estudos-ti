@@ -27,6 +27,7 @@ export const useAuthStore = defineStore('auth', () => {
       if (!nextUser) {
         profile.value = null;
         profileError.value = null;
+        errorMessage.value = null;
         return;
       }
 
