@@ -11,6 +11,7 @@ export const useAuthStore = defineStore('auth', () => {
   const loading = ref(false);
   const errorMessage = ref<string | null>(null);
   const profileError = ref<string | null>(null);
+  const conflictRemoteTimezone = ref<string | null>(null);
 
   let unsubscribeAuth: (() => void) | null = null;
   let sessionGeneration = 0;
@@ -45,6 +46,7 @@ export const useAuthStore = defineStore('auth', () => {
         profile.value = null;
         profileError.value = null;
         errorMessage.value = null;
+        conflictRemoteTimezone.value = null;
         return;
       }
 
@@ -160,6 +162,7 @@ export const useAuthStore = defineStore('auth', () => {
       user.value = null;
       profile.value = null;
       profileError.value = null;
+      conflictRemoteTimezone.value = null;
     } catch (err) {
       errorMessage.value = err instanceof Error ? err.message : 'Não foi possível sair.';
       throw err;
@@ -179,12 +182,14 @@ export const useAuthStore = defineStore('auth', () => {
 
     loading.value = true;
     errorMessage.value = null;
+    conflictRemoteTimezone.value = null;
     try {
       const updated = await getAuthService().updateTimezone(userId, timezone, expectedVersion);
       if (!isCurrentGeneration(generation, userId)) {
         return;
       }
       profile.value = updated;
+      conflictRemoteTimezone.value = null;
     } catch (err) {
       if (!isCurrentGeneration(generation, userId)) {
         throw err;
@@ -193,6 +198,7 @@ export const useAuthStore = defineStore('auth', () => {
         const reloaded = await getAuthService().ensureProfile(userId);
         if (isCurrentGeneration(generation, userId)) {
           profile.value = reloaded;
+          conflictRemoteTimezone.value = reloaded.timezone;
         }
       }
       errorMessage.value = err instanceof Error ? err.message : 'Não foi possível salvar o fuso horário.';
@@ -209,6 +215,7 @@ export const useAuthStore = defineStore('auth', () => {
     loading,
     errorMessage,
     profileError,
+    conflictRemoteTimezone,
     sessionError,
     isAuthenticated,
     initialize,

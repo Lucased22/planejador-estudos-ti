@@ -12,13 +12,19 @@ const feedbackError = ref<string | null>(null);
 watch(
   () => authStore.profile?.timezone,
   (nextTimezone) => {
-    if (nextTimezone) {
+    if (nextTimezone && !authStore.conflictRemoteTimezone) {
       selectedTimezone.value = nextTimezone;
     }
   },
 );
 
 const availableTimezones = computed(() => getAvailableTimezones(selectedTimezone.value));
+const conflictMessage = computed(() => {
+  if (!authStore.conflictRemoteTimezone) {
+    return null;
+  }
+  return `Este perfil foi alterado em outro dispositivo. O fuso atual é ${authStore.conflictRemoteTimezone}. Confirme novamente para salvar o fuso escolhido.`;
+});
 
 function useBrowserTimezone() {
   selectedTimezone.value = detectBrowserTimezone();
@@ -47,7 +53,11 @@ async function saveTimezone() {
       Conta conectada: <strong>{{ authStore.user?.email }}</strong>
     </p>
 
-    <div v-if="feedbackError" class="alert alert--error" role="alert">
+    <div v-if="conflictMessage" class="alert alert--error" role="alert">
+      <span>{{ conflictMessage }}</span>
+    </div>
+
+    <div v-else-if="feedbackError" class="alert alert--error" role="alert">
       <span>{{ feedbackError }}</span>
       <button type="button" class="button button--secondary" @click="saveTimezone">
         Tentar novamente
@@ -79,7 +89,13 @@ async function saveTimezone() {
 
       <div class="actions-row">
         <button type="submit" class="button button--primary" :disabled="authStore.loading">
-          {{ authStore.loading ? 'Salvando...' : 'Salvar fuso horário' }}
+          {{
+            authStore.loading
+              ? 'Salvando...'
+              : conflictMessage
+                ? 'Confirmar e salvar'
+                : 'Salvar fuso horário'
+          }}
         </button>
         <button
           type="button"

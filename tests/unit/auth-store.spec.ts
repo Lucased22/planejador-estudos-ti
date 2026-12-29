@@ -205,3 +205,43 @@ describe('useAuthStore respostas fora de ordem (RNF04, RNF07)', () => {
   });
 });
 
+describe('useAuthStore conflito de versão (RNF04, RNF06)', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia());
+    getSessionWithProfile.mockReset();
+    onAuthStateChange.mockReset();
+    ensureProfile.mockReset();
+    signIn.mockReset();
+    signOut.mockReset();
+    updateTimezone.mockReset();
+    onAuthStateChange.mockReturnValue(() => {});
+  });
+
+  it('recarrega a versão nova e guarda o fuso remoto sem perder a sessão', async () => {
+    const { VersionConflictError } = await import('@/modules/auth/services/auth-service');
+    getSessionWithProfile.mockResolvedValue({
+      user: authenticatedUser,
+      profile: loadedProfile,
+      profileError: null,
+    });
+    updateTimezone.mockRejectedValue(new VersionConflictError());
+    ensureProfile.mockResolvedValue({
+      ...loadedProfile,
+      timezone: 'America/Recife',
+      version: 2,
+    });
+
+    const { useAuthStore } = await import('@/app/stores/useAuthStore');
+    const store = useAuthStore();
+    await store.initialize();
+
+    await expect(store.updateTimezone('America/Manaus')).rejects.toBeInstanceOf(VersionConflictError);
+
+    expect(store.profile?.timezone).toBe('America/Recife');
+    expect(store.profile?.version).toBe(2);
+    expect(store.conflictRemoteTimezone).toBe('America/Recife');
+    expect(store.user).toEqual(authenticatedUser);
+  });
+});
+
+
