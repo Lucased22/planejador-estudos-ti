@@ -19,7 +19,7 @@ Neon também oferece PostgreSQL gratuito e é uma alternativa viável. A escolha
 | Estado | Pinia | Sessão e estado compartilhado de interface |
 | Dados | Supabase JS e PostgreSQL | Persistência central e consultas |
 | Identificação | Supabase Auth | Conta pessoal e acesso entre dispositivos |
-| Gráficos | Chart.js | Indicadores simples |
+| Gráficos | Chart.js | Indicadores simples; entra com o painel |
 | Testes | Vitest e Vue Test Utils | Regras e componentes |
 | Hospedagem | Cloudflare Pages Free | Publicação estática com endereço fornecido |
 
@@ -49,7 +49,8 @@ Navegador → aplicação Vue → serviço de dados da aplicação → API do Su
 ## Ambiente e publicação
 
 - Desenvolvimento local com Node.js em versão LTS compatível com o Vite e gerenciador npm.
-- Supabase local via CLI e Docker Desktop (`supabase start`) para desenvolvimento e testes de integração; o projeto hospedado é usado apenas como produção.
+- Variáveis públicas em `.env.local` (a partir de `.env.example`): `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`.
+- Supabase local via CLI do projeto e Docker Desktop (`npx supabase start`) para desenvolvimento e testes de integração; o projeto hospedado é usado apenas como produção.
 - Manter migrações SQL versionadas e ambientes local e hospedado identificados.
 - Compilar a aplicação com npm run build e publicar a saída dist no Cloudflare Pages.
 - Configurar a navegação de aplicação de página única para que links internos funcionem ao recarregar.

@@ -2,41 +2,37 @@
 
 ## Direção
 
-Aplicação única com módulos por funcionalidade. A interface chama serviços de aplicação, que utilizam repositórios para persistência. Regras puras de planejamento ficam independentes de Vue e do fornecedor de banco. A estrutura abaixo é proposta para implementação futura.
+Aplicação única com módulos por funcionalidade. A interface chama serviços de aplicação, que utilizam repositórios para persistência. Regras puras de planejamento ficam independentes de Vue e do fornecedor de banco.
 
-## Estrutura proposta
+O código atual cobre `auth` (conta, sessão e perfil com fuso horário), o roteamento e o cliente Supabase. Os demais módulos entram quando houver arquivo para eles.
+
+## Estrutura atual
 
 ~~~text
 planejador-estudos-ti/
 ├── docs/
 │   ├── adr/
 │   ├── agents/
+│   ├── editais/
 │   ├── 01-requisitos-e-regras.md
 │   ├── 02-especificacao-tecnica.md
-│   └── 03-arquitetura-e-pastas.md
+│   ├── 03-arquitetura-e-pastas.md
+│   └── modelo-de-plano.md
 ├── src/
 │   ├── app/
 │   │   ├── router/
-│   │   └── stores/
+│   │   ├── stores/
+│   │   └── views/
 │   ├── modules/
-│   │   ├── plans/
-│   │   ├── subjects/
-│   │   ├── scheduling/
-│   │   ├── study-sessions/
-│   │   ├── reviews/
-│   │   └── dashboard/
-│   ├── shared/
-│   │   ├── components/
-│   │   ├── composables/
-│   │   ├── types/
-│   │   └── utils/
+│   │   └── auth/
 │   ├── infrastructure/
 │   │   └── supabase/
 │   ├── App.vue
-│   └── main.ts
+│   ├── main.ts
+│   └── style.css
 ├── supabase/
 │   ├── migrations/
-│   └── seed.sql
+│   └── config.toml
 ├── tests/
 │   ├── unit/
 │   └── integration/
@@ -44,8 +40,11 @@ planejador-estudos-ti/
 ├── package.json
 ├── vite.config.ts
 ├── AGENTS.md
+├── GLOSSARY.md
 └── README.md
 ~~~
+
+Pastas previstas para o restante do MVP, criadas sob demanda: `src/modules/plans`, `subjects`, `scheduling`, `study-sessions`, `reviews`, `dashboard` e `src/shared/` quando houver reutilização concreta.
 
 ## Organização interna
 
@@ -62,6 +61,7 @@ Cada módulo pode conter views, components, services, repositories e types confo
 
 ## Dados e relacionamentos
 
+- user_profiles — fuso horário e versão do perfil; já existe na migração inicial.
 - study_plans — proprietário, nome, data da prova e estado.
 - subjects — disciplina do plano, peso e dificuldade.
 - topics — tópicos da disciplina.
@@ -87,6 +87,7 @@ Identificadores de usuários são associados às contas do serviço de autentica
 - Sessão parcial com manutenção ou encerramento do restante.
 - Revisão sem duplicação após repetição da gravação.
 - Reorganização sem alteração do histórico.
+- Isolamento de perfil entre dois usuários (RLS); já coberto em `tests/integration/profile-rls.spec.ts`.
 - Acesso aos dados da mesma conta em dois navegadores.
 - Validação do Modelo de plano: marcação de bloco de código, limites, disciplina sem tópicos, nome repetido, chaves desconhecidas, data passada e erros em português.
 - Criação de plano por importação repetida não duplica o plano.

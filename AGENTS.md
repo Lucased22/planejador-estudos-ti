@@ -1,6 +1,6 @@
 # AGENTS.md — Planejador de Estudos TI
 
-Aplicação web pessoal para planejar e acompanhar estudos para concursos de TI, acessível pelo mesmo usuário em vários dispositivos. O projeto está em fase de especificação: ainda não há código.
+Aplicação web pessoal para planejar e acompanhar estudos para concursos de TI, acessível pelo mesmo usuário em vários dispositivos. A especificação do MVP está fechada. O código já cobre o esqueleto Vue, o login com e-mail e senha e o perfil com fuso horário. As demais funcionalidades do MVP ainda serão implementadas. Visão geral para pessoas: `README.md`.
 
 ## Fontes de verdade
 
@@ -11,13 +11,14 @@ Leia antes de qualquer mudança. Em conflito entre código e documento, o docume
 | `docs/01-requisitos-e-regras.md` | Escopo do MVP, requisitos (RF/RNF), regras de negócio (RN) e aceite mínimo |
 | `docs/02-especificacao-tecnica.md` | Stack, fluxo de dados, publicação, limites e política de custo zero |
 | `docs/03-arquitetura-e-pastas.md` | Módulos, estrutura de pastas, entidades e testes prioritários |
-| `GLOSSARY.md` e `docs/adr/` | Vocabulário de domínio e decisões registradas (criados sob demanda) |
+| `GLOSSARY.md` e `docs/adr/` | Vocabulário de domínio e decisões registradas |
+| `README.md` | Resumo do projeto, pastas, funcionalidades e como rodar |
 
 Ao implementar algo ligado a um requisito ou regra, cite o identificador (`RF05`, `RN03`) no commit, no PR ou no teste correspondente. Se uma mudança alterar escopo, regra ou stack, atualize o documento no mesmo PR.
 
 ## Stack
 
-- Vue 3 + TypeScript + Vite, Vue Router, Pinia, Chart.js.
+- Vue 3 + TypeScript + Vite, Vue Router, Pinia, Chart.js (Chart.js entra com o painel).
 - Supabase Free (PostgreSQL, Auth, API) via `@supabase/supabase-js`.
 - Vitest + Vue Test Utils.
 - Publicação estática no Cloudflare Pages Free (`*.pages.dev`).
@@ -27,15 +28,16 @@ Não adicionar frameworks, bibliotecas de UI ou dependências novas sem justific
 
 ## Comandos
 
-Os scripts serão definidos no `package.json` ao criar o projeto. Convenção esperada:
-
 ```bash
-npm install          # dependências
-npm run dev          # servidor local
-npm run build        # compila para dist/
-npm run test         # Vitest
-npm run lint         # lint e verificação de tipos
+npm install              # dependências
+npm run dev              # servidor local
+npm run build            # compila para dist/
+npm run test             # testes unitários (tests/unit)
+npm run test:integration # persistência (exige Supabase local e .env.local)
+npm run lint             # lint e verificação de tipos
 ```
+
+Copie `.env.example` para `.env.local` e preencha `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`. Desenvolvimento e testes de integração usam o Supabase local (`npx supabase start`); o projeto hospedado fica só para produção.
 
 Antes de concluir qualquer tarefa, rode `npm run lint`, `npm run test` e `npm run build`. Não declare uma tarefa concluída com algum deles falhando.
 
