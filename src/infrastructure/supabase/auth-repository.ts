@@ -77,7 +77,7 @@ export function createSupabaseAuthRepository(client: SupabaseClient): AuthReposi
     },
 
     async signOut() {
-      const { error } = await client.auth.signOut();
+      const { error } = await client.auth.signOut({ scope: 'local' });
       if (error) {
         throw new Error('Não foi possível sair da conta. Tente novamente.');
       }
