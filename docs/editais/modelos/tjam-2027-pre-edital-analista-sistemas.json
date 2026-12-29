@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "name": "TJAM 2027 — TI — Analista de Sistemas (pré-edital)",
+  "exam_date": null,
+  "subjects": [
+    {
+      "name": "Língua Portuguesa",
+      "weight": 4,
+      "difficulty": 2,
+      "topics": [
+        "Interpretação e gêneros textuais",
+        "Ortografia e acentuação",
+        "Coesão e referenciação",
+        "Tempos e modos verbais",
+        "Coordenação e subordinação",
+        "Pontuação e concordância",
+        "Crase e colocação pronominal"
+      ]
+    },
+    {
+      "name": "Geografia do Amazonas",
+      "weight": 2,
+      "difficulty": 2,
+      "topics": [
+        "Municípios e organização territorial",
+        "Hidrografia e aspectos físicos",
+        "População e aspectos humanos",
+        "Zona Franca de Manaus e economia regional"
+      ]
+    },
+    {
+      "name": "Legislação Institucional e do Poder Judiciário",
+      "weight": 3,
+      "difficulty": 2,
+      "topics": [
+        "Organização judiciária do Amazonas",
+        "Estatuto dos servidores civis do Amazonas",
+        "Plano de cargos e carreiras do TJAM",
+        "Metas e resoluções do CNJ",
+        "Revisão da legislação institucional vigente"
+      ]
+    },
+    {
+      "name": "Acessibilidade",
+      "weight": 2,
+      "difficulty": 2,
+      "topics": [
+        "Lei Brasileira de Inclusão",
+        "Direitos da pessoa com deficiência",
+        "Acessibilidade no serviço público"
+      ]
+    },
+    {
+      "name": "Engenharia de Software",
+      "weight": 5,
+      "difficulty": 2,
+      "topics": [
+        "Modelagem e melhoria de processos",
+        "BPM e automação de processos",
+        "Elicitação e validação de requisitos",
+        "Prototipação e ciclo de vida",
+        "Scrum, XP, Kanban e TDD",
+        "Qualidade e MPS.BR",
+        "Métricas e pontos de função",
+        "Análise orientada a objetos e UML",
+        "Modelagem relacional e dimensional",
+        "Testes de unidade, integração e aceitação"
+      ]
+    },
+    {
+      "name": "Desenvolvimento de Sistemas",
+      "weight": 4,
+      "difficulty": 2,
+      "topics": [
+        "Bancos relacionais e SQL",
+        "Oracle, MySQL e PostgreSQL",
+        "PL/SQL e otimização",
+        "NoSQL e bancos multidimensionais",
+        "Data warehouse, ETL e OLAP",
+        "Java e desenvolvimento web",
+        "JavaScript, HTML e CSS",
+        "Java EE, Spring e persistência",
+        "APIs REST e serviços SOAP",
+        "JSON, XML e mensageria",
+        "Testes, código limpo e análise estática",
+        "Desenvolvimento seguro e revisão de código",
+        "Aplicações móveis"
+      ]
+    },
+    {
+      "name": "Infraestrutura de TI",
+      "weight": 4,
+      "difficulty": 2,
+      "topics": [
+        "Redes e protocolos TCP/IP",
+        "Servidores de aplicação",
+        "Alta disponibilidade e balanceamento",
+        "Replicação e failover",
+        "Propriedades da segurança da informação",
+        "Políticas e gestão de segurança",
+        "Criptografia, certificados e PKI"
+      ]
+    },
+    {
+      "name": "Gestão e Governança de TI",
+      "weight": 5,
+      "difficulty": 2,
+      "topics": [
+        "ISO 27001 e 27002",
+        "Gestão de riscos e continuidade",
+        "ISO 22301 e 27005",
+        "Gestão de projetos e escritórios de projetos",
+        "ITIL e gestão de serviços",
+        "COBIT e governança",
+        "MPS.BR e maturidade"
+      ]
+    },
+    {
+      "name": "Processo Digital",
+      "weight": 2,
+      "difficulty": 2,
+      "topics": [
+        "Lei 11.419/2006 e processo eletrônico",
+        "Atualizações da legislação de processo digital"
+      ]
+    }
+  ]
+}

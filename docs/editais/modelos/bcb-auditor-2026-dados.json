@@ -1,0 +1,190 @@
+{
+  "schema_version": 1,
+  "name": "Banco Central — Auditor — Inteligência de Dados (prova prevista 2027)",
+  "exam_date": "2027-04-11",
+  "subjects": [
+    {
+      "name": "Língua Portuguesa",
+      "weight": 5,
+      "difficulty": 2,
+      "topics": [
+        "Interpretação e gêneros textuais",
+        "Ortografia e acentuação",
+        "Coesão, referenciação e conectores",
+        "Tempos e modos verbais",
+        "Classes de palavras e sintaxe",
+        "Concordância e regência",
+        "Pontuação, crase e colocação pronominal",
+        "Reescrita e semântica"
+      ]
+    },
+    {
+      "name": "Língua Inglesa",
+      "weight": 4,
+      "difficulty": 2,
+      "topics": [
+        "Leitura e interpretação de textos",
+        "Vocabulário em contexto",
+        "Estruturas gramaticais",
+        "Ideias principais e secundárias",
+        "Inferências e relações entre textos"
+      ]
+    },
+    {
+      "name": "Raciocínio Lógico Matemático",
+      "weight": 3,
+      "difficulty": 2,
+      "topics": [
+        "Proposições, conectivos e equivalências",
+        "Predicados e quantificadores",
+        "Conjuntos e diagramas",
+        "Porcentagem, juros e proporcionalidade",
+        "Contagem e probabilidade",
+        "Geometria e coordenadas",
+        "Gráficos, tabelas e estatística descritiva",
+        "Problemas de lógica e relações"
+      ]
+    },
+    {
+      "name": "Legislação e Ética",
+      "weight": 3,
+      "difficulty": 2,
+      "topics": [
+        "Princípios da administração pública",
+        "Moralidade, probidade e conflito de interesses",
+        "Deveres e responsabilidades do servidor",
+        "Processo disciplinar e sanções",
+        "Improbidade administrativa",
+        "Responsabilização de pessoas jurídicas e integridade",
+        "Leis 8.112/1990, 8.429/1992 e 12.846/2013"
+      ]
+    },
+    {
+      "name": "Fundamentos, arquitetura, modelagem e bancos de dados",
+      "weight": 5,
+      "difficulty": 2,
+      "topics": [
+        "Dados, informação e ciclo de vida",
+        "Metadados, catálogo e linhagem",
+        "Data warehouse, data lake, lakehouse e data mesh",
+        "Modelagem relacional e dimensional",
+        "Normalização e integridade referencial",
+        "Bancos NoSQL e distribuídos",
+        "Transações, concorrência e índices",
+        "SQL, junções, CTEs e funções de janela",
+        "Otimização de consultas"
+      ]
+    },
+    {
+      "name": "Programação e engenharia de software aplicada a dados",
+      "weight": 3,
+      "difficulty": 2,
+      "topics": [
+        "Algoritmos, estruturas de dados e complexidade",
+        "Orientação a objetos e programação funcional",
+        "Python, NumPy, pandas e SciPy",
+        "R, tidyverse, data.table e visualização",
+        "APIs, arquivos e automação",
+        "Git e colaboração",
+        "Testes e qualidade de dados",
+        "Ambientes reprodutíveis e notebooks",
+        "CI/CD, Docker e Kubernetes"
+      ]
+    },
+    {
+      "name": "Engenharia, integração e processamento de dados",
+      "weight": 4,
+      "difficulty": 2,
+      "topics": [
+        "ETL, ELT e captura de alterações",
+        "Validação e reconciliação de dados",
+        "Processamento em lote e streaming",
+        "Orquestração com Airflow",
+        "APIs, mensageria e formatos de arquivos",
+        "Kafka e arquitetura orientada a eventos",
+        "Spark, Hadoop e processamento distribuído",
+        "Observabilidade, resiliência e DataOps",
+        "Serviços de dados em nuvem e custos"
+      ]
+    },
+    {
+      "name": "Probabilidade, estatística, econometria e inferência",
+      "weight": 5,
+      "difficulty": 2,
+      "topics": [
+        "Estatística descritiva e amostragem",
+        "Probabilidade condicional e teorema de Bayes",
+        "Distribuições e variáveis aleatórias",
+        "Estimação e intervalos de confiança",
+        "Testes de hipóteses e erros estatísticos",
+        "Regressão linear e logística",
+        "Diagnóstico de modelos e dados em painel",
+        "Séries temporais e ARIMA",
+        "Sobrevivência e modelo de Cox",
+        "Inferência causal e experimentos",
+        "Valores extremos e reamostragem"
+      ]
+    },
+    {
+      "name": "Análise, inteligência de negócios e visualização de dados",
+      "weight": 3,
+      "difficulty": 2,
+      "topics": [
+        "Análise exploratória e tratamento de dados",
+        "Indicadores e hipóteses analíticas",
+        "Princípios de visualização e acessibilidade",
+        "Power BI, modelagem e DAX",
+        "Painéis e filtros",
+        "Comunicação de resultados e incertezas"
+      ]
+    },
+    {
+      "name": "Aprendizado de máquina, ciência de dados e inteligência artificial",
+      "weight": 4,
+      "difficulty": 2,
+      "topics": [
+        "Tipos de aprendizado e problemas preditivos",
+        "Preparação de dados e atributos",
+        "Regressão, classificação e agrupamento",
+        "Árvores, SVM e métodos de conjunto",
+        "Validação cruzada e métricas",
+        "Regularização, vieses e generalização",
+        "Redes neurais e aprendizado profundo",
+        "PLN, Transformers e modelos de linguagem",
+        "Embeddings, busca semântica e RAG",
+        "Agentes, avaliação e riscos de IA",
+        "MLflow, MLOps e monitoramento de modelos"
+      ]
+    },
+    {
+      "name": "Qualidade, governança, privacidade, segurança, ética e IA responsável",
+      "weight": 3,
+      "difficulty": 2,
+      "topics": [
+        "Dimensões e indicadores de qualidade",
+        "Governança de dados e DAMA-DMBOK",
+        "Metadados, dados mestres e linhagem",
+        "LGPD e direitos dos titulares",
+        "Anonimização e pseudonimização",
+        "Controle de acesso e segurança de dados",
+        "Governança e risco de modelos",
+        "Ética, explicabilidade e supervisão humana"
+      ]
+    },
+    {
+      "name": "Inteligência de decisão, setor público e contexto institucional",
+      "weight": 3,
+      "difficulty": 2,
+      "topics": [
+        "Estruturação de problemas e hipóteses",
+        "Análise de cenários e decisão multicritério",
+        "Otimização e simulação",
+        "Decisão sob risco e incerteza",
+        "Administração pública e valor público",
+        "Avaliação de políticas públicas",
+        "Dados na supervisão e regulação",
+        "Gestão de projetos, processos e indicadores"
+      ]
+    }
+  ]
+}

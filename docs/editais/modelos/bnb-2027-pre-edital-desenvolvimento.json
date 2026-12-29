@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "name": "BNB 2027 — TI — Desenvolvimento (pré-edital)",
+  "exam_date": null,
+  "subjects": [
+    {
+      "name": "Língua Portuguesa",
+      "weight": 4,
+      "difficulty": 2,
+      "topics": [
+        "Interpretação e gêneros textuais",
+        "Ortografia e acentuação",
+        "Coesão e tempos verbais",
+        "Sintaxe e pontuação",
+        "Concordância, regência e crase",
+        "Reescrita e colocação pronominal"
+      ]
+    },
+    {
+      "name": "Raciocínio Lógico e Quantitativo",
+      "weight": 3,
+      "difficulty": 2,
+      "topics": [
+        "Estruturas e argumentação lógica",
+        "Proposições e tabelas-verdade",
+        "Equivalências e lógica de primeira ordem",
+        "Contagem e probabilidade",
+        "Conjuntos e leis de De Morgan",
+        "Problemas aritméticos, geométricos e matriciais"
+      ]
+    },
+    {
+      "name": "Lógica de Programação",
+      "weight": 5,
+      "difficulty": 2,
+      "topics": [
+        "Algoritmos e tipos de dados",
+        "Variáveis e expressões",
+        "Estruturas de seleção e repetição",
+        "Funções e passagem de parâmetros",
+        "Recursividade",
+        "Busca, ordenação e hashing",
+        "Programação estruturada e orientada a objetos"
+      ]
+    },
+    {
+      "name": "Arquitetura de Software",
+      "weight": 5,
+      "difficulty": 2,
+      "topics": [
+        "MVC e arquitetura em camadas",
+        "Microsserviços e eventos",
+        "Padrões de projeto",
+        "Refatoração e modernização",
+        "APIs, REST e SOAP",
+        "ESB e API Gateway",
+        "Persistência e mapeamento objeto-relacional",
+        "Mensageria e contêineres",
+        "Cloud native e CI/CD",
+        "Arquiteturas web e mobile"
+      ]
+    },
+    {
+      "name": "Engenharia de Software",
+      "weight": 5,
+      "difficulty": 2,
+      "topics": [
+        "Processo iterativo e incremental",
+        "Elicitação e gestão de requisitos",
+        "Histórias e critérios de aceitação",
+        "Prototipação e experiência do usuário",
+        "Scrum, Kanban e MVP",
+        "TDD, BDD e ATDD",
+        "Testes de software e automação",
+        "Pontos de função IFPUG e NESMA"
+      ]
+    },
+    {
+      "name": "Linguagens e Tecnologias de Programação",
+      "weight": 4,
+      "difficulty": 2,
+      "topics": [
+        "Java e Spring Boot",
+        ".NET e C#",
+        "HTML, CSS e JavaScript",
+        "Python",
+        "Threads, sincronização e exceções",
+        "HTTP e HTTPS",
+        "Android, iOS e Ionic",
+        "Criptografia e certificação digital",
+        "RPA e low-code",
+        "Fundamentos de IA e aprendizado de máquina"
+      ]
+    },
+    {
+      "name": "Bancos de Dados",
+      "weight": 5,
+      "difficulty": 2,
+      "topics": [
+        "Modelagem conceitual, lógica e física",
+        "Modelo relacional e normalização",
+        "SQL, DDL e DML",
+        "Transações e propriedades ACID",
+        "Índices e otimização",
+        "Procedimentos, funções e gatilhos",
+        "PostgreSQL, DB2 e SQL Server",
+        "NoSQL e bancos distribuídos",
+        "ETL, data warehouse, OLAP e BI",
+        "Governança e qualidade de dados"
+      ]
+    },
+    {
+      "name": "Computação em Nuvem",
+      "weight": 4,
+      "difficulty": 2,
+      "topics": [
+        "IaaS, PaaS e SaaS",
+        "Nuvens pública, privada e híbrida",
+        "Regiões, zonas e disponibilidade",
+        "Escalabilidade e elasticidade",
+        "Identidade, privacidade e conformidade",
+        "Infraestrutura como código e automação",
+        "Recuperação de desastres"
+      ]
+    }
+  ]
+}

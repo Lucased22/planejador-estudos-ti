@@ -1,0 +1,220 @@
+{
+  "schema_version": 1,
+  "name": "ANPD 2026 — Cargo 4 (Tecnologia da Informação)",
+  "exam_date": "2027-04-18",
+  "subjects": [
+    {
+      "name": "Língua Portuguesa",
+      "weight": 4,
+      "difficulty": 2,
+      "topics": [
+        "Compreensão e interpretação de textos de gêneros variados",
+        "Reconhecimento de tipos e gêneros textuais",
+        "Domínio da ortografia oficial",
+        "Mecanismos de coesão textual",
+        "Estrutura morfossintática do período",
+        "Reescrita de frases e parágrafos do texto",
+        "Correspondência oficial (Manual de Redação da Presidência da República)"
+      ]
+    },
+    {
+      "name": "Ética Pública e Responsabilidade Profissional",
+      "weight": 2,
+      "difficulty": 2,
+      "topics": [
+        "Decreto nº 1.171/1994: fundamentos da ética pública",
+        "Lei nº 8.112/1990: deveres profissionais",
+        "Conflitos de interesses e imparcialidade (Lei nº 12.813/2013; Lei nº 9.784/1999, arts. 18 a 21)"
+      ]
+    },
+    {
+      "name": "Noções de Regulação e Agências Reguladoras",
+      "weight": 3,
+      "difficulty": 2,
+      "topics": [
+        "O papel regulador do Estado",
+        "Lei nº 13.848/2019 (Lei das Agências Reguladoras)",
+        "Governança regulatória",
+        "Intervenções e estratégias regulatórias",
+        "Agenda Regulatória, participação e controle social",
+        "Ferramentas de planejamento regulatório",
+        "Monitoramento e revisões da Agenda Regulatória",
+        "Métodos de avaliação de resultado regulatório",
+        "Regulação Responsiva",
+        "Agências Reguladoras: histórico, conceito, características e controle",
+        "Entidades reguladoras federais no Brasil",
+        "Transformação digital e regulação",
+        "LINDB (Decreto-Lei nº 4.657/1942, arts. 20 a 30)",
+        "Lei nº 13.874/2019 (Lei da Liberdade Econômica)"
+      ]
+    },
+    {
+      "name": "Noções de Direito Administrativo",
+      "weight": 3,
+      "difficulty": 2,
+      "topics": [
+        "Conceito e fontes do direito administrativo",
+        "Ato administrativo",
+        "Agentes públicos",
+        "Poderes da administração pública",
+        "Regime jurídico-administrativo",
+        "Organização administrativa",
+        "Controle da administração pública e improbidade",
+        "Processo administrativo (Lei nº 9.784/1999)",
+        "Competência administrativa",
+        "Lei de Acesso à Informação (Lei nº 12.527/2011 e decretos)",
+        "Lei nº 9.986/2000"
+      ]
+    },
+    {
+      "name": "Noções de Proteção de Dados Pessoais, Crianças e Adolescentes no Ambiente Digital e Plataformas Digitais",
+      "weight": 5,
+      "difficulty": 2,
+      "topics": [
+        "Direitos fundamentais e ambiente digital",
+        "LGPD (Lei nº 13.709/2018)",
+        "Proteção de crianças e adolescentes em ambientes digitais (Lei nº 15.211/2025 e Decreto nº 12.880/2026)",
+        "Marco Civil da Internet e Decretos nº 12.975/2026 e nº 12.976/2026",
+        "Agência Nacional de Proteção de Dados"
+      ]
+    },
+    {
+      "name": "Segurança da Informação, Gestão de Riscos e Privacidade",
+      "weight": 5,
+      "difficulty": 2,
+      "topics": [
+        "NBR ISO/IEC 27001:2022 e 27002:2022",
+        "CIS Controls e NIST CSF",
+        "Autenticação, autorização e gestão de identidades (SSO, SAML, OAuth 2.0, OIDC, MFA, FIDO2/WebAuthn, biometria)",
+        "Desenvolvimento seguro: SDL, CLASP e OWASP Top 10",
+        "Segurança de contêineres: Docker, Kubernetes e runtime security",
+        "Inteligência de ameaças e investigação: OSINT e esteganografia",
+        "Coleta de evidências digitais e cadeia de custódia"
+      ]
+    },
+    {
+      "name": "Segurança de Redes de Computadores e Defesa Cibernética",
+      "weight": 5,
+      "difficulty": 2,
+      "topics": [
+        "Mecanismos de defesa: firewall, IDS/IPS, antivírus, EDR, XDR, SOAR, SIEM, NAT, proxy e VPN",
+        "Protocolos de segurança em redes e e-mail: IPSec, DNSSEC, DMARC, DKIM e SPF",
+        "Segurança de redes sem fio: EAP, WEP, WPA/WPA2/WPA3 e 802.1X",
+        "Monitoramento e análise de tráfego: sniffers e traffic shaping",
+        "Ataques a redes e aplicações",
+        "MITRE ATT&CK e APTs",
+        "PNCiber, PNSI e E-Ciber",
+        "Programa de Privacidade e Segurança da Informação da SGD/MGI"
+      ]
+    },
+    {
+      "name": "Criptografia e Tecnologias de Proteção de Dados",
+      "weight": 4,
+      "difficulty": 2,
+      "topics": [
+        "Sistemas criptográficos simétricos e assimétricos",
+        "Algoritmos: RSA, AES, ECC, IDEA, Twofish, Blowfish, 3DES e RC4",
+        "Modos de operação de cifras",
+        "Troca de chaves e comunicação segura: Diffie-Hellman e Protocolo Signal",
+        "Certificação digital",
+        "Hashes: MD5, SHA-1, SHA-2, SHA-3 e colisões",
+        "Ataques criptográficos",
+        "Blockchain e criptomoedas"
+      ]
+    },
+    {
+      "name": "Análise de Código Malicioso e Engenharia Reversa de Software",
+      "weight": 2,
+      "difficulty": 2,
+      "topics": [
+        "Taxonomia de malware",
+        "Análise dinâmica e estática: sandboxing, ofuscação e compactadores",
+        "Engenharia reversa: descompilação, debuggers e Assembly"
+      ]
+    },
+    {
+      "name": "Bancos de Dados e Engenharia de Dados",
+      "weight": 3,
+      "difficulty": 2,
+      "topics": [
+        "Arquitetura, modelos lógicos e representação física",
+        "SGBDs relacionais e embarcados: SQLite",
+        "SQL",
+        "Transações e análise de logs",
+        "Bancos NoSQL",
+        "Bancos multidimensionais"
+      ]
+    },
+    {
+      "name": "Inteligência Artificial e Aprendizado de Máquina",
+      "weight": 3,
+      "difficulty": 2,
+      "topics": [
+        "Aprendizado de máquina e análise preditiva",
+        "Redes neurais e deep learning",
+        "PLN e LLMs",
+        "IA generativa"
+      ]
+    },
+    {
+      "name": "Desenvolvimento Web, APIs e Linguagens de Programação",
+      "weight": 3,
+      "difficulty": 2,
+      "topics": [
+        "HTML, XML, JSON, APIs REST e GraphQL",
+        "Linguagens: C, Java, JavaScript e Python",
+        "Paradigmas: orientação a objetos e procedural",
+        "Estruturas de controle de fluxo",
+        "Tradutores: montadores, compiladores, ligadores e interpretadores",
+        "Qualidade e análise estática: SonarQube"
+      ]
+    },
+    {
+      "name": "Sistemas Operacionais, Auditoria e Forense Digital",
+      "weight": 3,
+      "difficulty": 2,
+      "topics": [
+        "Arquitetura e componentes de sistemas operacionais",
+        "Sistemas de arquivos: NTFS, FAT32, exFAT, EXT3, EXT4 e XFS",
+        "Recuperação de dados, inclusive em nuvem",
+        "Windows, Linux, Android e iOS"
+      ]
+    },
+    {
+      "name": "Redes de Computadores e Computação em Nuvem",
+      "weight": 3,
+      "difficulty": 2,
+      "topics": [
+        "Tipos, tecnologias e topologias de redes",
+        "Técnicas de comunicação e comutação",
+        "Elementos de interconexão",
+        "Modelo OSI, TCP/IP, cliente-servidor e P2P",
+        "Ethernet, 802.11, Bluetooth e redes móveis",
+        "Protocolos de rede e aplicação",
+        "Redes TOR",
+        "Computação em nuvem: modelos de serviço e implantação",
+        "Infraestrutura e serviços de nuvem",
+        "Serviços de nuvem para armazenamento, servidores, bancos, redes e software"
+      ]
+    },
+    {
+      "name": "Governança de TI e Legislação Aplicada",
+      "weight": 4,
+      "difficulty": 2,
+      "topics": [
+        "ITIL 4",
+        "Marco Civil da Internet: provedores e guarda de logs",
+        "Comunicação de incidente de segurança (Resolução CD/ANPD nº 15/2024)"
+      ]
+    },
+    {
+      "name": "Discursiva",
+      "weight": 3,
+      "difficulty": 2,
+      "topics": [
+        "Redação",
+        "Questão discursiva"
+      ]
+    }
+  ]
+}

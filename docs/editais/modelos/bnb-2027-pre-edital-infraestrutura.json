@@ -1,0 +1,181 @@
+{
+  "schema_version": 1,
+  "name": "BNB 2027 — TI — Infraestrutura (pré-edital)",
+  "exam_date": null,
+  "subjects": [
+    {
+      "name": "Língua Portuguesa",
+      "weight": 4,
+      "difficulty": 2,
+      "topics": [
+        "Interpretação e gêneros textuais",
+        "Ortografia e acentuação",
+        "Coesão e tempos verbais",
+        "Sintaxe e pontuação",
+        "Concordância, regência e crase",
+        "Reescrita e colocação pronominal"
+      ]
+    },
+    {
+      "name": "Raciocínio Lógico e Quantitativo",
+      "weight": 3,
+      "difficulty": 2,
+      "topics": [
+        "Estruturas e argumentação lógica",
+        "Proposições e tabelas-verdade",
+        "Equivalências e lógica de primeira ordem",
+        "Contagem e probabilidade",
+        "Conjuntos e leis de De Morgan",
+        "Problemas aritméticos, geométricos e matriciais"
+      ]
+    },
+    {
+      "name": "Arquitetura de Computadores",
+      "weight": 3,
+      "difficulty": 2,
+      "topics": [
+        "Processadores e execução de instruções",
+        "Memória e armazenamento",
+        "Periféricos de entrada e saída",
+        "Paralelismo e multiprocessamento"
+      ]
+    },
+    {
+      "name": "Segurança da Informação",
+      "weight": 5,
+      "difficulty": 2,
+      "topics": [
+        "Confidencialidade, integridade e disponibilidade",
+        "Autenticação, autorização e auditoria",
+        "Classificação e controles de acesso",
+        "Criptografia e ICP-Brasil",
+        "Assinaturas e certificados digitais",
+        "Segurança de aplicações web",
+        "VPN e TLS",
+        "Segurança de dispositivos e redes sem fio",
+        "Firewalls, IDS/IPS e proteção contra malware",
+        "ISO/IEC 27001, 27002 e 27701",
+        "LGPD e privacidade",
+        "Biometria, FAR e FRR",
+        "Desenvolvimento seguro"
+      ]
+    },
+    {
+      "name": "Sistemas Operacionais",
+      "weight": 5,
+      "difficulty": 2,
+      "topics": [
+        "Processos, threads e memória",
+        "Paginação, segmentação e swap",
+        "Windows Server e serviços de rede",
+        "Active Directory, GPO e autenticação",
+        "Linux, sistemas de arquivos e permissões",
+        "LDAP e diretórios",
+        "Virtualização e alta disponibilidade",
+        "Contêineres e orquestração",
+        "Continuidade de serviços"
+      ]
+    },
+    {
+      "name": "Redes de Computadores",
+      "weight": 5,
+      "difficulty": 2,
+      "topics": [
+        "Modelos OSI e TCP/IP",
+        "Cabeamento e topologias",
+        "IPv4, IPv6 e CIDR",
+        "DNS, DHCP, HTTP, SSH e correio",
+        "NAT, PAT e VLAN",
+        "Ethernet e Wi-Fi",
+        "OSPF, BGP, VRRP e HSRP",
+        "MPLS e SD-WAN",
+        "VoIP, SIP e QoS",
+        "SNMP e monitoramento"
+      ]
+    },
+    {
+      "name": "Armazenamento de Dados",
+      "weight": 4,
+      "difficulty": 2,
+      "topics": [
+        "RAID e sistemas de armazenamento",
+        "DAS, NAS e SAN",
+        "iSCSI, FCP, NFS e CIFS",
+        "Armazenamento de objetos e definido por software",
+        "Backup completo, incremental e diferencial",
+        "Snapshots e ciclo de vida",
+        "IOPS, throughput e cache",
+        "Zoning, multipathing e desduplicação"
+      ]
+    },
+    {
+      "name": "Bancos de Dados",
+      "weight": 5,
+      "difficulty": 2,
+      "topics": [
+        "Modelagem conceitual, lógica e física",
+        "Modelo relacional e normalização",
+        "SQL, DDL e DML",
+        "Transações e propriedades ACID",
+        "Índices e otimização",
+        "Procedimentos, funções e gatilhos",
+        "PostgreSQL, DB2 e SQL Server",
+        "NoSQL e bancos distribuídos",
+        "ETL, data warehouse, OLAP e BI",
+        "Governança e qualidade de dados"
+      ]
+    },
+    {
+      "name": "Computação em Nuvem",
+      "weight": 4,
+      "difficulty": 2,
+      "topics": [
+        "IaaS, PaaS e SaaS",
+        "Nuvens pública, privada e híbrida",
+        "Regiões, zonas e disponibilidade",
+        "Escalabilidade e elasticidade",
+        "Identidade, privacidade e conformidade",
+        "Infraestrutura como código e automação",
+        "Recuperação de desastres"
+      ]
+    },
+    {
+      "name": "Gestão de TI e DevOps",
+      "weight": 4,
+      "difficulty": 2,
+      "topics": [
+        "PMBOK 7 e gestão de projetos",
+        "ITIL 4 e gerenciamento de serviços",
+        "Incidentes, problemas, mudanças e configuração",
+        "Git, Jenkins e entrega contínua",
+        "Ansible e Terraform",
+        "Kubernetes e OpenShift",
+        "Infraestrutura como código",
+        "Monitoramento, logs e escalabilidade"
+      ]
+    },
+    {
+      "name": "Filas, Barramento e Contêineres",
+      "weight": 3,
+      "difficulty": 2,
+      "topics": [
+        "Mensageria e filas",
+        "SOA e barramento de serviços",
+        "Diagnóstico de fluxos de mensagens",
+        "Contêineres de aplicações Java e .NET",
+        "Implantação e diagnóstico de contêineres"
+      ]
+    },
+    {
+      "name": "Linguagens para Infraestrutura",
+      "weight": 3,
+      "difficulty": 2,
+      "topics": [
+        "Shell Bash e scripts",
+        "PowerShell",
+        "Python para automação",
+        "Infraestrutura como código"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,175 @@
+{
+  "schema_version": 1,
+  "name": "Banco Central — Auditor — Segurança Cibernética (prova prevista 2027)",
+  "exam_date": "2027-04-11",
+  "subjects": [
+    {
+      "name": "Língua Portuguesa",
+      "weight": 5,
+      "difficulty": 2,
+      "topics": [
+        "Interpretação e gêneros textuais",
+        "Ortografia e acentuação",
+        "Coesão, referenciação e conectores",
+        "Tempos e modos verbais",
+        "Classes de palavras e sintaxe",
+        "Concordância e regência",
+        "Pontuação, crase e colocação pronominal",
+        "Reescrita e semântica"
+      ]
+    },
+    {
+      "name": "Língua Inglesa",
+      "weight": 4,
+      "difficulty": 2,
+      "topics": [
+        "Leitura e interpretação de textos",
+        "Vocabulário em contexto",
+        "Estruturas gramaticais",
+        "Ideias principais e secundárias",
+        "Inferências e relações entre textos"
+      ]
+    },
+    {
+      "name": "Raciocínio Lógico Matemático",
+      "weight": 3,
+      "difficulty": 2,
+      "topics": [
+        "Proposições, conectivos e equivalências",
+        "Predicados e quantificadores",
+        "Conjuntos e diagramas",
+        "Porcentagem, juros e proporcionalidade",
+        "Contagem e probabilidade",
+        "Geometria e coordenadas",
+        "Gráficos, tabelas e estatística descritiva",
+        "Problemas de lógica e relações"
+      ]
+    },
+    {
+      "name": "Legislação e Ética",
+      "weight": 3,
+      "difficulty": 2,
+      "topics": [
+        "Princípios da administração pública",
+        "Moralidade, probidade e conflito de interesses",
+        "Deveres e responsabilidades do servidor",
+        "Processo disciplinar e sanções",
+        "Improbidade administrativa",
+        "Responsabilização de pessoas jurídicas e integridade",
+        "Leis 8.112/1990, 8.429/1992 e 12.846/2013"
+      ]
+    },
+    {
+      "name": "Gestão de ameaças, vulnerabilidades e riscos cibernéticos",
+      "weight": 4,
+      "difficulty": 2,
+      "topics": [
+        "Identificação e classificação de ameaças",
+        "Gestão de vulnerabilidades",
+        "Avaliação de impactos e risco residual",
+        "Tratamento de riscos",
+        "Indicadores e priorização",
+        "Superfície de ataque"
+      ]
+    },
+    {
+      "name": "Defesa cibernética, inteligência de ameaças e resposta a incidentes",
+      "weight": 4,
+      "difficulty": 2,
+      "topics": [
+        "Red, Blue e Purple Team em defesa",
+        "Inteligência de ameaças e indicadores de comprometimento",
+        "MITRE ATT&CK",
+        "Arquitetura e operação de SOC",
+        "SIEM, SOAR, EDR, XDR e NDR",
+        "Classificação e investigação de incidentes",
+        "Contenção, recuperação e lições aprendidas"
+      ]
+    },
+    {
+      "name": "Segurança de aplicações, desenvolvimento seguro e inteligência artificial",
+      "weight": 4,
+      "difficulty": 2,
+      "topics": [
+        "Desenvolvimento seguro e DevSecOps",
+        "Análise estática e CodeQL",
+        "Vulnerabilidades de aplicações e correção",
+        "Controles no ciclo de desenvolvimento",
+        "Riscos de IA generativa",
+        "Proteção de dados e governança de IA"
+      ]
+    },
+    {
+      "name": "Segurança de nuvem, contêineres e ambientes de orquestração",
+      "weight": 4,
+      "difficulty": 2,
+      "topics": [
+        "Modelos de nuvem e responsabilidade compartilhada",
+        "Identidades em nuvem e Entra ID",
+        "Configuração segura de serviços",
+        "Proteção de dados e cargas de trabalho",
+        "Kubernetes e OpenShift",
+        "Segurança de imagens e segredos",
+        "Políticas de rede e isolamento",
+        "CI/CD e monitoramento em execução"
+      ]
+    },
+    {
+      "name": "Segurança de redes, identidades e sistemas operacionais",
+      "weight": 4,
+      "difficulty": 2,
+      "topics": [
+        "Segmentação de redes e firewalls",
+        "Proxies e controle de acesso à rede",
+        "Monitoramento de tráfego",
+        "Autenticação e gestão de identidades",
+        "Active Directory e configuração segura",
+        "Zero Trust",
+        "Windows, RHEL e Windows 11",
+        "Atualizações e proteção de endpoints",
+        "Auditoria de acessos e privilégios"
+      ]
+    },
+    {
+      "name": "Criptografia, proteção de chaves e gestão de acessos privilegiados",
+      "weight": 4,
+      "difficulty": 2,
+      "topics": [
+        "Fundamentos de criptografia pós-quântica",
+        "Riscos e migração criptográfica",
+        "Arquitetura de HSM",
+        "Ciclo de vida de chaves",
+        "PAM e cofres de credenciais",
+        "MFA e menor privilégio",
+        "Monitoramento de sessões privilegiadas"
+      ]
+    },
+    {
+      "name": "Arquitetura, planejamento e avaliação de controles de segurança",
+      "weight": 3,
+      "difficulty": 2,
+      "topics": [
+        "Controles preventivos, detectivos e responsivos",
+        "Arquitetura de segurança",
+        "Avaliação de efetividade e indicadores",
+        "Priorização de investimentos",
+        "Continuidade e resiliência",
+        "BIA, RTO e RPO",
+        "Backup, recuperação e testes"
+      ]
+    },
+    {
+      "name": "Governança, normas e maturidade em privacidade e segurança da informação",
+      "weight": 3,
+      "difficulty": 2,
+      "topics": [
+        "PPSI e suas diretrizes",
+        "Avaliação de maturidade",
+        "Normas federais de segurança",
+        "Governança e acompanhamento de iniciativas",
+        "Planejamento de melhorias",
+        "Capacidade de prevenção, resposta e recuperação"
+      ]
+    }
+  ]
+}
