@@ -61,7 +61,7 @@ Cada módulo pode conter views, components, services, repositories e types confo
 
 ## Dados e relacionamentos
 
-- user_profiles — fuso horário e versão do perfil; já existe na migração inicial.
+- user_profiles — fuso horário IANA válido e versão do perfil; a migração inicial cria a tabela e a seguinte rejeita fuso inválido.
 - study_plans — proprietário, nome, data da prova e estado.
 - subjects — disciplina do plano, peso e dificuldade.
 - topics — tópicos da disciplina.
