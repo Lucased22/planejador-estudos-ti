@@ -190,6 +190,24 @@ describe('authService (RNF06, RNF07)', () => {
     );
   });
 
+  it('mantém o usuário autenticado quando o perfil falha ao restaurar a sessão', async () => {
+    const authRepo = createFakeAuthRepository({
+      id: 'user-1',
+      email: 'estudante@exemplo.com',
+    });
+    const profileRepo = createFakeProfileRepository();
+    profileRepo.getByUserId = async () => {
+      throw new Error('Não foi possível carregar o perfil do usuário.');
+    };
+    const service = createAuthService(authRepo, profileRepo);
+
+    const session = await service.getSessionWithProfile();
+
+    expect(session.user?.id).toBe('user-1');
+    expect(session.profile).toBeNull();
+    expect(session.profileError).toBe('Não foi possível carregar o perfil do usuário.');
+  });
+
   it('sinaliza conflito de versão ao salvar com versão desatualizada', async () => {
     const profileRepo = createFakeProfileRepository([
       {

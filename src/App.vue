@@ -40,6 +40,17 @@ async function handleSignOut() {
   </header>
 
   <main id="conteudo-principal" class="page-container">
+    <div v-if="authStore.sessionError" class="alert alert--error" role="alert">
+      <span>{{ authStore.sessionError }}</span>
+      <button
+        type="button"
+        class="button button--secondary"
+        :disabled="authStore.loading"
+        @click="authStore.retryInitialize"
+      >
+        Tentar novamente
+      </button>
+    </div>
     <div v-if="signOutError" class="alert alert--error" role="alert">
       <span>{{ signOutError }}</span>
       <button type="button" class="button button--secondary" @click="handleSignOut">

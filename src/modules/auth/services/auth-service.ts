@@ -16,7 +16,11 @@ export class VersionConflictError extends Error {
 }
 
 export interface AuthService {
-  getSessionWithProfile(): Promise<{ user: AuthUser | null; profile: UserProfile | null }>;
+  getSessionWithProfile(): Promise<{
+    user: AuthUser | null;
+    profile: UserProfile | null;
+    profileError: string | null;
+  }>;
   signUp(credentials: AuthCredentials): Promise<SignUpResult>;
   signIn(credentials: AuthCredentials): Promise<{ user: AuthUser; profile: UserProfile }>;
   signOut(): Promise<void>;
@@ -44,11 +48,20 @@ export function createAuthService(
     async getSessionWithProfile() {
       const user = await authRepository.getCurrentUser();
       if (!user) {
-        return { user: null, profile: null };
+        return { user: null, profile: null, profileError: null };
       }
 
-      const profile = await ensureProfile(user.id);
-      return { user, profile };
+      try {
+        const profile = await ensureProfile(user.id);
+        return { user, profile, profileError: null };
+      } catch (err) {
+        return {
+          user,
+          profile: null,
+          profileError:
+            err instanceof Error ? err.message : 'Não foi possível carregar o perfil do usuário.',
+        };
+      }
     },
 
     async signUp(credentials: AuthCredentials) {

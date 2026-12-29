@@ -10,39 +10,47 @@ export const useAuthStore = defineStore('auth', () => {
   const initialized = ref(false);
   const loading = ref(false);
   const errorMessage = ref<string | null>(null);
+  const profileError = ref<string | null>(null);
 
   let unsubscribeAuth: (() => void) | null = null;
 
   const isAuthenticated = computed(() => user.value !== null);
+  const sessionError = computed(() => errorMessage.value ?? profileError.value);
 
-  async function initialize() {
-    if (initialized.value) {
+  function subscribeToAuthChanges() {
+    if (unsubscribeAuth) {
       return;
     }
 
+    unsubscribeAuth = getAuthService().onAuthStateChange(async (nextUser) => {
+      user.value = nextUser;
+      if (!nextUser) {
+        profile.value = null;
+        profileError.value = null;
+        return;
+      }
+
+      try {
+        profile.value = await getAuthService().ensureProfile(nextUser.id);
+        profileError.value = null;
+      } catch (err) {
+        profileError.value =
+          err instanceof Error ? err.message : 'Não foi possível carregar o perfil do usuário.';
+      }
+    });
+  }
+
+  async function loadSession() {
     loading.value = true;
     errorMessage.value = null;
+    profileError.value = null;
 
     try {
-      const authService = getAuthService();
-      const session = await authService.getSessionWithProfile();
+      subscribeToAuthChanges();
+      const session = await getAuthService().getSessionWithProfile();
       user.value = session.user;
       profile.value = session.profile;
-
-      if (!unsubscribeAuth) {
-        unsubscribeAuth = authService.onAuthStateChange(async (nextUser) => {
-          user.value = nextUser;
-          if (!nextUser) {
-            profile.value = null;
-            return;
-          }
-          try {
-            profile.value = await authService.ensureProfile(nextUser.id);
-          } catch {
-            // Mantém estado atual até nova tentativa explícita.
-          }
-        });
-      }
+      profileError.value = session.profileError;
     } catch (err) {
       errorMessage.value = err instanceof Error ? err.message : 'Erro ao carregar a sessão.';
     } finally {
@@ -51,9 +59,22 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
+  async function initialize() {
+    if (initialized.value) {
+      return;
+    }
+
+    await loadSession();
+  }
+
+  async function retryInitialize() {
+    await loadSession();
+  }
+
   async function signIn(credentials: AuthCredentials) {
     loading.value = true;
     errorMessage.value = null;
+    profileError.value = null;
     try {
       const result = await getAuthService().signIn(credentials);
       user.value = result.user;
@@ -69,6 +90,7 @@ export const useAuthStore = defineStore('auth', () => {
   async function signUp(credentials: AuthCredentials): Promise<SignUpResult> {
     loading.value = true;
     errorMessage.value = null;
+    profileError.value = null;
     try {
       const result = await getAuthService().signUp(credentials);
       if (result.status === 'authenticated') {
@@ -91,6 +113,7 @@ export const useAuthStore = defineStore('auth', () => {
       await getAuthService().signOut();
       user.value = null;
       profile.value = null;
+      profileError.value = null;
     } catch (err) {
       errorMessage.value = err instanceof Error ? err.message : 'Não foi possível sair.';
       throw err;
@@ -129,8 +152,11 @@ export const useAuthStore = defineStore('auth', () => {
     initialized,
     loading,
     errorMessage,
+    profileError,
+    sessionError,
     isAuthenticated,
     initialize,
+    retryInitialize,
     signIn,
     signUp,
     signOut,
