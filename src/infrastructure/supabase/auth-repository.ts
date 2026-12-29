@@ -1,5 +1,10 @@
 import type { SupabaseClient, User } from '@supabase/supabase-js';
-import type { AuthCredentials, AuthRepository, AuthUser } from '@/modules/auth/types';
+import type {
+  AuthCredentials,
+  AuthRepository,
+  AuthUser,
+  SignUpRepositoryResult,
+} from '@/modules/auth/types';
 
 function mapUser(user: User | null): AuthUser | null {
   if (!user || !user.email) {
@@ -39,16 +44,24 @@ export function createSupabaseAuthRepository(client: SupabaseClient): AuthReposi
       return mapUser(data.session?.user ?? null);
     },
 
-    async signUp({ email, password }: AuthCredentials) {
+    async signUp({ email, password }: AuthCredentials): Promise<SignUpRepositoryResult> {
       const { data, error } = await client.auth.signUp({ email, password });
       if (error) {
         throw new Error(translateAuthError(error.message));
       }
+
+      if (!data.session) {
+        return {
+          status: 'confirmation_required',
+          email: data.user?.email ?? email,
+        };
+      }
+
       const mapped = mapUser(data.user);
       if (!mapped) {
         throw new Error('Conta criada, mas não foi possível iniciar a sessão automaticamente.');
       }
-      return mapped;
+      return { status: 'authenticated', user: mapped };
     },
 
     async signIn({ email, password }: AuthCredentials) {

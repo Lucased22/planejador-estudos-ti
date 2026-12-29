@@ -12,14 +12,17 @@ const mode = ref<AuthMode>('signin');
 const email = ref('');
 const password = ref('');
 const localError = ref<string | null>(null);
+const confirmationMessage = ref<string | null>(null);
 
 function toggleMode() {
   mode.value = mode.value === 'signin' ? 'signup' : 'signin';
   localError.value = null;
+  confirmationMessage.value = null;
 }
 
 async function submitForm() {
   localError.value = null;
+  confirmationMessage.value = null;
 
   const trimmedEmail = email.value.trim();
   if (!trimmedEmail) {
@@ -35,7 +38,12 @@ async function submitForm() {
     if (mode.value === 'signin') {
       await authStore.signIn({ email: trimmedEmail, password: password.value });
     } else {
-      await authStore.signUp({ email: trimmedEmail, password: password.value });
+      const result = await authStore.signUp({ email: trimmedEmail, password: password.value });
+      if (result.status === 'confirmation_required') {
+        confirmationMessage.value =
+          'Conta criada. Confirme o e-mail enviado para entrar e acessar seu perfil.';
+        return;
+      }
     }
     await router.push({ name: 'home' });
   } catch (err) {
@@ -63,6 +71,10 @@ async function submitForm() {
       <button type="button" class="button button--secondary" @click="submitForm">
         Tentar novamente
       </button>
+    </div>
+
+    <div v-if="confirmationMessage" class="alert alert--success" role="status">
+      <span>{{ confirmationMessage }}</span>
     </div>
 
     <form class="form-stack" novalidate @submit.prevent="submitForm">

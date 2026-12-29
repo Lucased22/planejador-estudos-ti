@@ -1,6 +1,6 @@
 import { computed, ref } from 'vue';
 import { defineStore } from 'pinia';
-import type { AuthCredentials, AuthUser, UserProfile } from '@/modules/auth/types';
+import type { AuthCredentials, AuthUser, SignUpResult, UserProfile } from '@/modules/auth/types';
 import { VersionConflictError } from '@/modules/auth/services/auth-service';
 import { getAuthService } from '@/infrastructure/supabase';
 
@@ -66,13 +66,16 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
-  async function signUp(credentials: AuthCredentials) {
+  async function signUp(credentials: AuthCredentials): Promise<SignUpResult> {
     loading.value = true;
     errorMessage.value = null;
     try {
       const result = await getAuthService().signUp(credentials);
-      user.value = result.user;
-      profile.value = result.profile;
+      if (result.status === 'authenticated') {
+        user.value = result.user;
+        profile.value = result.profile;
+      }
+      return result;
     } catch (err) {
       errorMessage.value = err instanceof Error ? err.message : 'Não foi possível criar a conta.';
       throw err;

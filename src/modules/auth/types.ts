@@ -8,6 +8,14 @@ export interface AuthCredentials {
   password: string;
 }
 
+export type SignUpRepositoryResult =
+  | { status: 'authenticated'; user: AuthUser }
+  | { status: 'confirmation_required'; email: string };
+
+export type SignUpResult =
+  | { status: 'authenticated'; user: AuthUser; profile: UserProfile }
+  | { status: 'confirmation_required'; email: string };
+
 export interface UserProfile {
   userId: string;
   timezone: string;
@@ -18,7 +26,7 @@ export interface UserProfile {
 
 export interface AuthRepository {
   getCurrentUser(): Promise<AuthUser | null>;
-  signUp(credentials: AuthCredentials): Promise<AuthUser>;
+  signUp(credentials: AuthCredentials): Promise<SignUpRepositoryResult>;
   signIn(credentials: AuthCredentials): Promise<AuthUser>;
   signOut(): Promise<void>;
   onAuthStateChange(callback: (user: AuthUser | null) => void): () => void;

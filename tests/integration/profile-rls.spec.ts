@@ -45,6 +45,9 @@ describe.skipIf(!SUPABASE_ANON_KEY)('RLS de user_profiles contra Supabase local 
       email: `usuario-a-${suffix}@exemplo.com`,
       password: 'senha-segura-123',
     });
+    if (resultA.status !== 'authenticated') {
+      throw new Error('O Supabase local deveria autenticar o cadastro sem confirmação de e-mail.');
+    }
 
     expect(resultA.profile.timezone).toBe('America/Sao_Paulo');
 

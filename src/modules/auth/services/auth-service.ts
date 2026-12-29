@@ -3,6 +3,7 @@ import type {
   AuthRepository,
   AuthUser,
   ProfileRepository,
+  SignUpResult,
   UserProfile,
 } from '../types';
 import { detectBrowserTimezone, isValidTimezone } from './timezone';
@@ -16,7 +17,7 @@ export class VersionConflictError extends Error {
 
 export interface AuthService {
   getSessionWithProfile(): Promise<{ user: AuthUser | null; profile: UserProfile | null }>;
-  signUp(credentials: AuthCredentials): Promise<{ user: AuthUser; profile: UserProfile }>;
+  signUp(credentials: AuthCredentials): Promise<SignUpResult>;
   signIn(credentials: AuthCredentials): Promise<{ user: AuthUser; profile: UserProfile }>;
   signOut(): Promise<void>;
   ensureProfile(userId: string): Promise<UserProfile>;
@@ -51,9 +52,13 @@ export function createAuthService(
     },
 
     async signUp(credentials: AuthCredentials) {
-      const user = await authRepository.signUp(credentials);
-      const profile = await ensureProfile(user.id);
-      return { user, profile };
+      const result = await authRepository.signUp(credentials);
+      if (result.status === 'confirmation_required') {
+        return result;
+      }
+
+      const profile = await ensureProfile(result.user.id);
+      return { status: 'authenticated', user: result.user, profile };
     },
 
     async signIn(credentials: AuthCredentials) {

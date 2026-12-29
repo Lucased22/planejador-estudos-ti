@@ -5,18 +5,25 @@ import type {
   AuthRepository,
   AuthUser,
   ProfileRepository,
+  SignUpResult,
   UserProfile,
 } from '@/modules/auth/types';
 
-function createFakeAuthRepository(initialUser: AuthUser | null = null): AuthRepository {
+function createFakeAuthRepository(
+  initialUser: AuthUser | null = null,
+  options: { signUpRequiresConfirmation?: boolean } = {},
+): AuthRepository {
   let currentUser = initialUser;
   return {
     async getCurrentUser() {
       return currentUser;
     },
     async signUp(credentials: AuthCredentials) {
+      if (options.signUpRequiresConfirmation) {
+        return { status: 'confirmation_required', email: credentials.email };
+      }
       currentUser = { id: 'user-1', email: credentials.email };
-      return currentUser;
+      return { status: 'authenticated', user: currentUser };
     },
     async signIn(credentials: AuthCredentials) {
       currentUser = { id: 'user-1', email: credentials.email };
@@ -71,21 +78,69 @@ function createFakeProfileRepository(initialProfiles: UserProfile[] = []): Profi
   };
 }
 
+function expectAuthenticatedSignUp(result: SignUpResult) {
+  expect(result.status).toBe('authenticated');
+  if (result.status !== 'authenticated') {
+    throw new Error('O cadastro deveria iniciar a sessão.');
+  }
+  return result;
+}
+
 describe('authService (RNF06, RNF07)', () => {
   it('preenche o fuso horário com o do navegador no primeiro acesso', async () => {
     const authRepo = createFakeAuthRepository();
     const profileRepo = createFakeProfileRepository();
     const service = createAuthService(authRepo, profileRepo, () => 'America/Manaus');
 
-    const { user, profile } = await service.signUp({
-      email: 'estudante@exemplo.com',
-      password: 'segredo123',
-    });
+    const { user, profile } = expectAuthenticatedSignUp(
+      await service.signUp({
+        email: 'estudante@exemplo.com',
+        password: 'segredo123',
+      }),
+    );
 
     expect(user.email).toBe('estudante@exemplo.com');
     expect(profile.userId).toBe(user.id);
     expect(profile.timezone).toBe('America/Manaus');
     expect(profile.version).toBe(1);
+  });
+
+  it('não cria perfil quando o cadastro exige confirmação de e-mail', async () => {
+    const authRepo = createFakeAuthRepository(null, { signUpRequiresConfirmation: true });
+    const profileRepo = createFakeProfileRepository();
+    const service = createAuthService(authRepo, profileRepo, () => 'America/Manaus');
+
+    const result = await service.signUp({
+      email: 'estudante@exemplo.com',
+      password: 'segredo123',
+    });
+
+    expect(result).toEqual({
+      status: 'confirmation_required',
+      email: 'estudante@exemplo.com',
+    });
+    expect(await profileRepo.getByUserId('user-1')).toBeNull();
+  });
+
+  it('cria o perfil no primeiro acesso autenticado após a confirmação', async () => {
+    const authRepo = createFakeAuthRepository(null, { signUpRequiresConfirmation: true });
+    const profileRepo = createFakeProfileRepository();
+    const service = createAuthService(authRepo, profileRepo, () => 'America/Fortaleza');
+
+    await service.signUp({
+      email: 'estudante@exemplo.com',
+      password: 'segredo123',
+    });
+    expect(await profileRepo.getByUserId('user-1')).toBeNull();
+
+    const { user, profile } = await service.signIn({
+      email: 'estudante@exemplo.com',
+      password: 'segredo123',
+    });
+
+    expect(user.id).toBe('user-1');
+    expect(profile.timezone).toBe('America/Fortaleza');
+    expect(await profileRepo.getByUserId('user-1')).not.toBeNull();
   });
 
   it('mantém o fuso já salvo ao entrar novamente', async () => {
@@ -115,10 +170,12 @@ describe('authService (RNF06, RNF07)', () => {
     const profileRepo = createFakeProfileRepository();
     const service = createAuthService(authRepo, profileRepo, () => 'America/Sao_Paulo');
 
-    const { user, profile } = await service.signUp({
-      email: 'estudante@exemplo.com',
-      password: 'segredo123',
-    });
+    const { user, profile } = expectAuthenticatedSignUp(
+      await service.signUp({
+        email: 'estudante@exemplo.com',
+        password: 'segredo123',
+      }),
+    );
 
     const updated = await service.updateTimezone(user.id, 'America/Cuiaba', profile.version);
     expect(updated.timezone).toBe('America/Cuiaba');
