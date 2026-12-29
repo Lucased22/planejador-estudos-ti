@@ -13,9 +13,25 @@ export const useAuthStore = defineStore('auth', () => {
   const profileError = ref<string | null>(null);
 
   let unsubscribeAuth: (() => void) | null = null;
+  let sessionGeneration = 0;
 
   const isAuthenticated = computed(() => user.value !== null);
   const sessionError = computed(() => errorMessage.value ?? profileError.value);
+
+  function beginSessionChange() {
+    sessionGeneration += 1;
+    return sessionGeneration;
+  }
+
+  function isCurrentGeneration(generation: number, expectedUserId?: string) {
+    if (generation !== sessionGeneration) {
+      return false;
+    }
+    if (expectedUserId && user.value?.id !== expectedUserId) {
+      return false;
+    }
+    return true;
+  }
 
   function subscribeToAuthChanges() {
     if (unsubscribeAuth) {
@@ -23,6 +39,7 @@ export const useAuthStore = defineStore('auth', () => {
     }
 
     unsubscribeAuth = getAuthService().onAuthStateChange(async (nextUser) => {
+      const generation = sessionGeneration;
       user.value = nextUser;
       if (!nextUser) {
         profile.value = null;
@@ -32,9 +49,16 @@ export const useAuthStore = defineStore('auth', () => {
       }
 
       try {
-        profile.value = await getAuthService().ensureProfile(nextUser.id);
+        const nextProfile = await getAuthService().ensureProfile(nextUser.id);
+        if (!isCurrentGeneration(generation, nextUser.id)) {
+          return;
+        }
+        profile.value = nextProfile;
         profileError.value = null;
       } catch (err) {
+        if (!isCurrentGeneration(generation, nextUser.id)) {
+          return;
+        }
         profileError.value =
           err instanceof Error ? err.message : 'Não foi possível carregar o perfil do usuário.';
       }
@@ -42,6 +66,7 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   async function loadSession() {
+    const generation = sessionGeneration;
     loading.value = true;
     errorMessage.value = null;
     profileError.value = null;
@@ -49,10 +74,16 @@ export const useAuthStore = defineStore('auth', () => {
     try {
       subscribeToAuthChanges();
       const session = await getAuthService().getSessionWithProfile();
+      if (!isCurrentGeneration(generation)) {
+        return;
+      }
       user.value = session.user;
       profile.value = session.profile;
       profileError.value = session.profileError;
     } catch (err) {
+      if (!isCurrentGeneration(generation)) {
+        return;
+      }
       errorMessage.value = err instanceof Error ? err.message : 'Erro ao carregar a sessão.';
     } finally {
       initialized.value = true;
@@ -73,14 +104,21 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   async function signIn(credentials: AuthCredentials) {
+    const generation = beginSessionChange();
     loading.value = true;
     errorMessage.value = null;
     profileError.value = null;
     try {
       const result = await getAuthService().signIn(credentials);
+      if (!isCurrentGeneration(generation)) {
+        return;
+      }
       user.value = result.user;
       profile.value = result.profile;
     } catch (err) {
+      if (!isCurrentGeneration(generation)) {
+        throw err;
+      }
       errorMessage.value = err instanceof Error ? err.message : 'Não foi possível entrar.';
       throw err;
     } finally {
@@ -89,18 +127,24 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   async function signUp(credentials: AuthCredentials): Promise<SignUpResult> {
+    const generation = beginSessionChange();
     loading.value = true;
     errorMessage.value = null;
     profileError.value = null;
     try {
       const result = await getAuthService().signUp(credentials);
+      if (!isCurrentGeneration(generation)) {
+        return result;
+      }
       if (result.status === 'authenticated') {
         user.value = result.user;
         profile.value = result.profile;
       }
       return result;
     } catch (err) {
-      errorMessage.value = err instanceof Error ? err.message : 'Não foi possível criar a conta.';
+      if (isCurrentGeneration(generation)) {
+        errorMessage.value = err instanceof Error ? err.message : 'Não foi possível criar a conta.';
+      }
       throw err;
     } finally {
       loading.value = false;
@@ -108,6 +152,7 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   async function signOut() {
+    beginSessionChange();
     loading.value = true;
     errorMessage.value = null;
     try {
@@ -128,17 +173,27 @@ export const useAuthStore = defineStore('auth', () => {
       throw new Error('Sessão não encontrada.');
     }
 
+    const generation = sessionGeneration;
+    const userId = user.value.id;
+    const expectedVersion = profile.value.version;
+
     loading.value = true;
     errorMessage.value = null;
     try {
-      profile.value = await getAuthService().updateTimezone(
-        user.value.id,
-        timezone,
-        profile.value.version,
-      );
+      const updated = await getAuthService().updateTimezone(userId, timezone, expectedVersion);
+      if (!isCurrentGeneration(generation, userId)) {
+        return;
+      }
+      profile.value = updated;
     } catch (err) {
+      if (!isCurrentGeneration(generation, userId)) {
+        throw err;
+      }
       if (err instanceof VersionConflictError) {
-        profile.value = await getAuthService().ensureProfile(user.value.id);
+        const reloaded = await getAuthService().ensureProfile(userId);
+        if (isCurrentGeneration(generation, userId)) {
+          profile.value = reloaded;
+        }
       }
       errorMessage.value = err instanceof Error ? err.message : 'Não foi possível salvar o fuso horário.';
       throw err;
