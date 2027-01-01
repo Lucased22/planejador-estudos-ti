@@ -13,9 +13,10 @@ O projeto já tem código. O que funciona hoje:
 - criar conta, entrar e sair com e-mail e senha;
 - recuperar a sessão em outro dispositivo com a mesma conta;
 - preencher o fuso horário com o do navegador no primeiro acesso e editá-lo no perfil;
-- isolar o perfil de cada usuário no banco (RLS).
+- isolar o perfil de cada usuário no banco (RLS);
+- acessar o app publicado em [planejador-estudos-ti.pages.dev](https://planejador-estudos-ti.pages.dev).
 
-Ainda não implementado: Planos, Disciplinas, Tópicos, Ciclo, Previsão, Cronômetro, Sessões, Revisões, Painel, exportação e publicação. A tela inicial autenticada é um ponto de partida até essas fatias existirem.
+Ainda não implementado: Planos, Disciplinas, Tópicos, Ciclo, Previsão, Cronômetro, Sessões, Revisões, Painel e exportação. A tela inicial autenticada é um ponto de partida até essas fatias existirem. A próxima é [Plano em branco e Plano ativo](https://github.com/Lucased22/planejador-estudos-ti/issues/4).
 
 ## Funcionalidades do MVP
 
@@ -41,9 +42,11 @@ planejador-estudos-ti/
 │   ├── adr/
 │   ├── agents/
 │   └── editais/
+├── documents/                 proposta pós-MVP de Conteúdo Base
 ├── src/
 │   ├── app/                   roteador, store de sessão e tela inicial
 │   ├── modules/auth/          login, perfil e fuso horário
+│   ├── modules/plans/         por enquanto, só a lista de Modelos de plano embutidos
 │   ├── infrastructure/supabase/  cliente e repositórios; único lugar que fala com o Supabase
 │   ├── App.vue
 │   └── main.ts
@@ -59,7 +62,7 @@ planejador-estudos-ti/
 └── README.md
 ```
 
-Os módulos `plans`, `subjects`, `scheduling`, `study-sessions`, `reviews` e `dashboard` entram em `src/modules/` conforme forem implementados. Detalhes em `docs/03-arquitetura-e-pastas.md`.
+Os módulos `subjects`, `scheduling`, `study-sessions`, `reviews` e `dashboard` entram em `src/modules/` conforme forem implementados. Detalhes em `docs/03-arquitetura-e-pastas.md`.
 
 Fluxo do código: página ou componente → serviço de aplicação → repositório → Supabase. Componentes Vue não chamam o cliente Supabase diretamente.
 
@@ -94,6 +97,8 @@ Copy-Item .env.example .env.local
 npx supabase start
 ```
 
+   Se o Supabase local já estava rodando quando você puxou migrações novas, aplique-as com `npx supabase migration up --local`.
+
 3. Copie a URL e a chave `anon` exibidas pelo comando para `.env.local`. A chave `service_role` não vai para o front-end.
 4. Inicie o app:
 
@@ -124,6 +129,7 @@ Os testes de integração são pulados quando `VITE_SUPABASE_ANON_KEY` não est�
 | `docs/03-arquitetura-e-pastas.md` | Módulos, entidades e testes prioritários |
 | `docs/modelo-de-plano.md` | JSON de importação e prompt para LLM externa |
 | `docs/editais/anpd-2026-cargo-4.md` | Modelo embutido da ANPD 2026, Cargo 4 |
+| `docs/editais/catalogo-modelos-ti.md` | Catálogo de modelos de outros concursos, ainda fora do escopo do MVP (`RF13`) |
 | `docs/adr/` | Escritas transacionais e importação sem IA no app |
 | `GLOSSARY.md` | Termos de domínio |
 | `AGENTS.md` | Convenções de código, testes e Git |
@@ -132,4 +138,22 @@ Issues do MVP: [GitHub Issues](https://github.com/Lucased22/planejador-estudos-t
 
 ## Publicação
 
-A interface compilada (`dist/`) vai para o Cloudflare Pages Free. O arquivo `public/_redirects` faz as rotas internas funcionarem ao recarregar. O banco e a autenticação de produção ficam no projeto Supabase hospedado. Nenhum serviço pago faz parte do MVP.
+| Ambiente | Interface | Banco e autenticação |
+|---|---|---|
+| Local | `http://localhost:5173` | Supabase local em `http://127.0.0.1:54321` |
+| Produção | [planejador-estudos-ti.pages.dev](https://planejador-estudos-ti.pages.dev) | Projeto Supabase Free `Planejador-de-estudos` (`thbhqmwszgzodgwepzzu`, `sa-east-1`) |
+
+O Cloudflare Pages Free compila (`npm run build`) e publica `dist/` a cada push na `main`. As variáveis `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` de produção ficam nas configurações do projeto no Pages; a segunda guarda a chave pública (`sb_publishable_...`). O arquivo `public/_redirects` faz as rotas internas funcionarem ao recarregar. Nenhum serviço pago faz parte do MVP.
+
+As migrações de produção são aplicadas manualmente, **antes** de o código que depende delas chegar à `main`:
+
+```bash
+npx supabase login
+npx supabase link --project-ref thbhqmwszgzodgwepzzu
+npx supabase db push --linked --dry-run   # confere o que será aplicado
+npx supabase db push --linked
+```
+
+Não use `npx supabase config push`: ele levaria a configuração local, como o endereço `localhost`, para a produção. Mantenha `.env.local` apontando para o Supabase local.
+
+Com a confirmação de e-mail ativa em produção, o serviço de e-mail padrão do Supabase só envia para membros da organização e limita o envio a 2 mensagens por hora.

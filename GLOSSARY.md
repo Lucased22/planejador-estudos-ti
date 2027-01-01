@@ -8,6 +8,10 @@ Vocabulário do planejamento e acompanhamento de estudos para concursos de TI po
 Preparação do usuário para um objetivo, com nome e data de prova opcional. Reúne disciplinas, disponibilidade e ciclo.
 _Avoid_: Projeto, cronograma, concurso
 
+**Plano ativo**:
+Plano não arquivado escolhido pelo usuário como foco atual. Há no máximo um por usuário.
+_Avoid_: Plano atual, plano padrão, plano selecionado
+
 **Modelo de plano**:
 Arquivo JSON com nome, data da prova opcional e disciplinas com peso, dificuldade e tópicos em ordem. Serve para criar um plano por importação. Não inclui disponibilidade nem sessões.
 _Avoid_: Template, plano JSON, importação

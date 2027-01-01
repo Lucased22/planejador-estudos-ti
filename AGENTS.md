@@ -1,6 +1,6 @@
 # AGENTS.md — Planejador de Estudos TI
 
-Aplicação web pessoal para planejar e acompanhar estudos para concursos de TI, acessível pelo mesmo usuário em vários dispositivos. A especificação do MVP está fechada. O código já cobre o esqueleto Vue, o login com e-mail e senha e o perfil com fuso horário. As demais funcionalidades do MVP ainda serão implementadas. Visão geral para pessoas: `README.md`.
+Aplicação web pessoal para planejar e acompanhar estudos para concursos de TI, acessível pelo mesmo usuário em vários dispositivos. A especificação do MVP está fechada. O código já cobre o esqueleto Vue, o login com e-mail e senha e o perfil com fuso horário, e o app está publicado em `https://planejador-estudos-ti.pages.dev`. As demais funcionalidades do MVP ainda serão implementadas. Visão geral para pessoas: `README.md`.
 
 ## Fontes de verdade
 
@@ -63,10 +63,12 @@ Antes de concluir qualquer tarefa, rode `npm run lint`, `npm run test` e `npm ru
 ## Dados e segurança
 
 - Toda alteração de schema é uma migração SQL versionada em `supabase/migrations/`. Nunca alterar o banco hospedado manualmente sem migração correspondente.
+- Toda tabela nova acessada pela API precisa de `GRANT` explícito na migração, além da RLS. O Supabase não concede esses privilégios automaticamente.
+- Push na `main` publica o front-end, mas não aplica migrações. Aplique-as em produção com `npx supabase db push --linked` antes de integrar o código que depende delas, somente com autorização do proprietário. Não rode `npx supabase config push`.
 - Toda tabela com dados de usuário tem Row Level Security habilitada e políticas que restringem leitura e escrita ao proprietário (`RNF07`). A propriedade é garantida no banco, não só na interface.
 - Escritas relacionadas (ex.: finalizar sessão e criar revisões) devem ser atômicas, usando função transacional no banco quando necessário.
 - Conflitos entre dispositivos usam controle de versão do registro; não sobrescrever silenciosamente.
-- Nunca commitar segredos. Usar `.env.local` (ignorado pelo git) e expor ao front-end apenas variáveis `VITE_` públicas (URL e chave anônima do Supabase). A chave `service_role` nunca vai para o código do cliente.
+- Nunca commitar segredos. Usar `.env.local` (ignorado pelo git) e expor ao front-end apenas variáveis `VITE_` públicas (URL e chave anônima ou `sb_publishable_` do Supabase). As chaves `service_role` e `sb_secret_` vão para o código do cliente.
 
 ## Custo zero
 

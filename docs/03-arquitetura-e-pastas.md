@@ -4,7 +4,7 @@
 
 Aplicação única com módulos por funcionalidade. A interface chama serviços de aplicação, que utilizam repositórios para persistência. Regras puras de planejamento ficam independentes de Vue e do fornecedor de banco.
 
-O código atual cobre `auth` (conta, sessão e perfil com fuso horário), o roteamento e o cliente Supabase. Os demais módulos entram quando houver arquivo para eles.
+O código atual cobre `auth` (conta, sessão e perfil com fuso horário), o roteamento, o cliente Supabase e a lista de Modelos de plano embutidos em `plans`. Os demais módulos entram quando houver arquivo para eles.
 
 ## Estrutura atual
 
@@ -24,7 +24,8 @@ planejador-estudos-ti/
 │   │   ├── stores/
 │   │   └── views/
 │   ├── modules/
-│   │   └── auth/
+│   │   ├── auth/
+│   │   └── plans/
 │   ├── infrastructure/
 │   │   └── supabase/
 │   ├── App.vue
@@ -44,7 +45,7 @@ planejador-estudos-ti/
 └── README.md
 ~~~
 
-Pastas previstas para o restante do MVP, criadas sob demanda: `src/modules/plans`, `subjects`, `scheduling`, `study-sessions`, `reviews`, `dashboard` e `src/shared/` quando houver reutilização concreta.
+Pastas previstas para o restante do MVP, criadas sob demanda em `src/modules/`: `subjects`, `scheduling`, `study-sessions`, `reviews`, `dashboard`. Use `src/shared/` quando houver reutilização concreta.
 
 ## Organização interna
 
@@ -61,8 +62,8 @@ Cada módulo pode conter views, components, services, repositories e types confo
 
 ## Dados e relacionamentos
 
-- user_profiles — fuso horário IANA válido e versão do perfil; a migração inicial cria a tabela e a seguinte rejeita fuso inválido.
-- study_plans — proprietário, nome, data da prova e estado.
+- user_profiles — fuso horário IANA válido e versão do perfil; a migração inicial cria a tabela, a seguinte rejeita fuso inválido e a terceira concede os privilégios de acesso pela API.
+- study_plans — proprietário, nome, data da prova, indicação de plano ativo, arquivamento e versão.
 - subjects — disciplina do plano, peso e dificuldade.
 - topics — tópicos da disciplina.
 - weekly_availability — minutos disponíveis por plano e dia da semana.

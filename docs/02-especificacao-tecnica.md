@@ -32,7 +32,8 @@ Navegador → aplicação Vue → serviço de dados da aplicação → API do Su
 ### Consistência das gravações
 
 - Identificadores de sessões, revisões e conclusões de tópico são UUIDs gerados no navegador; repetir a mesma gravação não cria registros novos. Revisões são únicas por tópico, intervalo e conclusão.
-- Finalizar sessão, criar plano com disciplinas e tópicos, concluir tópico e refazer a volta são funções transacionais no PostgreSQL chamadas por RPC (ver `docs/adr/0001-escritas-criticas-em-funcoes-transacionais.md`). O restante usa a API comum protegida por RLS.
+- A criação de plano também usa UUID gerado no navegador. Um índice único parcial garante no máximo um plano ativo por usuário.
+- Trocar o plano ativo, finalizar sessão, criar plano com disciplinas e tópicos, concluir tópico e refazer a volta são funções transacionais no PostgreSQL chamadas por RPC (ver `docs/adr/0001-escritas-criticas-em-funcoes-transacionais.md`). O restante usa a API comum protegida por RLS.
 - Registros editáveis têm coluna de versão. Gravação com versão desatualizada é recusada; a interface avisa que o item foi alterado em outro dispositivo e recarrega, sem mesclagem automática.
 
 ### Importação de Modelo de plano
@@ -54,6 +55,8 @@ Navegador → aplicação Vue → serviço de dados da aplicação → API do Su
 - Manter migrações SQL versionadas e ambientes local e hospedado identificados.
 - Toda tabela acessada pela API recebe `GRANT` explícito na migração, junto com a RLS. O Supabase não expõe tabelas novas automaticamente, e o ambiente local segue o mesmo comportamento.
 - Compilar a aplicação com npm run build e publicar a saída dist no Cloudflare Pages.
+- Ambientes: local em `http://localhost:5173` com Supabase em `http://127.0.0.1:54321`; produção em `https://planejador-estudos-ti.pages.dev` com o projeto Supabase `Planejador-de-estudos` (`thbhqmwszgzodgwepzzu`, região `sa-east-1`).
+- O Pages publica automaticamente a cada push na `main`. Migrações de produção são aplicadas antes, manualmente, com `npx supabase db push --linked`. A configuração de autenticação de produção é mantida no painel do Supabase.
 - Configurar a navegação de aplicação de página única para que links internos funcionem ao recarregar.
 - Usar o endereço gratuito fornecido. Nenhum serviço pago é necessário para o escopo previsto.
 
@@ -74,7 +77,7 @@ O MVP depende de conexão com a internet para sincronizar. Exibir estado de grav
 
 ## Decisão de hospedagem e controle de custos
 
-**Decisão confirmada** — usar Cloudflare Pages Free para hospedar a interface estática e Supabase Free para PostgreSQL, autenticação e API. A URL pública será fornecida pelo Pages em um endereço *.pages.dev. Vercel não integra a arquitetura escolhida.
+**Decisão confirmada** — usar Cloudflare Pages Free para hospedar a interface estática e Supabase Free para PostgreSQL, autenticação e API. A URL pública fornecida pelo Pages é `https://planejador-estudos-ti.pages.dev`. Vercel não integra a arquitetura escolhida.
 
 ### Política de custo zero
 
