@@ -22,6 +22,7 @@ const getSessionWithProfile = vi.fn();
 const onAuthStateChange = vi.fn();
 
 vi.mock('@/infrastructure/supabase', () => ({
+  getPlanService: () => ({ list: async () => [] }),
   getAuthService: () => ({
     getSessionWithProfile,
     onAuthStateChange,
@@ -60,6 +61,7 @@ describe('expiração de sessão na página de perfil (RF01, RNF07)', () => {
       history: createMemoryHistory(),
       routes: [
         { path: '/entrar', name: 'login', component: LoginView, meta: { requiresGuest: true } },
+        { path: '/planos/:rest(.*)*', component: { template: '<div />' } },
         { path: '/', name: 'home', component: HomeView, meta: { requiresAuth: true } },
         { path: '/perfil', name: 'profile', component: ProfileView, meta: { requiresAuth: true } },
       ],

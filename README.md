@@ -13,10 +13,11 @@ O projeto já tem código. O que funciona hoje:
 - criar conta, entrar e sair com e-mail e senha;
 - recuperar a sessão em outro dispositivo com a mesma conta;
 - preencher o fuso horário com o do navegador no primeiro acesso e editá-lo no perfil;
-- isolar o perfil de cada usuário no banco (RLS);
+- criar e editar Planos em branco e escolher o Plano ativo;
+- isolar o perfil e os Planos de cada usuário no banco (RLS);
 - acessar o app publicado em [planejador-estudos-ti.pages.dev](https://planejador-estudos-ti.pages.dev).
 
-Ainda não implementado: Planos, Disciplinas, Tópicos, Ciclo, Previsão, Cronômetro, Sessões, Revisões, Painel e exportação. A tela inicial autenticada é um ponto de partida até essas fatias existirem. A próxima é [Plano em branco e Plano ativo](https://github.com/Lucased22/planejador-estudos-ti/issues/4).
+Ainda não implementado: Disciplinas, Tópicos, Ciclo, Previsão, Cronômetro, Sessões, Revisões, Painel, arquivamento de Planos e exportação. A próxima fatia é [Disciplinas e Tópicos com estados](https://github.com/Lucased22/planejador-estudos-ti/issues/5).
 
 ## Funcionalidades do MVP
 
@@ -46,7 +47,7 @@ planejador-estudos-ti/
 ├── src/
 │   ├── app/                   roteador, store de sessão e tela inicial
 │   ├── modules/auth/          login, perfil e fuso horário
-│   ├── modules/plans/         por enquanto, só a lista de Modelos de plano embutidos
+│   ├── modules/plans/         Planos, Plano ativo e lista de Modelos de plano embutidos
 │   ├── infrastructure/supabase/  cliente e repositórios; único lugar que fala com o Supabase
 │   ├── App.vue
 │   └── main.ts
@@ -106,7 +107,7 @@ npx supabase start
 npm run dev
 ```
 
-O Vite sobe em `http://localhost:5173`. Rotas atuais: `/entrar`, `/` e `/perfil`.
+O Vite sobe em `http://localhost:5173`. Rotas atuais: `/entrar`, `/`, `/planos`, `/planos/novo`, `/planos/:id/editar` e `/perfil`.
 
 ## Comandos
 

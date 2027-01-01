@@ -1,0 +1,94 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Plan, PlanRepository } from '@/modules/plans/types';
+import { PlanConflictError, PlanUnavailableError } from '@/modules/plans/services/plan-service';
+
+interface StudyPlanRow {
+  id: string;
+  name: string;
+  exam_date: string | null;
+  is_active: boolean;
+  version: number;
+}
+
+const COLUMNS = 'id, name, exam_date, is_active, version';
+const NOT_FOUND = 'P0002';
+
+function mapPlan(row: StudyPlanRow): Plan {
+  return {
+    id: row.id,
+    name: row.name,
+    examDate: row.exam_date,
+    isActive: row.is_active,
+    version: row.version,
+  };
+}
+
+export function createSupabasePlanRepository(client: SupabaseClient): PlanRepository {
+  return {
+    async list() {
+      const { data, error } = await client
+        .from('study_plans')
+        .select(COLUMNS)
+        .is('archived_at', null)
+        .order('created_at')
+        .order('id')
+        .returns<StudyPlanRow[]>();
+      if (error) {
+        throw new Error('Não foi possível carregar os Planos.');
+      }
+      return data.map(mapPlan);
+    },
+
+    async create(id, { name, examDate }) {
+      const { data, error } = await client
+        .rpc('create_study_plan', { p_id: id, p_name: name, p_exam_date: examDate })
+        .single<StudyPlanRow>();
+      if (error) {
+        throw new Error('Não foi possível criar o Plano.');
+      }
+      return mapPlan(data);
+    },
+
+    async update(id, { name, examDate }, expectedVersion) {
+      const failure = 'Não foi possível salvar o Plano.';
+      const { data, error } = await client
+        .from('study_plans')
+        .update({ name, exam_date: examDate })
+        .eq('id', id)
+        .eq('version', expectedVersion)
+        .is('archived_at', null)
+        .select(COLUMNS)
+        .maybeSingle<StudyPlanRow>();
+      if (error) {
+        throw new Error(failure);
+      }
+      if (data) {
+        return mapPlan(data);
+      }
+
+      const current = await client
+        .from('study_plans')
+        .select('id')
+        .eq('id', id)
+        .is('archived_at', null)
+        .maybeSingle();
+      if (current.error) {
+        throw new Error(failure);
+      }
+      throw current.data ? new PlanConflictError() : new PlanUnavailableError();
+    },
+
+    async activate(id) {
+      const { data, error } = await client
+        .rpc('activate_study_plan', { p_id: id })
+        .single<StudyPlanRow>();
+      if (error?.code === NOT_FOUND) {
+        throw new PlanUnavailableError();
+      }
+      if (error) {
+        throw new Error('Não foi possível trocar o Plano ativo.');
+      }
+      return mapPlan(data);
+    },
+  };
+}

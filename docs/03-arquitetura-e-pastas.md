@@ -4,7 +4,7 @@
 
 Aplicação única com módulos por funcionalidade. A interface chama serviços de aplicação, que utilizam repositórios para persistência. Regras puras de planejamento ficam independentes de Vue e do fornecedor de banco.
 
-O código atual cobre `auth` (conta, sessão e perfil com fuso horário), o roteamento, o cliente Supabase e a lista de Modelos de plano embutidos em `plans`. Os demais módulos entram quando houver arquivo para eles.
+O código atual cobre `auth` (conta, sessão e perfil com fuso horário), `plans` (criação, edição e ativação de Planos e lista de Modelos de plano embutidos), o roteamento e o cliente Supabase. Os demais módulos entram quando houver arquivo para eles.
 
 ## Estrutura atual
 
@@ -63,7 +63,7 @@ Cada módulo pode conter views, components, services, repositories e types confo
 ## Dados e relacionamentos
 
 - user_profiles — fuso horário IANA válido e versão do perfil; a migração inicial cria a tabela, a seguinte rejeita fuso inválido e a terceira concede os privilégios de acesso pela API.
-- study_plans — proprietário, nome, data da prova, indicação de plano ativo, arquivamento e versão.
+- study_plans — proprietário, nome, data da prova, indicação de plano ativo, arquivamento e versão. Criação e ativação passam pelas funções `create_study_plan` e `activate_study_plan`; a versão muda só quando o conteúdo do plano muda.
 - subjects — disciplina do plano, peso e dificuldade.
 - topics — tópicos da disciplina.
 - weekly_availability — minutos disponíveis por plano e dia da semana.
@@ -89,6 +89,7 @@ Identificadores de usuários são associados às contas do serviço de autentica
 - Revisão sem duplicação após repetição da gravação.
 - Reorganização sem alteração do histórico.
 - Isolamento de perfil entre dois usuários (RLS); já coberto em `tests/integration/profile-rls.spec.ts`.
+- Criação idempotente, Plano ativo único, conflito de versão e isolamento de planos; coberto em `tests/integration/plans.spec.ts`.
 - Acesso aos dados da mesma conta em dois navegadores.
 - Validação do Modelo de plano: marcação de bloco de código, limites, disciplina sem tópicos, nome repetido, chaves desconhecidas, data passada e erros em português.
 - Criação de plano por importação repetida não duplica o plano.

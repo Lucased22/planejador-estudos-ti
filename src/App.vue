@@ -35,6 +35,13 @@ async function handleSignOut() {
       <RouterLink to="/" class="app-brand">Planejador de Estudos TI</RouterLink>
       <nav class="app-nav" aria-label="Navegação principal">
         <RouterLink to="/" class="app-nav__link">Início</RouterLink>
+        <RouterLink
+          to="/planos"
+          class="app-nav__link"
+          :class="{ 'router-link-active': router.currentRoute.value.path.startsWith('/planos') }"
+        >
+          Planos
+        </RouterLink>
         <RouterLink to="/perfil" class="app-nav__link">Perfil</RouterLink>
         <button
           type="button"
@@ -66,6 +73,6 @@ async function handleSignOut() {
         Tentar novamente
       </button>
     </div>
-    <RouterView />
+    <RouterView :key="router.currentRoute.value.path" />
   </main>
 </template>

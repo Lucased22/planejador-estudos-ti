@@ -31,6 +31,7 @@ const service = vi.hoisted(() => ({
 
 vi.mock('@/infrastructure/supabase', () => ({
   getAuthService: () => service,
+  getPlanService: () => ({ list: async () => [] }),
 }));
 
 async function mountApp(path: string) {
@@ -40,6 +41,7 @@ async function mountApp(path: string) {
     history: createMemoryHistory(),
     routes: [
       { path: '/entrar', name: 'login', component: LoginView },
+      { path: '/planos/:rest(.*)*', component: { template: '<div />' } },
       { path: '/', name: 'home', component: HomeView, meta: { requiresAuth: true } },
       { path: '/perfil', name: 'profile', component: ProfileView, meta: { requiresAuth: true } },
     ],

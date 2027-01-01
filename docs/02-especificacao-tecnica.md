@@ -33,7 +33,7 @@ Navegador → aplicação Vue → serviço de dados da aplicação → API do Su
 
 - Identificadores de sessões, revisões e conclusões de tópico são UUIDs gerados no navegador; repetir a mesma gravação não cria registros novos. Revisões são únicas por tópico, intervalo e conclusão.
 - A criação de plano também usa UUID gerado no navegador. Um índice único parcial garante no máximo um plano ativo por usuário.
-- Trocar o plano ativo, finalizar sessão, criar plano com disciplinas e tópicos, concluir tópico e refazer a volta são funções transacionais no PostgreSQL chamadas por RPC (ver `docs/adr/0001-escritas-criticas-em-funcoes-transacionais.md`). O restante usa a API comum protegida por RLS.
+- Criar plano em branco, trocar o plano ativo, finalizar sessão, criar plano com disciplinas e tópicos, concluir tópico e refazer a volta são funções transacionais no PostgreSQL chamadas por RPC (ver `docs/adr/0001-escritas-criticas-em-funcoes-transacionais.md`). O restante usa a API comum protegida por RLS.
 - Registros editáveis têm coluna de versão. Gravação com versão desatualizada é recusada; a interface avisa que o item foi alterado em outro dispositivo e recarrega, sem mesclagem automática.
 
 ### Importação de Modelo de plano

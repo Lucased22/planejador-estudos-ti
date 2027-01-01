@@ -3,6 +3,8 @@ import { useAuthStore } from '@/app/stores/useAuthStore';
 import LoginView from '@/modules/auth/views/LoginView.vue';
 import ProfileView from '@/modules/auth/views/ProfileView.vue';
 import HomeView from '@/app/views/HomeView.vue';
+import PlansView from '@/modules/plans/views/PlansView.vue';
+import PlanFormView from '@/modules/plans/views/PlanFormView.vue';
 
 const router = createRouter({
   history: createWebHistory(),
@@ -17,6 +19,14 @@ const router = createRouter({
       path: '/',
       name: 'home',
       component: HomeView,
+      meta: { requiresAuth: true },
+    },
+    { path: '/planos', name: 'plans', component: PlansView, meta: { requiresAuth: true } },
+    { path: '/planos/novo', name: 'new-plan', component: PlanFormView, meta: { requiresAuth: true } },
+    {
+      path: '/planos/:id/editar',
+      name: 'edit-plan',
+      component: PlanFormView,
       meta: { requiresAuth: true },
     },
     {
