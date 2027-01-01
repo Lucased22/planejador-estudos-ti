@@ -9,6 +9,7 @@ export const useAuthStore = defineStore('auth', () => {
   const profile = ref<UserProfile | null>(null);
   const initialized = ref(false);
   const loading = ref(false);
+  // Só falhas de carga da sessão: erros de login, cadastro, saída e gravação são exibidos por quem chamou a ação.
   const errorMessage = ref<string | null>(null);
   const profileError = ref<string | null>(null);
   const conflictRemoteTimezone = ref<string | null>(null);
@@ -117,12 +118,6 @@ export const useAuthStore = defineStore('auth', () => {
       }
       user.value = result.user;
       profile.value = result.profile;
-    } catch (err) {
-      if (!isCurrentGeneration(generation)) {
-        throw err;
-      }
-      errorMessage.value = err instanceof Error ? err.message : 'Não foi possível entrar.';
-      throw err;
     } finally {
       loading.value = false;
     }
@@ -143,11 +138,6 @@ export const useAuthStore = defineStore('auth', () => {
         profile.value = result.profile;
       }
       return result;
-    } catch (err) {
-      if (isCurrentGeneration(generation)) {
-        errorMessage.value = err instanceof Error ? err.message : 'Não foi possível criar a conta.';
-      }
-      throw err;
     } finally {
       loading.value = false;
     }
@@ -163,9 +153,6 @@ export const useAuthStore = defineStore('auth', () => {
       profile.value = null;
       profileError.value = null;
       conflictRemoteTimezone.value = null;
-    } catch (err) {
-      errorMessage.value = err instanceof Error ? err.message : 'Não foi possível sair.';
-      throw err;
     } finally {
       loading.value = false;
     }
@@ -201,7 +188,6 @@ export const useAuthStore = defineStore('auth', () => {
           conflictRemoteTimezone.value = reloaded.timezone;
         }
       }
-      errorMessage.value = err instanceof Error ? err.message : 'Não foi possível salvar o fuso horário.';
       throw err;
     } finally {
       loading.value = false;
