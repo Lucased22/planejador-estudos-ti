@@ -332,6 +332,156 @@ select:focus-visible {
   color: #8a5a00;
 }
 
+.subject-feedback {
+  position: sticky;
+  top: 0.5rem;
+  z-index: 10;
+}
+
+.subject-feedback__saving {
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+}
+
+.subject-page__plan {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.subject-form {
+  margin-bottom: 1.25rem;
+}
+
+.scale {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.scale legend {
+  padding: 0;
+}
+
+.scale__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.scale__option {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.scale__option:has(input:checked) {
+  border-color: var(--color-primary);
+  background: #ddf4ff;
+}
+
+.subject-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.subject-card {
+  padding: 1.25rem 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.subject-card__header,
+.topic-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.subject-card__info,
+.topic-item__name {
+  flex: 1 1 16rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.subject-card__title {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.subject-card__info p {
+  margin: 0.25rem 0 0;
+}
+
+.subject-card--inactive .subject-card__title,
+.topic-item__name--dismissed {
+  color: var(--color-text-muted);
+}
+
+.subject-card__topics summary {
+  padding: 0.75rem 0;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--color-primary);
+}
+
+.topic-list {
+  margin: 0 0 1rem;
+  padding-left: 1.5rem;
+}
+
+.topic-list li {
+  padding: 0.5rem 0;
+}
+
+.topic-item__actions {
+  gap: 0.5rem;
+}
+
+.topic-form {
+  margin-top: 0.5rem;
+}
+
+.topic-form .field__label {
+  overflow-wrap: anywhere;
+}
+
+.topic-form__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.topic-form__row .input {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
+.status-badge {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0 0.5rem;
+  border-radius: 999px;
+  background: #eaeef2;
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.status-badge--completed {
+  background: var(--color-success-bg);
+  color: var(--color-success);
+}
+
 a.button {
   text-decoration: none;
 }

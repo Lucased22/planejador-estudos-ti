@@ -4,15 +4,15 @@ import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/app/stores/useAuthStore';
 import { getPlanService } from '@/infrastructure/supabase';
 import { detectBrowserTimezone } from '@/modules/auth/services/timezone';
-import PlanError from '../components/PlanError.vue';
-import PlanLoadState from '../components/PlanLoadState.vue';
+import ErrorAlert from '@/shared/ErrorAlert.vue';
+import LoadState from '@/shared/LoadState.vue';
 import { errorMessage, usePlans, type SaveFailure } from '../composables/usePlans';
 import {
   PLAN_NAME_MAX_LENGTH,
   isExamDatePast,
   todayInTimezone,
   validatePlanInput,
-  type PlanErrors,
+  type ErrorAlerts,
 } from '../services/plan-rules';
 import { PlanConflictError, PlanUnavailableError } from '../services/plan-service';
 import type { Plan } from '../types';
@@ -31,7 +31,7 @@ const missing = ref(false);
 const name = ref('');
 const examDate = ref('');
 const dateInput = ref<HTMLInputElement | null>(null);
-const errors = ref<PlanErrors>({});
+const errors = ref<ErrorAlerts>({});
 const saving = ref(false);
 const failure = ref<SaveFailure | null>(null);
 const now = ref(new Date());
@@ -91,7 +91,7 @@ async function save(): Promise<void> {
   if (saving.value) return;
   failure.value = null;
   const result = validatePlanInput({ name: name.value, examDate: examDate.value });
-  const found: PlanErrors = result.valid ? {} : { ...result.errors };
+  const found: ErrorAlerts = result.valid ? {} : { ...result.errors };
   if (dateInput.value?.validity.badInput) {
     found.examDate = 'Informe uma data da prova válida.';
   }
@@ -134,7 +134,7 @@ const awaitingRecovery = computed(() => Boolean(failure.value?.retry && failure.
       <RouterLink to="/planos" class="button button--secondary">Voltar para Planos</RouterLink>
     </template>
 
-    <PlanLoadState
+    <LoadState
       v-else-if="editingId && !editedPlan"
       :loaded="loaded"
       :error="loadError"
@@ -146,7 +146,7 @@ const awaitingRecovery = computed(() => Boolean(failure.value?.retry && failure.
         "{{ activePlan.name }}" continuará sendo o Plano ativo. Você pode trocar depois.
       </p>
 
-      <PlanError v-if="failure" :message="failure.message" :retry="failure.retry" />
+      <ErrorAlert v-if="failure" :message="failure.message" :retry="failure.retry" />
 
       <form class="form-stack" novalidate @submit.prevent="save">
         <div class="field">

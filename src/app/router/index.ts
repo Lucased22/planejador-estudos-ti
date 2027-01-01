@@ -24,6 +24,12 @@ const router = createRouter({
     { path: '/planos', name: 'plans', component: PlansView, meta: { requiresAuth: true } },
     { path: '/planos/novo', name: 'new-plan', component: PlanFormView, meta: { requiresAuth: true } },
     {
+      path: '/planos/:id/disciplinas',
+      name: 'subjects',
+      component: () => import('@/modules/subjects/views/SubjectsView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
       path: '/planos/:id/editar',
       name: 'edit-plan',
       component: PlanFormView,

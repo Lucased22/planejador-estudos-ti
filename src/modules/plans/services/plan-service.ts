@@ -1,8 +1,8 @@
 import type { Plan, PlanInput, PlanRepository } from '../types';
-import { validatePlanInput, type PlanErrors } from './plan-rules';
+import { validatePlanInput, type ErrorAlerts } from './plan-rules';
 
 export class PlanValidationError extends Error {
-  constructor(readonly errors: PlanErrors) {
+  constructor(readonly errors: ErrorAlerts) {
     super(Object.values(errors).join(' '));
     this.name = 'PlanValidationError';
   }

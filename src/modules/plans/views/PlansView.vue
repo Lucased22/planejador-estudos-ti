@@ -2,8 +2,8 @@
 import { ref } from 'vue';
 import { getPlanService } from '@/infrastructure/supabase';
 import ExamDate from '../components/ExamDate.vue';
-import PlanError from '../components/PlanError.vue';
-import PlanLoadState from '../components/PlanLoadState.vue';
+import ErrorAlert from '@/shared/ErrorAlert.vue';
+import LoadState from '@/shared/LoadState.vue';
 import { errorMessage, usePlans, type SaveFailure } from '../composables/usePlans';
 import { PlanUnavailableError } from '../services/plan-service';
 import type { Plan } from '../types';
@@ -42,8 +42,8 @@ async function activate(plan: Plan): Promise<void> {
       <RouterLink to="/planos/novo" class="button button--primary">Novo Plano</RouterLink>
     </div>
 
-    <PlanError v-if="failure" :message="failure.message" :retry="failure.retry" />
-    <PlanLoadState v-else :loaded="loaded" :error="loadError" @retry="reload" />
+    <ErrorAlert v-if="failure" :message="failure.message" :retry="failure.retry" />
+    <LoadState v-else :loaded="loaded" :error="loadError" @retry="reload" />
     <div v-if="success" class="alert alert--success plans-feedback" role="status">
       {{ success }}
     </div>
@@ -59,6 +59,13 @@ async function activate(plan: Plan): Promise<void> {
           <p class="muted-text"><ExamDate :date="plan.examDate" /></p>
         </div>
         <div class="actions-row">
+          <RouterLink
+            :to="`/planos/${plan.id}/disciplinas`"
+            class="button button--secondary"
+            :aria-label="`Disciplinas de ${plan.name}`"
+          >
+            Disciplinas
+          </RouterLink>
           <button
             v-if="!plan.isActive"
             type="button"

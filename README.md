@@ -14,10 +14,11 @@ O projeto já tem código. O que funciona hoje:
 - recuperar a sessão em outro dispositivo com a mesma conta;
 - preencher o fuso horário com o do navegador no primeiro acesso e editá-lo no perfil;
 - criar e editar Planos em branco e escolher o Plano ativo;
-- isolar o perfil e os Planos de cada usuário no banco (RLS);
+- cadastrar, editar, ativar e desativar Disciplinas e acompanhar o estado dos Tópicos;
+- isolar os dados de cada usuário no banco (RLS);
 - acessar o app publicado em [planejador-estudos-ti.pages.dev](https://planejador-estudos-ti.pages.dev).
 
-Ainda não implementado: Disciplinas, Tópicos, Ciclo, Previsão, Cronômetro, Sessões, Revisões, Painel, arquivamento de Planos e exportação. A próxima fatia é [Disciplinas e Tópicos com estados](https://github.com/Lucased22/planejador-estudos-ti/issues/5).
+Ainda não implementado: Modelos de plano, Ciclo, Previsão, Cronômetro, Sessões, Revisões, Painel, arquivamento de Planos e exportação. As próximas fatias possíveis são [Modelos de plano](https://github.com/Lucased22/planejador-estudos-ti/issues/6), [Disponibilidade e geração da Volta](https://github.com/Lucased22/planejador-estudos-ti/issues/7) e [registro manual de Sessão](https://github.com/Lucased22/planejador-estudos-ti/issues/10).
 
 ## Funcionalidades do MVP
 
@@ -48,6 +49,8 @@ planejador-estudos-ti/
 │   ├── app/                   roteador, store de sessão e tela inicial
 │   ├── modules/auth/          login, perfil e fuso horário
 │   ├── modules/plans/         Planos, Plano ativo e lista de Modelos de plano embutidos
+│   ├── modules/subjects/      Disciplinas e Tópicos
+│   ├── shared/                carga de dados e avisos reutilizados entre módulos
 │   ├── infrastructure/supabase/  cliente e repositórios; único lugar que fala com o Supabase
 │   ├── App.vue
 │   └── main.ts
@@ -63,7 +66,7 @@ planejador-estudos-ti/
 └── README.md
 ```
 
-Os módulos `subjects`, `scheduling`, `study-sessions`, `reviews` e `dashboard` entram em `src/modules/` conforme forem implementados. Detalhes em `docs/03-arquitetura-e-pastas.md`.
+Os módulos `scheduling`, `study-sessions`, `reviews` e `dashboard` entram em `src/modules/` conforme forem implementados. Detalhes em `docs/03-arquitetura-e-pastas.md`.
 
 Fluxo do código: página ou componente → serviço de aplicação → repositório → Supabase. Componentes Vue não chamam o cliente Supabase diretamente.
 
@@ -107,7 +110,7 @@ npx supabase start
 npm run dev
 ```
 
-O Vite sobe em `http://localhost:5173`. Rotas atuais: `/entrar`, `/`, `/planos`, `/planos/novo`, `/planos/:id/editar` e `/perfil`.
+O Vite sobe em `http://localhost:5173`. Rotas atuais: `/entrar`, `/`, `/planos`, `/planos/novo`, `/planos/:id/editar`, `/planos/:id/disciplinas` e `/perfil`.
 
 ## Comandos
 

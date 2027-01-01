@@ -1,12 +1,25 @@
 import { createAuthService, type AuthService } from '@/modules/auth/services/auth-service';
 import { createPlanService, type PlanService } from '@/modules/plans/services/plan-service';
 import { createSupabasePlanRepository } from './plan-repository';
+import {
+  createSubjectService,
+  type SubjectService,
+} from '@/modules/subjects/services/subject-service';
+import { createSupabaseSubjectRepository } from './subject-repository';
 import { getSupabaseClient } from './client';
 import { createSupabaseAuthRepository } from './auth-repository';
 import { createSupabaseProfileRepository } from './profile-repository';
 
 let cachedAuthService: AuthService | null = null;
 let cachedPlanService: PlanService | null = null;
+let cachedSubjectService: SubjectService | null = null;
+
+export function getSubjectService(): SubjectService {
+  cachedSubjectService ??= createSubjectService(
+    createSupabaseSubjectRepository(getSupabaseClient()),
+  );
+  return cachedSubjectService;
+}
 
 export function getPlanService(): PlanService {
   cachedPlanService ??= createPlanService(createSupabasePlanRepository(getSupabaseClient()));

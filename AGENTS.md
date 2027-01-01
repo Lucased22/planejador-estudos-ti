@@ -1,6 +1,6 @@
 # AGENTS.md — Planejador de Estudos TI
 
-Aplicação web pessoal para planejar e acompanhar estudos para concursos de TI, acessível pelo mesmo usuário em vários dispositivos. A especificação do MVP está fechada. O código já cobre o esqueleto Vue, o login com e-mail e senha, o perfil com fuso horário e a criação, edição e ativação de Planos, e o app está publicado em `https://planejador-estudos-ti.pages.dev`. As demais funcionalidades do MVP ainda serão implementadas. Visão geral para pessoas: `README.md`.
+Aplicação web pessoal para planejar e acompanhar estudos para concursos de TI, acessível pelo mesmo usuário em vários dispositivos. A especificação do MVP está fechada. O código já cobre o esqueleto Vue, o login com e-mail e senha, o perfil com fuso horário a criação, edição e ativação de Planos e o cadastro de Disciplinas e Tópicos, e o app está publicado em `https://planejador-estudos-ti.pages.dev`. As demais funcionalidades do MVP ainda serão implementadas. Visão geral para pessoas: `README.md`.
 
 ## Fontes de verdade
 

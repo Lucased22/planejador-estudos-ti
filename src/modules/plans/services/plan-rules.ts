@@ -2,11 +2,11 @@ import type { CalendarDate, PlanInput } from '../types';
 
 export const PLAN_NAME_MAX_LENGTH = 200;
 
-export type PlanErrors = Partial<Record<keyof PlanInput, string>>;
+export type ErrorAlerts = Partial<Record<keyof PlanInput, string>>;
 
 export type PlanValidation =
   | { valid: true; value: PlanInput }
-  | { valid: false; errors: PlanErrors };
+  | { valid: false; errors: ErrorAlerts };
 
 function parseCalendarDate(value: string): Date | null {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || value.startsWith('0000')) {
@@ -22,7 +22,7 @@ function parseCalendarDate(value: string): Date | null {
 export function validatePlanInput(input: PlanInput): PlanValidation {
   const name = input.name.trim();
   const examDate = input.examDate || null;
-  const errors: PlanErrors = {};
+  const errors: ErrorAlerts = {};
 
   if (!name) {
     errors.name = 'Informe o nome do Plano.';

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { usePlans } from '../composables/usePlans';
 import ExamDate from './ExamDate.vue';
-import PlanLoadState from './PlanLoadState.vue';
+import LoadState from '@/shared/LoadState.vue';
 
 const { plans, activePlan, loaded, loadError, reload } = usePlans();
 </script>
@@ -9,13 +9,16 @@ const { plans, activePlan, loaded, loadError, reload } = usePlans();
 <template>
   <section class="card card--stacked" aria-labelledby="titulo-plano-ativo">
     <h2 id="titulo-plano-ativo" class="card__title">Plano ativo</h2>
-    <PlanLoadState :loaded="loaded" :error="loadError" @retry="reload" />
+    <LoadState :loaded="loaded" :error="loadError" @retry="reload" />
 
     <template v-if="loaded">
       <template v-if="activePlan">
         <p class="plan-name">{{ activePlan.name }}</p>
         <p class="muted-text"><ExamDate :date="activePlan.examDate" /></p>
         <div class="actions-row">
+          <RouterLink :to="`/planos/${activePlan.id}/disciplinas`" class="button button--primary">
+            Disciplinas e Tópicos
+          </RouterLink>
           <RouterLink to="/planos" class="button button--secondary">Gerenciar Planos</RouterLink>
         </div>
       </template>
