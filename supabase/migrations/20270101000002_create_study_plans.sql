@@ -48,7 +48,7 @@ create policy "Usuários leem apenas os próprios planos"
 
 create policy "Usuários atualizam apenas os próprios planos"
   on public.study_plans for update to authenticated
-  using ((select auth.uid()) = user_id)
+  using ((select auth.uid()) = user_id and archived_at is null)
   with check ((select auth.uid()) = user_id);
 
 -- Criação e ativação passam só pelas funções abaixo, que serializam as escritas por usuário.

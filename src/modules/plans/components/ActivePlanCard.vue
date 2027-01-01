@@ -7,7 +7,7 @@ const { plans, activePlan, loaded, loadError, reload } = usePlans();
 </script>
 
 <template>
-  <section class="card plans-card" aria-labelledby="titulo-plano-ativo">
+  <section class="card card--stacked" aria-labelledby="titulo-plano-ativo">
     <h2 id="titulo-plano-ativo" class="card__title">Plano ativo</h2>
     <PlanLoadState :loaded="loaded" :error="loadError" @retry="reload" />
 

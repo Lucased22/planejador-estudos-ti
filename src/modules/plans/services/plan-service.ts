@@ -40,7 +40,18 @@ function validated(input: PlanInput): PlanInput {
 export function createPlanService(repository: PlanRepository): PlanService {
   return {
     list: () => repository.list(),
-    create: async (id, input) => repository.create(id, validated(input)),
+    create: async (id, input) => {
+      const value = validated(input);
+      const created = await repository.create(id, value);
+      if (created.name === value.name && created.examDate === value.examDate) {
+        return created;
+      }
+      // Uma tentativa anterior com o mesmo id gravou outros valores.
+      if (created.version !== 1) {
+        throw new PlanConflictError();
+      }
+      return repository.update(id, value, created.version);
+    },
     update: async (plan, input) => repository.update(plan.id, validated(input), plan.version),
     activate: (id) => repository.activate(id),
   };

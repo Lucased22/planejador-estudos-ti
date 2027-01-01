@@ -68,14 +68,21 @@ export function createSupabasePlanRepository(client: SupabaseClient): PlanReposi
 
       const current = await client
         .from('study_plans')
-        .select('id')
+        .select(COLUMNS)
         .eq('id', id)
         .is('archived_at', null)
-        .maybeSingle();
+        .maybeSingle<StudyPlanRow>();
       if (current.error) {
         throw new Error(failure);
       }
-      throw current.data ? new PlanConflictError() : new PlanUnavailableError();
+      if (!current.data) {
+        throw new PlanUnavailableError();
+      }
+      // Repetição de uma gravação cuja resposta se perdeu.
+      if (current.data.name === name && current.data.exam_date === examDate) {
+        return mapPlan(current.data);
+      }
+      throw new PlanConflictError();
     },
 
     async activate(id) {

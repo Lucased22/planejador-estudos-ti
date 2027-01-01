@@ -6,6 +6,11 @@ export function errorMessage(err: unknown, fallback: string): string {
   return err instanceof Error ? err.message : fallback;
 }
 
+export interface SaveFailure {
+  message: string;
+  retry?: () => Promise<void>;
+}
+
 export function usePlans() {
   const plans = ref<Plan[]>([]);
   const loaded = ref(false);
@@ -13,7 +18,8 @@ export function usePlans() {
   const activePlan = computed(() => plans.value.find((plan) => plan.isActive) ?? null);
   let latestRequest = 0;
 
-  async function reload() {
+  /** Devolve a lista carregada, ou null se a carga falhou. */
+  async function reload(): Promise<Plan[] | null> {
     const request = ++latestRequest;
     loadError.value = null;
     try {
@@ -22,10 +28,12 @@ export function usePlans() {
         plans.value = next;
         loaded.value = true;
       }
+      return next;
     } catch (err) {
       if (request === latestRequest) {
         loadError.value = errorMessage(err, 'Não foi possível carregar os Planos.');
       }
+      return null;
     }
   }
 
@@ -38,10 +46,12 @@ export function usePlans() {
   onMounted(() => {
     void reload();
     document.addEventListener('visibilitychange', reloadWhenVisible);
+    window.addEventListener('focus', reloadWhenVisible);
   });
   onUnmounted(() => {
     latestRequest++;
     document.removeEventListener('visibilitychange', reloadWhenVisible);
+    window.removeEventListener('focus', reloadWhenVisible);
   });
 
   return { plans, activePlan, loaded, loadError, reload };

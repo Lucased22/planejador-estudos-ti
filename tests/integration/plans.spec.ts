@@ -32,7 +32,7 @@ async function newUser() {
 const input = (name: string, examDate: string | null = null) => ({ name, examDate });
 
 describe.skipIf(!SUPABASE_ANON_KEY)('Planos contra Supabase local (RF02, RN17, RNF07)', () => {
-  it('o primeiro Plano vira ativo e os seguintes mantêm o ativo atual', async () => {
+  it('o primeiro Plano vira ativo e os seguintes preservam o Plano ativo', async () => {
     const { plans } = await newUser();
     const first = await plans.create(randomUUID(), input(' ANPD ', '2027-04-18'));
     const second = await plans.create(randomUUID(), input('BCB'));
@@ -49,6 +49,18 @@ describe.skipIf(!SUPABASE_ANON_KEY)('Planos contra Supabase local (RF02, RN17, R
     await plans.create(id, input('ANPD'));
 
     expect(await plans.list()).toHaveLength(1);
+  });
+
+  it('repetir a criação com outros valores corrige o Plano, sem sobrescrever edição posterior', async () => {
+    const { plans } = await newUser();
+    const id = randomUUID();
+    await plans.create(id, input('ANPD'));
+    const fixed = await plans.create(id, input('ANPD TI'));
+    expect(fixed.name).toBe('ANPD TI');
+
+    await plans.update(fixed, input('Remoto'));
+    await expect(plans.create(id, input('Outro'))).rejects.toBeInstanceOf(PlanConflictError);
+    expect((await plans.list())[0].name).toBe('Remoto');
   });
 
   it('criações simultâneas resultam em um único Plano ativo', async () => {
@@ -81,6 +93,7 @@ describe.skipIf(!SUPABASE_ANON_KEY)('Planos contra Supabase local (RF02, RN17, R
     const edited = await plans.update(plan, input('ANPD TI'));
     expect(edited).toMatchObject({ name: 'ANPD TI', examDate: null, isActive: true });
 
+    expect(await plans.update(plan, input('ANPD TI'))).toEqual(edited);
     await expect(plans.update(plan, input('Outro'))).rejects.toBeInstanceOf(PlanConflictError);
     expect((await plans.list())[0].name).toBe('ANPD TI');
   });

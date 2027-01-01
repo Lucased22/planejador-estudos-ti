@@ -8,7 +8,7 @@ const authStore = useAuthStore();
 <template>
   <h1 class="card__title">Bem-vindo ao Planejador de Estudos TI</h1>
   <ActivePlanCard />
-  <section class="card plans-card" aria-label="Sua conta">
+  <section class="card card--stacked" aria-label="Sua conta">
     <p class="card__subtitle">
       Você entrou como <strong>{{ authStore.user?.email }}</strong>.
     </p>

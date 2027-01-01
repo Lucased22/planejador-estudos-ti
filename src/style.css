@@ -138,6 +138,7 @@ select:focus-visible {
   margin: 0 0 1.25rem;
   color: var(--color-text-muted);
   font-size: 0.95rem;
+  overflow-wrap: anywhere;
 }
 
 .form-stack {
@@ -257,12 +258,13 @@ select:focus-visible {
   color: var(--color-text-muted);
 }
 
-.plans-card {
+.card--stacked {
   margin-top: 1.25rem;
 }
 
 .plans-feedback {
   margin-bottom: 1rem;
+  overflow-wrap: anywhere;
 }
 
 .plans-header,

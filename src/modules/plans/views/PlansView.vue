@@ -2,17 +2,18 @@
 import { ref } from 'vue';
 import { getPlanService } from '@/infrastructure/supabase';
 import ExamDate from '../components/ExamDate.vue';
+import PlanError from '../components/PlanError.vue';
 import PlanLoadState from '../components/PlanLoadState.vue';
-import { errorMessage, usePlans } from '../composables/usePlans';
+import { errorMessage, usePlans, type SaveFailure } from '../composables/usePlans';
 import { PlanUnavailableError } from '../services/plan-service';
 import type { Plan } from '../types';
 
 const { plans, loaded, loadError, reload } = usePlans();
 const activatingId = ref<string | null>(null);
-const failure = ref<{ plan: Plan; message: string; retryable: boolean } | null>(null);
+const failure = ref<SaveFailure | null>(null);
 const success = ref<string | null>(null);
 
-async function activate(plan: Plan) {
+async function activate(plan: Plan): Promise<void> {
   if (activatingId.value) return;
   activatingId.value = plan.id;
   failure.value = null;
@@ -24,11 +25,10 @@ async function activate(plan: Plan) {
   } catch (err) {
     const unavailable = err instanceof PlanUnavailableError;
     failure.value = {
-      plan,
       message: errorMessage(err, 'Não foi possível trocar o Plano ativo.'),
-      retryable: !unavailable,
+      retry: unavailable ? undefined : () => activate(plan),
     };
-    if (unavailable) await reload();
+    if (unavailable && !(await reload())) failure.value = null;
   } finally {
     activatingId.value = null;
   }
@@ -42,18 +42,8 @@ async function activate(plan: Plan) {
       <RouterLink to="/planos/novo" class="button button--primary">Novo Plano</RouterLink>
     </div>
 
-    <PlanLoadState :loaded="loaded" :error="loadError" @retry="reload" />
-    <div v-if="failure" class="alert alert--error plans-feedback" role="alert">
-      <span>{{ failure.message }}</span>
-      <button
-        v-if="failure.retryable"
-        type="button"
-        class="button button--secondary"
-        @click="activate(failure.plan)"
-      >
-        Tentar novamente
-      </button>
-    </div>
+    <PlanError v-if="failure" :message="failure.message" :retry="failure.retry" />
+    <PlanLoadState v-else :loaded="loaded" :error="loadError" @retry="reload" />
     <div v-if="success" class="alert alert--success plans-feedback" role="status">
       {{ success }}
     </div>
@@ -74,7 +64,7 @@ async function activate(plan: Plan) {
             type="button"
             class="button button--secondary"
             :disabled="activatingId !== null"
-            :aria-label="`Tornar ativo: ${plan.name}`"
+            :aria-label="`${activatingId === plan.id ? 'Salvando' : 'Tornar ativo'}: ${plan.name}`"
             @click="activate(plan)"
           >
             {{ activatingId === plan.id ? 'Salvando...' : 'Tornar ativo' }}

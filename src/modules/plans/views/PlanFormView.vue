@@ -4,8 +4,9 @@ import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/app/stores/useAuthStore';
 import { getPlanService } from '@/infrastructure/supabase';
 import { detectBrowserTimezone } from '@/modules/auth/services/timezone';
+import PlanError from '../components/PlanError.vue';
 import PlanLoadState from '../components/PlanLoadState.vue';
-import { errorMessage, usePlans } from '../composables/usePlans';
+import { errorMessage, usePlans, type SaveFailure } from '../composables/usePlans';
 import {
   PLAN_NAME_MAX_LENGTH,
   isExamDatePast,
@@ -22,42 +23,42 @@ const authStore = useAuthStore();
 const { plans, activePlan, loaded, loadError, reload } = usePlans();
 
 const editingId = typeof route.params.id === 'string' ? route.params.id : null;
-// Reaproveitado em novas tentativas para não criar dois Planos.
-const newId = crypto.randomUUID();
+// Na criação, o mesmo id é reaproveitado em novas tentativas para não duplicar o Plano.
+const planId = editingId ?? crypto.randomUUID();
 
-const base = ref<Plan | null>(null);
+const editedPlan = ref<Plan | null>(null);
+const missing = ref(false);
 const name = ref('');
 const examDate = ref('');
+const dateInput = ref<HTMLInputElement | null>(null);
 const errors = ref<PlanErrors>({});
 const saving = ref(false);
-const failure = ref<{ message: string; retryable: boolean } | null>(null);
+const failure = ref<SaveFailure | null>(null);
+const now = ref(new Date());
 
 const isPast = computed(() => {
   const timezone = authStore.profile?.timezone ?? detectBrowserTimezone();
-  return isExamDatePast(examDate.value, todayInTimezone(timezone, new Date()));
+  return isExamDatePast(examDate.value, todayInTimezone(timezone, now.value));
 });
-const missing = computed(() => editingId !== null && loaded.value && !base.value);
 
 function fill(plan: Plan) {
-  base.value = plan;
+  editedPlan.value = plan;
   name.value = plan.name;
   examDate.value = plan.examDate ?? '';
   errors.value = {};
 }
 
-function findEditing() {
-  return plans.value.find((plan) => plan.id === editingId) ?? null;
-}
-
-watch(plans, () => {
-  if (!editingId || saving.value) return;
-  const latest = findEditing();
-  const current = base.value;
-  const untouched =
-    !current || (name.value === current.name && examDate.value === (current.examDate ?? ''));
+watch(plans, (latestPlans) => {
+  now.value = new Date();
+  if (!editingId || saving.value || failure.value) return;
+  const latest = latestPlans.find((plan) => plan.id === planId);
+  const current = editedPlan.value;
   if (!latest) {
-    base.value = null;
-  } else if (untouched) {
+    missing.value = true;
+  } else if (
+    !current ||
+    (name.value === current.name && examDate.value === (current.examDate ?? ''))
+  ) {
     fill(latest);
   }
 });
@@ -65,80 +66,87 @@ watch(plans, () => {
 watch(name, () => (errors.value = { ...errors.value, name: undefined }));
 watch(examDate, () => (errors.value = { ...errors.value, examDate: undefined }));
 
-async function save() {
+async function recover(message: string): Promise<void> {
+  saving.value = true;
+  const latestPlans = await reload();
+  saving.value = false;
+  if (!latestPlans) {
+    failure.value = {
+      message: 'Não foi possível recarregar o Plano alterado em outro dispositivo.',
+      retry: () => recover(message),
+    };
+    return;
+  }
+  const latest = latestPlans.find((plan) => plan.id === planId);
+  if (!latest) {
+    missing.value = true;
+    failure.value = null;
+    return;
+  }
+  fill(latest);
+  failure.value = { message };
+}
+
+async function save(): Promise<void> {
   if (saving.value) return;
   failure.value = null;
   const result = validatePlanInput({ name: name.value, examDate: examDate.value });
-  if (!result.valid) {
-    errors.value = result.errors;
-    return;
+  const found: PlanErrors = result.valid ? {} : { ...result.errors };
+  if (dateInput.value?.validity.badInput) {
+    found.examDate = 'Informe uma data da prova válida.';
   }
-  errors.value = {};
+  errors.value = found;
+  if (!result.valid || found.examDate) return;
   saving.value = true;
 
   try {
     const service = getPlanService();
-    if (base.value) {
-      await service.update(base.value, result.value);
+    if (editedPlan.value) {
+      await service.update(editedPlan.value, result.value);
       await router.push('/planos');
     } else {
-      const created = await service.create(newId, result.value);
-      // Uma tentativa anterior pode ter gravado antes de o usuário mudar os campos.
-      if (created.name !== result.value.name || created.examDate !== result.value.examDate) {
-        await service.update(created, result.value);
-      }
+      const created = await service.create(planId, result.value);
       await router.push(created.isActive ? '/' : '/planos');
     }
   } catch (err) {
     const message = errorMessage(err, 'Não foi possível salvar o Plano.');
     if (err instanceof PlanConflictError || err instanceof PlanUnavailableError) {
-      await reload();
-      if (loadError.value) {
-        failure.value = { message: 'Não foi possível recarregar o Plano.', retryable: true };
-      } else {
-        const latest = findEditing();
-        if (latest) fill(latest);
-        else base.value = null;
-        failure.value = { message, retryable: false };
-      }
+      await recover(message);
     } else {
-      failure.value = { message, retryable: true };
+      failure.value = { message, retry: save };
     }
   } finally {
     saving.value = false;
   }
 }
+
+const awaitingRecovery = computed(() => Boolean(failure.value?.retry && failure.value.retry !== save));
 </script>
 
 <template>
   <section class="card card--narrow" aria-labelledby="titulo-form-plano">
     <h1 id="titulo-form-plano" class="card__title">
-      {{ editingId ? 'Editar Plano' : 'Novo Plano' }}
+      {{ editedPlan || editingId ? 'Editar Plano' : 'Novo Plano' }}
     </h1>
-
-    <PlanLoadState v-if="editingId" :loaded="loaded" :error="loadError" @retry="reload" />
 
     <template v-if="missing">
       <p role="alert">Este Plano não está mais disponível.</p>
       <RouterLink to="/planos" class="button button--secondary">Voltar para Planos</RouterLink>
     </template>
 
-    <template v-else-if="!editingId || base">
-      <p v-if="!editingId && activePlan" class="card__subtitle">
+    <PlanLoadState
+      v-else-if="editingId && !editedPlan"
+      :loaded="loaded"
+      :error="loadError"
+      @retry="reload"
+    />
+
+    <template v-else>
+      <p v-if="!editedPlan && activePlan" class="card__subtitle">
         "{{ activePlan.name }}" continuará sendo o Plano ativo. Você pode trocar depois.
       </p>
 
-      <div v-if="failure" class="alert alert--error plans-feedback" role="alert">
-        <span>{{ failure.message }}</span>
-        <button
-          v-if="failure.retryable"
-          type="button"
-          class="button button--secondary"
-          @click="save"
-        >
-          Tentar novamente
-        </button>
-      </div>
+      <PlanError v-if="failure" :message="failure.message" :retry="failure.retry" />
 
       <form class="form-stack" novalidate @submit.prevent="save">
         <div class="field">
@@ -154,7 +162,11 @@ async function save() {
             :aria-invalid="Boolean(errors.name)"
             aria-describedby="ajuda-plano-nome"
           />
-          <p id="ajuda-plano-nome" :class="errors.name ? 'field__error' : 'field__hint'" :role="errors.name ? 'alert' : undefined">
+          <p
+            id="ajuda-plano-nome"
+            :class="errors.name ? 'field__error' : 'field__hint'"
+            :role="errors.name ? 'alert' : undefined"
+          >
             {{ errors.name ?? `Até ${PLAN_NAME_MAX_LENGTH} caracteres.` }}
           </p>
         </div>
@@ -163,6 +175,7 @@ async function save() {
           <label for="campo-plano-data" class="field__label">Data da prova (opcional)</label>
           <input
             id="campo-plano-data"
+            ref="dateInput"
             v-model="examDate"
             type="date"
             max="9999-12-31"
@@ -189,8 +202,12 @@ async function save() {
         </div>
 
         <div class="actions-row">
-          <button type="submit" class="button button--primary" :disabled="saving">
-            {{ saving ? 'Salvando...' : editingId ? 'Salvar Plano' : 'Criar Plano' }}
+          <button
+            type="submit"
+            class="button button--primary"
+            :disabled="saving || awaitingRecovery"
+          >
+            {{ saving ? 'Salvando...' : editedPlan ? 'Salvar Plano' : 'Criar Plano' }}
           </button>
           <RouterLink to="/planos" class="button button--secondary">Cancelar</RouterLink>
         </div>
