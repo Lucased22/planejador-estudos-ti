@@ -52,6 +52,7 @@ Navegador → aplicação Vue → serviço de dados da aplicação → API do Su
 - Variáveis públicas em `.env.local` (a partir de `.env.example`): `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`.
 - Supabase local via CLI do projeto e Docker Desktop (`npx supabase start`) para desenvolvimento e testes de integração; o projeto hospedado é usado apenas como produção.
 - Manter migrações SQL versionadas e ambientes local e hospedado identificados.
+- Toda tabela acessada pela API recebe `GRANT` explícito na migração, junto com a RLS. O Supabase não expõe tabelas novas automaticamente, e o ambiente local segue o mesmo comportamento.
 - Compilar a aplicação com npm run build e publicar a saída dist no Cloudflare Pages.
 - Configurar a navegação de aplicação de página única para que links internos funcionem ao recarregar.
 - Usar o endereço gratuito fornecido. Nenhum serviço pago é necessário para o escopo previsto.
