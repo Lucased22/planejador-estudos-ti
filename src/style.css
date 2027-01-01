@@ -267,7 +267,7 @@ select:focus-visible {
   overflow-wrap: anywhere;
 }
 
-.plans-header,
+.page-header,
 .plan-item {
   display: flex;
   flex-wrap: wrap;
@@ -276,11 +276,11 @@ select:focus-visible {
   gap: 0.75rem;
 }
 
-.plans-header {
+.page-header {
   margin-bottom: 1.25rem;
 }
 
-.plans-header .card__title,
+.page-header .card__title,
 .plan-item p,
 .plan-name {
   margin: 0;

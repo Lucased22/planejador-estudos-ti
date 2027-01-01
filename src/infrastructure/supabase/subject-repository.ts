@@ -2,8 +2,8 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { SubjectRepository, Topic, TopicStatus, VersionedRef } from '@/modules/subjects/types';
 import {
   DuplicateSubjectError,
-  SubjectConflictError,
-  SubjectUnavailableError,
+  StaleRecordError,
+  RecordUnavailableError,
 } from '@/modules/subjects/services/subject-service';
 
 interface TopicRow {
@@ -65,9 +65,9 @@ export function createSupabaseSubjectRepository(client: SupabaseClient): Subject
     if (data) return;
 
     const current = await read(table, id, Object.keys(values).join(', '), fallback);
-    if (!current || current.version === version) throw new SubjectUnavailableError();
+    if (!current || current.version === version) throw new RecordUnavailableError();
     // Repetição de uma gravação cuja resposta se perdeu.
-    if (!matches(current, values)) throw new SubjectConflictError();
+    if (!matches(current, values)) throw new StaleRecordError();
   }
 
   async function create(
@@ -85,7 +85,7 @@ export function createSupabaseSubjectRepository(client: SupabaseClient): Subject
     if (!existing) throw writeError(error.code, table, fallback);
     if (matches(existing, values)) return;
     // Uma tentativa anterior com o mesmo id gravou outros valores.
-    if (existing.version !== 1) throw new SubjectConflictError();
+    if (existing.version !== 1) throw new StaleRecordError();
     await update(table, { id, version: 1 }, values, fallback);
   }
 

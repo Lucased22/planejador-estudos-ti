@@ -3,6 +3,7 @@ import {
   DIFFICULTY_OPTIONS,
   WEIGHT_OPTIONS,
   availableTopicActions,
+  describeTopicProgress,
   validateSubjectInput,
   validateTopicName,
 } from '@/modules/subjects/services/subject-rules';
@@ -58,6 +59,18 @@ describe('Tópicos (RF03)', () => {
     expect(validateTopicName(' DNS ')).toEqual({ valid: true, value: 'DNS' });
     expect(validateTopicName('')).toEqual({ valid: false, error: 'Informe o nome do Tópico.' });
     expect(validateTopicName('a'.repeat(201)).valid).toBe(false);
+  });
+
+  it('Tópicos dispensados ficam fora do progresso', () => {
+    expect(describeTopicProgress([])).toBe('Sem Tópicos');
+    expect(describeTopicProgress([{ status: 'dismissed' }])).toBe('Todos os Tópicos dispensados');
+    expect(
+      describeTopicProgress([
+        { status: 'completed' },
+        { status: 'pending' },
+        { status: 'dismissed' },
+      ]),
+    ).toBe('1 de 2 Tópicos concluídos');
   });
 
   it('Tópico pendente pode ser concluído ou dispensado', () => {

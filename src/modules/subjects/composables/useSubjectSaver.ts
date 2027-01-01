@@ -1,10 +1,10 @@
 import { inject, provide, ref, type InjectionKey, type Ref } from 'vue';
 import { getSubjectService } from '@/infrastructure/supabase';
-import { errorMessage, type SaveFailure } from '@/shared/useReloadableList';
+import { errorMessage, type SaveFailure } from '@/shared/useRemoteData';
 import {
   DuplicateSubjectError,
-  SubjectConflictError,
-  SubjectUnavailableError,
+  StaleRecordError,
+  RecordUnavailableError,
   type SubjectService,
 } from '../services/subject-service';
 
@@ -12,7 +12,8 @@ export interface SaveRequest {
   run: (service: SubjectService) => Promise<void>;
   success: string;
   onDone?: () => void;
-  onStale?: () => void;
+  /** Chamado também quando o item mudou em outro dispositivo. */
+  onSettled?: () => void;
 }
 
 export interface SubjectSaver {
@@ -35,7 +36,7 @@ export function provideSubjectSaver(reload: () => Promise<unknown>): SubjectSave
     const reloaded = await reload();
     saving.value = false;
     if (reloaded) {
-      request.onStale?.();
+      request.onSettled?.();
       failure.value = { message };
     } else {
       failure.value = {
@@ -53,11 +54,12 @@ export function provideSubjectSaver(reload: () => Promise<unknown>): SubjectSave
     try {
       await request.run(getSubjectService());
       request.onDone?.();
+      request.onSettled?.();
       success.value = request.success;
       await reload();
     } catch (err) {
       const message = errorMessage(err, 'Não foi possível salvar.');
-      if (err instanceof SubjectConflictError || err instanceof SubjectUnavailableError) {
+      if (err instanceof StaleRecordError || err instanceof RecordUnavailableError) {
         await recover(request, message);
       } else if (err instanceof DuplicateSubjectError) {
         failure.value = { message };
@@ -70,6 +72,8 @@ export function provideSubjectSaver(reload: () => Promise<unknown>): SubjectSave
   }
 
   function dismiss() {
+    // Uma gravação abandonada pode ter chegado ao banco.
+    if (failure.value?.retry) void reload();
     failure.value = null;
     success.value = null;
   }

@@ -4,7 +4,8 @@ import { getPlanService } from '@/infrastructure/supabase';
 import ExamDate from '../components/ExamDate.vue';
 import ErrorAlert from '@/shared/ErrorAlert.vue';
 import LoadState from '@/shared/LoadState.vue';
-import { errorMessage, usePlans, type SaveFailure } from '../composables/usePlans';
+import { usePlans } from '../composables/usePlans';
+import { errorMessage, type SaveFailure } from '@/shared/useRemoteData';
 import { PlanUnavailableError } from '../services/plan-service';
 import type { Plan } from '../types';
 
@@ -37,7 +38,7 @@ async function activate(plan: Plan): Promise<void> {
 
 <template>
   <section class="card" aria-labelledby="titulo-planos">
-    <div class="plans-header">
+    <div class="page-header">
       <h1 id="titulo-planos" class="card__title">Planos</h1>
       <RouterLink to="/planos/novo" class="button button--primary">Novo Plano</RouterLink>
     </div>

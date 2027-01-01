@@ -1,5 +1,12 @@
-import type { Subject, SubjectInput, SubjectRepository, TopicStatus, VersionedRef } from '../types';
-import { validateSubjectInput, validateTopicName } from './subject-rules';
+import type {
+  Subject,
+  SubjectInput,
+  SubjectRepository,
+  Topic,
+  TopicStatus,
+  VersionedRef,
+} from '../types';
+import { availableTopicActions, validateSubjectInput, validateTopicName } from './subject-rules';
 
 export class SubjectValidationError extends Error {
   constructor(message: string) {
@@ -15,17 +22,17 @@ export class DuplicateSubjectError extends Error {
   }
 }
 
-export class SubjectConflictError extends Error {
+export class StaleRecordError extends Error {
   constructor() {
     super('Este item foi alterado em outro dispositivo. Os dados foram recarregados.');
-    this.name = 'SubjectConflictError';
+    this.name = 'StaleRecordError';
   }
 }
 
-export class SubjectUnavailableError extends Error {
+export class RecordUnavailableError extends Error {
   constructor() {
     super('Este item não está mais disponível para alteração.');
-    this.name = 'SubjectUnavailableError';
+    this.name = 'RecordUnavailableError';
   }
 }
 
@@ -36,7 +43,7 @@ export interface SubjectService {
   setSubjectActive(subject: VersionedRef, isActive: boolean): Promise<void>;
   createTopic(id: string, subjectId: string, name: string): Promise<void>;
   renameTopic(topic: VersionedRef, name: string): Promise<void>;
-  setTopicStatus(topic: VersionedRef, status: TopicStatus): Promise<void>;
+  setTopicStatus(topic: Topic, status: TopicStatus): Promise<void>;
 }
 
 function validSubject(input: SubjectInput): SubjectInput {
@@ -63,6 +70,11 @@ export function createSubjectService(repository: SubjectRepository): SubjectServ
       repository.createTopic(id, subjectId, validTopic(name)),
     renameTopic: async (topic, name) =>
       repository.updateTopic(topic, { name: validTopic(name) }),
-    setTopicStatus: (topic, status) => repository.updateTopic(topic, { status }),
+    setTopicStatus: async (topic, status) => {
+      if (!availableTopicActions(topic.status).some((action) => action.target === status)) {
+        throw new SubjectValidationError('Reabra o Tópico antes de mudar o estado.');
+      }
+      await repository.updateTopic(topic, { status });
+    },
   };
 }

@@ -4,7 +4,7 @@ import { useRoute } from 'vue-router';
 import { getPlanService, getSubjectService } from '@/infrastructure/supabase';
 import ErrorAlert from '@/shared/ErrorAlert.vue';
 import LoadState from '@/shared/LoadState.vue';
-import { useReloadableList } from '@/shared/useReloadableList';
+import { useRemoteData } from '@/shared/useRemoteData';
 import SubjectCard from '../components/SubjectCard.vue';
 import SubjectForm from '../components/SubjectForm.vue';
 import { provideSubjectSaver } from '../composables/useSubjectSaver';
@@ -17,7 +17,7 @@ interface PageData {
   subjects: Subject[];
 }
 
-const { data, loaded, loadError, reload } = useReloadableList<PageData>(
+const { data, loaded, loadError, reload } = useRemoteData<PageData>(
   async () => {
     const plan = (await getPlanService().list()).find((item) => item.id === planId);
     if (!plan) return { planName: null, subjects: [] };
@@ -44,15 +44,14 @@ function create(input: SubjectInput) {
   void save({
     run: (service) => service.createSubject(id, planId, input),
     success: 'Disciplina criada.',
-    onDone: closeForm,
-    onStale: closeForm,
+    onSettled: closeForm,
   });
 }
 </script>
 
 <template>
   <section class="card" aria-labelledby="titulo-disciplinas">
-    <div class="plans-header">
+    <div class="page-header">
       <div class="subject-card__info">
         <h1 id="titulo-disciplinas" class="card__title">Disciplinas</h1>
         <p v-if="data.planName" class="muted-text subject-page__plan">{{ data.planName }}</p>

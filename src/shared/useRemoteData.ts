@@ -9,14 +9,12 @@ export interface SaveFailure {
   retry?: () => Promise<void>;
 }
 
-/** Carrega dados ao montar e os recarrega quando o usuário volta à aplicação. */
-export function useReloadableList<T>(load: () => Promise<T>, initial: T, fallback: string) {
+export function useRemoteData<T>(load: () => Promise<T>, initial: T, fallback: string) {
   const data = shallowRef<T>(initial);
   const loaded = ref(false);
   const loadError = ref<string | null>(null);
   let latestRequest = 0;
 
-  /** Devolve os dados carregados, ou null se a carga falhou. */
   async function reload(): Promise<T | null> {
     const request = ++latestRequest;
     loadError.value = null;

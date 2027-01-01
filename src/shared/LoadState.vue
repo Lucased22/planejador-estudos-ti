@@ -2,7 +2,7 @@
 import ErrorAlert from './ErrorAlert.vue';
 
 withDefaults(defineProps<{ loaded: boolean; error: string | null; loadingText?: string }>(), {
-  loadingText: 'Carregando Planos...',
+  loadingText: 'Carregando...',
 });
 const emit = defineEmits<{ retry: [] }>();
 </script>

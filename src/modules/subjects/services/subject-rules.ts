@@ -1,4 +1,4 @@
-import type { SubjectInput, TopicStatus } from '../types';
+import type { SubjectInput, Topic, TopicStatus } from '../types';
 
 const NAME_MAX_LENGTH = 200;
 
@@ -27,10 +27,10 @@ export const TOPIC_STATUS_LABELS: Record<TopicStatus, string> = {
 
 export type SubjectErrors = Partial<Record<keyof SubjectInput, string>>;
 
-function nameError(name: string, article: string): string | null {
-  if (!name) return `Informe o nome ${article}.`;
+function nameError(name: string, owner: string): string | null {
+  if (!name) return `Informe o nome ${owner}.`;
   if ([...name].length > NAME_MAX_LENGTH) {
-    return `O nome ${article} deve ter no máximo ${NAME_MAX_LENGTH} caracteres.`;
+    return `O nome ${owner} deve ter no máximo ${NAME_MAX_LENGTH} caracteres.`;
   }
   return null;
 }
@@ -61,6 +61,14 @@ export function validateTopicName(
   const name = raw.trim();
   const error = nameError(name, 'do Tópico');
   return error ? { valid: false, error } : { valid: true, value: name };
+}
+
+export function describeTopicProgress(topics: Pick<Topic, 'status'>[]): string {
+  if (topics.length === 0) return 'Sem Tópicos';
+  const studied = topics.filter((topic) => topic.status !== 'dismissed');
+  if (studied.length === 0) return 'Todos os Tópicos dispensados';
+  const completed = studied.filter((topic) => topic.status === 'completed').length;
+  return `${completed} de ${studied.length} ${studied.length === 1 ? 'Tópico concluído' : 'Tópicos concluídos'}`;
 }
 
 export interface TopicAction {

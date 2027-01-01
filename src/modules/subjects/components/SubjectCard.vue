@@ -6,6 +6,7 @@ import {
   TOPIC_STATUS_LABELS,
   WEIGHT_OPTIONS,
   availableTopicActions,
+  describeTopicProgress,
 } from '../services/subject-rules';
 import type { Subject, SubjectInput, Topic, TopicStatus } from '../types';
 import SubjectForm from './SubjectForm.vue';
@@ -17,16 +18,13 @@ const { saving, save, dismiss } = useSubjectSaver();
 const root = ref<HTMLElement | null>(null);
 const editedSubject = ref<Subject | null>(null);
 const editedTopic = ref<Topic | null>(null);
-let newTopicId = crypto.randomUUID();
+let pendingTopic: { id: string; name: string } | null = null;
 
 const label = (options: { value: number; label: string }[], value: number) =>
   options.find((option) => option.value === value)?.label ?? String(value);
 const summary = computed(() => {
   const { weight, difficulty, topics } = props.subject;
-  const completed = topics.filter((topic) => topic.status === 'completed').length;
-  const count =
-    topics.length === 0 ? 'Sem Tópicos' : `${completed} de ${topics.length} Tópicos concluídos`;
-  return `Peso ${label(WEIGHT_OPTIONS, weight)} · Dificuldade ${label(DIFFICULTY_OPTIONS, difficulty)} · ${count}`;
+  return `Peso ${label(WEIGHT_OPTIONS, weight)} · Dificuldade ${label(DIFFICULTY_OPTIONS, difficulty)} · ${describeTopicProgress(topics)}`;
 });
 
 const topicsOpen = ref(props.subject.topics.length === 0);
@@ -60,8 +58,7 @@ function updateSubject(input: SubjectInput) {
   void save({
     run: (service) => service.updateSubject(target, input),
     success: 'Disciplina salva.',
-    onDone: closeSubject,
-    onStale: closeSubject,
+    onSettled: closeSubject,
   });
 }
 
@@ -77,16 +74,16 @@ function toggleActive() {
 }
 
 function addTopic(name: string, reset: () => void) {
-  const id = newTopicId;
-  const done = () => {
-    newTopicId = crypto.randomUUID();
-    reset();
-  };
+  // O id só é reaproveitado para o mesmo nome, para não sobrescrever um Tópico já gravado.
+  if (pendingTopic?.name !== name) pendingTopic = { id: crypto.randomUUID(), name };
+  const { id } = pendingTopic;
   void save({
     run: (service) => service.createTopic(id, props.subject.id, name),
     success: 'Tópico adicionado.',
-    onDone: done,
-    onStale: done,
+    onSettled: () => {
+      pendingTopic = null;
+      reset();
+    },
   });
 }
 
@@ -95,8 +92,7 @@ function renameTopic(name: string) {
   void save({
     run: (service) => service.renameTopic(target, name),
     success: 'Tópico salvo.',
-    onDone: closeTopic,
-    onStale: closeTopic,
+    onSettled: closeTopic,
   });
 }
 
@@ -167,7 +163,7 @@ function setStatus(topic: Topic, status: TopicStatus) {
             label="Nome do Tópico"
             submit-label="Salvar"
             :saving="saving"
-            cancellable
+            editing
             @submit="renameTopic"
             @cancel="closeTopic(); dismiss()"
           />

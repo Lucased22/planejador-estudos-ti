@@ -6,13 +6,14 @@ import { getPlanService } from '@/infrastructure/supabase';
 import { detectBrowserTimezone } from '@/modules/auth/services/timezone';
 import ErrorAlert from '@/shared/ErrorAlert.vue';
 import LoadState from '@/shared/LoadState.vue';
-import { errorMessage, usePlans, type SaveFailure } from '../composables/usePlans';
+import { usePlans } from '../composables/usePlans';
+import { errorMessage, type SaveFailure } from '@/shared/useRemoteData';
 import {
   PLAN_NAME_MAX_LENGTH,
   isExamDatePast,
   todayInTimezone,
   validatePlanInput,
-  type ErrorAlerts,
+  type PlanErrors,
 } from '../services/plan-rules';
 import { PlanConflictError, PlanUnavailableError } from '../services/plan-service';
 import type { Plan } from '../types';
@@ -31,7 +32,7 @@ const missing = ref(false);
 const name = ref('');
 const examDate = ref('');
 const dateInput = ref<HTMLInputElement | null>(null);
-const errors = ref<ErrorAlerts>({});
+const errors = ref<PlanErrors>({});
 const saving = ref(false);
 const failure = ref<SaveFailure | null>(null);
 const now = ref(new Date());
@@ -91,7 +92,7 @@ async function save(): Promise<void> {
   if (saving.value) return;
   failure.value = null;
   const result = validatePlanInput({ name: name.value, examDate: examDate.value });
-  const found: ErrorAlerts = result.valid ? {} : { ...result.errors };
+  const found: PlanErrors = result.valid ? {} : { ...result.errors };
   if (dateInput.value?.validity.badInput) {
     found.examDate = 'Informe uma data da prova válida.';
   }

@@ -7,8 +7,8 @@ import { createSupabaseSubjectRepository } from '@/infrastructure/supabase/subje
 import {
   createSubjectService,
   DuplicateSubjectError,
-  SubjectConflictError,
-  SubjectUnavailableError,
+  StaleRecordError,
+  RecordUnavailableError,
   SubjectValidationError,
 } from '@/modules/subjects/services/subject-service';
 import { assertLocalSupabaseUrl } from './local-supabase-url';
@@ -101,6 +101,11 @@ describe.skipIf(!SUPABASE_ANON_KEY)('Disciplinas e Tópicos (RF03, RN01, RNF07)'
       await subjects.setTopicStatus((await read()).topics[0], status);
       expect((await read()).topics[0].status).toBe(status);
     }
+
+    await subjects.setTopicStatus((await read()).topics[0], 'completed');
+    await expect(
+      subjects.setTopicStatus((await read()).topics[0], 'dismissed'),
+    ).rejects.toBeInstanceOf(SubjectValidationError);
   });
 
   it('desativar e reativar a Disciplina preserva os Tópicos', async () => {
@@ -124,12 +129,12 @@ describe.skipIf(!SUPABASE_ANON_KEY)('Disciplinas e Tópicos (RF03, RN01, RNF07)'
     await subjects.updateSubject(subject, { name: 'Redes de Computadores', weight: 5, difficulty: 1 });
     await subjects.updateSubject(subject, { name: 'Redes de Computadores', weight: 5, difficulty: 1 });
     await expect(subjects.updateSubject(subject, redes)).rejects.toBeInstanceOf(
-      SubjectConflictError,
+      StaleRecordError,
     );
 
     await subjects.renameTopic(subject.topics[0], 'Modelo OSI');
     await expect(subjects.setTopicStatus(subject.topics[0], 'completed')).rejects.toBeInstanceOf(
-      SubjectConflictError,
+      StaleRecordError,
     );
     expect(await read()).toMatchObject({
       name: 'Redes de Computadores',
@@ -151,11 +156,11 @@ describe.skipIf(!SUPABASE_ANON_KEY)('Disciplinas e Tópicos (RF03, RN01, RNF07)'
     ).rejects.toThrow();
     await expect(other.subjects.createTopic(randomUUID(), owner.subjectId, 'X')).rejects.toThrow();
     await expect(other.subjects.setSubjectActive(subject, false)).rejects.toBeInstanceOf(
-      SubjectUnavailableError,
+      RecordUnavailableError,
     );
     await expect(
       other.subjects.setTopicStatus(subject.topics[0], 'completed'),
-    ).rejects.toBeInstanceOf(SubjectUnavailableError);
+    ).rejects.toBeInstanceOf(RecordUnavailableError);
 
     const forged = await other.client
       .from('subjects')

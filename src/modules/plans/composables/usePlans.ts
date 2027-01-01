@@ -1,12 +1,11 @@
 import { computed } from 'vue';
 import { getPlanService } from '@/infrastructure/supabase';
-import { useReloadableList } from '@/shared/useReloadableList';
+import { useRemoteData } from '@/shared/useRemoteData';
 import type { Plan } from '../types';
 
-export { errorMessage, type SaveFailure } from '@/shared/useReloadableList';
 
 export function usePlans() {
-  const { data: plans, ...rest } = useReloadableList<Plan[]>(
+  const { data: plans, ...rest } = useRemoteData<Plan[]>(
     () => getPlanService().list(),
     [],
     'Não foi possível carregar os Planos.',

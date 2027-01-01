@@ -7,7 +7,7 @@ const props = defineProps<{
   label: string;
   submitLabel: string;
   saving: boolean;
-  cancellable?: boolean;
+  editing?: boolean;
 }>();
 const emit = defineEmits<{ submit: [name: string, reset: () => void]; cancel: [] }>();
 
@@ -18,7 +18,7 @@ const error = ref<string | null>(null);
 let refocus = false;
 
 onMounted(() => {
-  if (props.cancellable) input.value?.focus();
+  if (props.editing) input.value?.focus();
 });
 
 watch(
@@ -63,7 +63,7 @@ function submit() {
         {{ submitLabel }}
       </button>
       <button
-        v-if="cancellable"
+        v-if="editing"
         type="button"
         class="button button--secondary"
         :disabled="saving"
