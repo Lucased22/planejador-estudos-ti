@@ -588,6 +588,29 @@ textarea.input {
   margin-bottom: 1rem;
 }
 
+.forecast-day {
+  padding: 1rem 0;
+}
+
+.forecast-day__date {
+  display: inline-block;
+}
+
+.forecast-day__date::first-letter {
+  text-transform: uppercase;
+}
+
+.forecast-items {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  overflow-wrap: anywhere;
+}
+
+.forecast-items li {
+  padding: 0.15rem 0;
+}
+
 .cycle-order {
   overflow-wrap: anywhere;
 }

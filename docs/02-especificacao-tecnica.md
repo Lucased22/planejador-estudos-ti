@@ -39,6 +39,7 @@ Navegador → aplicação Vue → serviço de dados da aplicação → API do Su
 - A volta é calculada no navegador e gravada pela função `create_cycle_round`. Repetir o número de uma volta já gravada não tem efeito, e uma volta calculada com disponibilidade desatualizada é recusada.
 - Pular e reordenar usam a função `reorder_cycle_items`, que recebe todos os blocos pendentes com suas versões e troca apenas as posições deles.
 - A próxima volta é gerada pelo serviço de agendamento ao carregar uma volta sem blocos pendentes; quem concluir um bloco deve chamar `loadCurrent` em seguida. Até as sessões existirem, os testes concluem blocos direto no banco local, via `docker exec`.
+- A previsão é calculada no navegador a cada carregamento e não é gravada.
 - Até o recálculo (`RN12`) existir, mudanças de prioridade feitas depois de gerar o ciclo não alteram a volta atual.
 - Registros editáveis têm coluna de versão. Gravação com versão desatualizada é recusada; a interface avisa que o item foi alterado em outro dispositivo e recarrega, sem mesclagem automática.
 

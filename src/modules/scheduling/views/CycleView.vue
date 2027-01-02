@@ -37,6 +37,7 @@ const planId = String(useRoute().params.id);
 
 interface PageData extends Schedule {
   planName: string | null;
+  isActive?: boolean;
   subjects: Subject[];
 }
 
@@ -50,7 +51,7 @@ const { data, loaded, loadError, reload } = useRemoteData<PageData>(
       getSubjectService().listByPlan(planId),
       getSchedulingService().loadCurrent(planId),
     ]);
-    return { planName: plan.name, subjects, ...schedule };
+    return { planName: plan.name, isActive: plan.isActive, subjects, ...schedule };
   },
   empty,
   'Não foi possível carregar a Disponibilidade e o Ciclo.',
@@ -181,13 +182,18 @@ function submit(generate: boolean) {
         <h1 id="titulo-ciclo" class="card__title">Disponibilidade e Ciclo</h1>
         <p v-if="data.planName" class="muted-text subject-page__plan">{{ data.planName }}</p>
       </div>
-      <RouterLink
-        v-if="data.planName"
-        :to="`/planos/${planId}/disciplinas`"
-        class="button button--secondary"
-      >
-        Disciplinas
-      </RouterLink>
+      <div v-if="data.planName" class="actions-row">
+        <RouterLink :to="`/planos/${planId}/disciplinas`" class="button button--secondary">
+          Disciplinas
+        </RouterLink>
+        <RouterLink
+          v-if="data.round && data.isActive"
+          :to="`/planos/${planId}/previsao`"
+          class="button button--secondary"
+        >
+          Previsão
+        </RouterLink>
+      </div>
     </div>
 
     <LoadState :loaded="loaded" :error="loadError" @retry="reload" />

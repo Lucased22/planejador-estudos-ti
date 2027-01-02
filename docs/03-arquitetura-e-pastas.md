@@ -4,7 +4,7 @@
 
 Aplicação única com módulos por funcionalidade. A interface chama serviços de aplicação, que utilizam repositórios para persistência. Regras puras de planejamento ficam independentes de Vue e do fornecedor de banco.
 
-O código atual cobre `auth` (conta, sessão e perfil com fuso horário), `plans` (criação, edição e ativação de Planos e criação por Modelo de plano embutido ou importado), `subjects` (Disciplinas e Tópicos), `scheduling` (Disponibilidade, Voltas e próximo Bloco), o roteamento e o cliente Supabase. Os demais módulos entram quando houver arquivo para eles.
+O código atual cobre `auth` (conta, sessão e perfil com fuso horário), `plans` (criação, edição e ativação de Planos e criação por Modelo de plano embutido ou importado), `subjects` (Disciplinas e Tópicos), `scheduling` (Disponibilidade, Voltas, próximo Bloco e Previsão), o roteamento e o cliente Supabase. Os demais módulos entram quando houver arquivo para eles.
 
 ## Estrutura atual
 
@@ -89,6 +89,7 @@ Identificadores de usuários são associados às contas do serviço de autentica
 
 - Distribuição com capacidade zero, pesos distintos e disponibilidade reduzida; coberto em `tests/unit/cycle-rules.spec.ts` e `tests/integration/scheduling.spec.ts`.
 - Próximo bloco, pulo, reordenação e geração da volta seguinte; coberto em `tests/unit/block-rules.spec.ts` e `tests/integration/scheduling.spec.ts`.
+- Previsão com blocos inteiros, período de questões, revisões e avisos; coberto em `tests/unit/forecast.spec.ts`.
 - Sessão parcial com manutenção ou encerramento do restante.
 - Revisão sem duplicação após repetição da gravação.
 - Reorganização sem alteração do histórico.
