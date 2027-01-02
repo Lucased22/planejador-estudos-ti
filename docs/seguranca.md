@@ -35,7 +35,7 @@ Escritas em Planos arquivados são recusadas, exceto a exclusão definitiva do P
 | Revisões | `complete_topic`, `set_topic_status`, `update_review`, `complete_review`, `save_review_settings` | Erro |
 | Escritas com versão | `save_user_profile`, `update_study_plan`, `create_subject`, `update_subject`, `create_topic`, `update_topic`, `save_weekly_availability` | Erro |
 | Exclusões idempotentes | `delete_study_plan`, `delete_study_session`, `discard_study_timer` | Sem efeito |
-| Escopo da própria conta | `get_study_timer`, `export_user_data`, `restore_user_data` | Só dados de quem chama |
+| Escopo da própria conta | `get_study_timer`, `export_user_data`, `restore_user_data`, `delete_own_account` | Só dados de quem chama |
 
 As funções internas `lock_own_topic`, `lock_own_review` e `restored_id` não podem ser chamadas pela API. `is_valid_timezone` apenas consulta a lista pública de fusos do PostgreSQL.
 
@@ -91,6 +91,66 @@ Sem domínio próprio, a opção viável é uma conta Gmail dedicada ao projeto.
 4. No Supabase, ative o CAPTCHA Turnstile com a chave secreta e defina o tamanho mínimo de senha 10.
 
 Sem SMTP, mantenha `VITE_PASSWORD_RECOVERY` desligada. Não use `supabase config push`, que levaria a configuração local para produção.
+
+## Exclusão de conta
+
+`delete_own_account` apaga apenas a conta de quem chama (`RN31`). Ela exige login com senha nos últimos 5 minutos e uma sessão ainda ativa; renovar o token não renova esse prazo. Perfil, Planos e contadores internos caem em cascata na mesma transação. `tests/integration/delete-account.spec.ts` cobre o fluxo.
+
+## Operação
+
+### Backup
+
+O plano gratuito do Supabase não oferece restauração automática, então a cópia é manual.
+
+- Faça uma cópia lógica por semana e antes de cada migração em produção: `npx supabase db dump --linked -f papeis.sql --role-only`, `npx supabase db dump --linked -f schema.sql` e `npx supabase db dump --linked -f dados.sql --data-only --use-copy`.
+- Guarde os arquivos fora do repositório, em disco ou volume criptografado.
+- A cada trimestre, repita o exercício de restauração e registre o resultado abaixo.
+
+### Cotas e logs
+
+Uma vez por semana, confira no painel do Supabase:
+
+- Uso de banco, tráfego, usuários ativos e e-mails. Acima de 70% de uma cota gratuita, investigue a causa e avalie reduzir os limites da `RN29` ou suspender novos cadastros.
+- Logs de Auth, API e Postgres, procurando picos de falhas de login, cadastros em massa e respostas `PT413`, `PT422` e `PT429`.
+- Alertas do Dependabot e falhas do CI.
+
+### Retenção
+
+| Dado | Prazo |
+|---|---|
+| Conta e dados de estudo | Até o usuário excluir a conta |
+| Cópias de backup | 30 dias, depois são apagadas |
+| Logs do Supabase | O prazo do plano gratuito |
+| Arquivos exportados | Sob responsabilidade do usuário |
+
+Uma conta excluída pode continuar em backups por até 30 dias. Depois de restaurar um backup, atenda novamente os pedidos de exclusão conhecidos.
+
+### Resposta a incidentes
+
+1. **Conter:** desative novos cadastros, volte o front para uma versão segura ou revogue o acesso afetado.
+2. **Preservar evidências:** exporte os logs disponíveis antes que expirem.
+3. **Trocar credenciais:** gire chaves e senhas expostas e encerre as sessões administrativas.
+4. **Avaliar o alcance:** identifique quais contas e dados foram afetados.
+5. **Comunicar:** avise os usuários afetados e, havendo risco relevante com dados pessoais, a ANPD conforme a LGPD.
+6. **Corrigir:** publique a correção com teste de regressão e registre o ocorrido em local privado.
+
+### Exercícios de restauração
+
+`docker exec -i supabase_db_planejador-estudos-ti sh < scripts/restore-drill.sh` copia o banco local com `pg_dump`, restaura em um banco isolado e compara contagem e conteúdo de cada tabela.
+
+| Data | Ambiente | Resultado |
+|---|---|---|
+| 01/01/2027 | Supabase local, dados de teste | Sucesso: `auth.users` e as 11 tabelas de `public` idênticas após a restauração |
+
+## Riscos residuais
+
+- O cálculo do Ciclo roda no navegador. O banco confere limites, mas não refaz o cálculo.
+- A sessão fica no armazenamento do navegador. A CSP reduz o risco de injeção de script.
+- Um token de acesso emitido continua válido até expirar depois da saída global.
+- Usuários não têm segundo fator, e senhas vazadas não são bloqueadas.
+- As cotas valem por conta. Muitas contas ainda podem consumir a cota gratuita, sobretudo sem CAPTCHA ativo.
+- Com backup semanal, pode-se perder até uma semana de dados. O exercício não cobriu a restauração em um projeto hospedado.
+- O projeto gratuito do Supabase pode ser pausado por inatividade.
 
 ## Contas administrativas
 

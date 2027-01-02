@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import DeleteAccountCard from '../components/DeleteAccountCard.vue';
 import AccountSecurityCard from '../components/AccountSecurityCard.vue';
 import AppIcon from '@/shared/AppIcon.vue';
 import ErrorAlert from '@/shared/ErrorAlert.vue';
@@ -128,6 +129,7 @@ async function saveTimezone() {
       </section>
 
       <AccountSecurityCard />
+      <DeleteAccountCard />
     </div>
   </div>
 </template>

@@ -1,5 +1,7 @@
-import type { AccountRepository } from '../types';
+import type { AccountRepository, AuthCredentials } from '../types';
 import { validateNewPassword } from './password-rules';
+
+export const DELETE_CONFIRMATION = 'EXCLUIR';
 
 export class AccountValidationError extends Error {
   constructor(message: string) {
@@ -11,6 +13,7 @@ export class AccountValidationError extends Error {
 export interface AccountService {
   requestPasswordReset(email: string, captchaToken?: string): Promise<void>;
   updatePassword(password: string, confirmation: string): Promise<void>;
+  deleteAccount(credentials: AuthCredentials, confirmation: string): Promise<void>;
 }
 
 export function createAccountService(repository: AccountRepository): AccountService {
@@ -27,6 +30,13 @@ export function createAccountService(repository: AccountRepository): AccountServ
       if (error) throw new AccountValidationError(error);
       if (password !== confirmation) throw new AccountValidationError('As senhas não conferem.');
       await repository.updatePassword(password);
+    },
+    async deleteAccount(credentials, confirmation) {
+      if (!credentials.password) throw new AccountValidationError('Informe sua senha.');
+      if (confirmation !== DELETE_CONFIRMATION) {
+        throw new AccountValidationError(`Digite ${DELETE_CONFIRMATION} para confirmar.`);
+      }
+      await repository.deleteAccount(credentials);
     },
   };
 }

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { downloadJson } from '@/shared/download-json';
 import AppIcon from '@/shared/AppIcon.vue';
 import PageHeader from '@/shared/PageHeader.vue';
 import { syncPlanNav } from '../stores/usePlanNavStore';
@@ -28,12 +29,7 @@ async function download(): Promise<void> {
   exportFailure.value = null;
   try {
     const text = await getExportService().exportData();
-    const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `planejador-estudos-${currentDay()}.json`;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    downloadJson(text, `planejador-estudos-${currentDay()}.json`);
     exported.value = true;
   } catch (err) {
     exportFailure.value = {

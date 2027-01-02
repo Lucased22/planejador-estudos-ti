@@ -8,6 +8,7 @@ import {
 } from '@/infrastructure/supabase/auth-repository';
 import { createAccountService } from '@/modules/auth/services/account-service';
 import AccountSecurityCard from '@/modules/auth/components/AccountSecurityCard.vue';
+import DeleteAccountCard from '@/modules/auth/components/DeleteAccountCard.vue';
 import LoginView from '@/modules/auth/views/LoginView.vue';
 import NewPasswordView from '@/modules/auth/views/NewPasswordView.vue';
 
@@ -19,9 +20,9 @@ const store = vi.hoisted(() => ({
   signUp: vi.fn(),
   signOut: vi.fn(),
 }));
-const account = vi.hoisted(() => ({ updatePassword: vi.fn() }));
+const account = vi.hoisted(() => ({ updatePassword: vi.fn(), deleteAccount: vi.fn() }));
 vi.mock('@/app/stores/useAuthStore', () => ({ useAuthStore: () => store }));
-vi.mock('@/infrastructure/supabase', () => ({ getAccountService: () => account }));
+vi.mock('@/infrastructure/supabase', () => ({ getAccountService: () => account, getExportService: () => ({ exportData: async () => '{}' }) }));
 
 const client = (auth: object) => ({ auth }) as unknown as SupabaseClient;
 
@@ -102,7 +103,7 @@ describe('segurança da conta (RF01)', () => {
   });
 
   it('valida a nova senha antes de gravar', async () => {
-    const repository = { requestPasswordReset: vi.fn(), updatePassword: vi.fn() };
+    const repository = { requestPasswordReset: vi.fn(), updatePassword: vi.fn(), deleteAccount: vi.fn() };
     const service = createAccountService(repository);
     await expect(service.updatePassword('curta', 'curta')).rejects.toThrow('10 caracteres');
     await expect(service.updatePassword('senha-longa-1', 'senha-longa-2')).rejects.toThrow('não conferem');
@@ -122,6 +123,31 @@ describe('segurança da conta (RF01)', () => {
     expect(wrapper.text()).toContain('Senha alterada');
     store.isAuthenticated = false;
     expect((await show(NewPasswordView)).wrapper.text()).toContain('expirou');
+  });
+
+  it('exige senha e confirmação para excluir a conta (RN31)', async () => {
+    const repository = { requestPasswordReset: vi.fn(), updatePassword: vi.fn(), deleteAccount: vi.fn() };
+    const service = createAccountService(repository);
+    const credentials = { email: 'a@exemplo.com', password: 'segredo123' };
+    await expect(service.deleteAccount(credentials, 'excluir')).rejects.toThrow('EXCLUIR');
+    await expect(service.deleteAccount({ ...credentials, password: '' }, 'EXCLUIR')).rejects.toThrow('senha');
+    expect(repository.deleteAccount).not.toHaveBeenCalled();
+
+    store.signOut.mockResolvedValue(undefined);
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    const { wrapper, router } = await show(DeleteAccountCard);
+    await wrapper.get('button').trigger('click');
+    await wrapper.get('form button').trigger('click');
+    await flushPromises();
+    expect(click).toHaveBeenCalledOnce();
+    const submit = () => wrapper.get('button[type="submit"]');
+    await wrapper.get('#campo-senha-exclusao').setValue('segredo123');
+    expect(submit().attributes('disabled')).toBeDefined();
+    await wrapper.get('#campo-confirma-exclusao').setValue('EXCLUIR');
+    await wrapper.get('form').trigger('submit');
+    await flushPromises();
+    expect(account.deleteAccount).toHaveBeenCalledWith(expect.objectContaining(credentials), 'EXCLUIR');
+    expect(router.currentRoute.value.name).toBe('login');
   });
 
   it('sai de todos os dispositivos após confirmação', async () => {

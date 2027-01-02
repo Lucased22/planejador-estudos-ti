@@ -14,6 +14,8 @@ export type SignOutScope = 'local' | 'global';
 export interface AccountRepository {
   requestPasswordReset(email: string, captchaToken?: string): Promise<void>;
   updatePassword(password: string): Promise<void>;
+  /** Confirma a senha e exclui a conta conectada. */
+  deleteAccount(credentials: AuthCredentials): Promise<void>;
 }
 
 export type SignUpRepositoryResult =

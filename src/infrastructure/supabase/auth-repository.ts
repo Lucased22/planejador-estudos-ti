@@ -76,6 +76,18 @@ export function createSupabaseAccountRepository(client: SupabaseClient): Account
       if (error) throw new Error(translateAuthError(error));
       await client.auth.signOut({ scope: 'others' });
     },
+    async deleteAccount({ email, password, captchaToken }) {
+      const login = await client.auth.signInWithPassword({ email, password, options: { captchaToken } });
+      if (login.error) {
+        const wrong = login.error.code === 'invalid_credentials' || /invalid login/i.test(login.error.message);
+        throw new Error(wrong ? 'Senha incorreta.' : translateAuthError(login.error));
+      }
+      const { error } = await client.rpc('delete_own_account');
+      if (error) {
+        throw new Error(error.code === 'PT403' ? error.message : 'Não foi possível excluir a conta. Tente novamente.');
+      }
+      await client.auth.signOut({ scope: 'local' });
+    },
   };
 }
 
