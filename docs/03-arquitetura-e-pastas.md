@@ -4,7 +4,7 @@
 
 Aplicação única com módulos por funcionalidade. A interface chama serviços de aplicação, que utilizam repositórios para persistência. Regras puras de planejamento ficam independentes de Vue e do fornecedor de banco.
 
-O código atual cobre `auth` (conta, sessão e perfil com fuso horário), `plans` (criação, edição e ativação de Planos e criação por Modelo de plano embutido ou importado), `subjects` (Disciplinas e Tópicos), `scheduling` (Disponibilidade, Voltas, próximo Bloco, Previsão e recálculo), `study-sessions` (Cronômetro, registro manual, histórico, edição e exclusão), `reviews` (agendamento e acompanhamento de Revisões), `dashboard` (Painel), o roteamento e o cliente Supabase.
+O código atual cobre `auth` (conta, sessão e perfil com fuso horário), `plans` (criação, edição, ativação, arquivamento e exclusão de Planos e criação por Modelo de plano embutido ou importado), `subjects` (Disciplinas e Tópicos), `scheduling` (Disponibilidade, Voltas, próximo Bloco, Previsão e recálculo), `study-sessions` (Cronômetro, registro manual, histórico, edição e exclusão), `reviews` (agendamento e acompanhamento de Revisões), `dashboard` (Painel), o roteamento e o cliente Supabase.
 
 ## Estrutura atual
 
@@ -69,7 +69,7 @@ Cada módulo pode conter views, components, services, repositories e types confo
 ## Dados e relacionamentos
 
 - user_profiles — fuso horário IANA válido e versão do perfil; a migração inicial cria a tabela, a seguinte rejeita fuso inválido e a terceira concede os privilégios de acesso pela API.
-- study_plans — proprietário, nome, data da prova, indicação de plano ativo, arquivamento e versão. Criação e ativação passam pelas funções `create_study_plan`, `create_study_plan_from_model` e `activate_study_plan`; a versão muda só quando o conteúdo do plano muda.
+- study_plans — proprietário, nome, data da prova, indicação de plano ativo, arquivamento e versão. Criação e ativação passam pelas funções `create_study_plan`, `create_study_plan_from_model` e `activate_study_plan`, e arquivamento e exclusão por `archive_study_plan` e `delete_study_plan`; a versão muda só quando o conteúdo do plano muda.
 - subjects — disciplina do plano, com nome único no plano, peso, dificuldade, indicação de ativa, ordem de cadastro e versão.
 - topics — tópicos da disciplina, em ordem, com estado (pendente, concluído ou dispensado) e versão.
 - weekly_availability — uma linha por plano, com os minutos de cada dia da semana (segunda a domingo), as durações de bloco e de revisão e a versão.
@@ -101,6 +101,7 @@ Identificadores de usuários são associados às contas do serviço de autentica
 - Edição, exclusão e conflito de versão de sessões sem alterar o bloco; coberto em `tests/integration/study-sessions.spec.ts`.
 - Reorganização sem alteração do histórico; reordenação coberta em `tests/integration/study-sessions.spec.ts` e recálculo em `tests/unit/recalculation.spec.ts` e `tests/integration/recalculation.spec.ts`.
 - Indicadores do painel: semana no fuso do usuário, aproveitamento sem dados, sequência de estudos e tempo realizado; coberto em `tests/unit/dashboard-metrics.spec.ts` e `tests/integration/dashboard.spec.ts`.
+- Arquivamento com histórico consultável e exclusão em cascata só de plano arquivado; coberto em `tests/integration/plan-archive.spec.ts`.
 - Isolamento de perfil entre dois usuários (RLS); já coberto em `tests/integration/profile-rls.spec.ts`.
 - Criação idempotente, Plano ativo único, conflito de versão e isolamento de planos; coberto em `tests/integration/plans.spec.ts`.
 - Cadastro, estados, conflito de versão e isolamento de disciplinas e tópicos; coberto em `tests/integration/subjects.spec.ts`.

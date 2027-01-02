@@ -83,6 +83,12 @@ const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
+      path: '/planos/:id/historico',
+      name: 'archived-plan',
+      component: () => import('@/modules/plans/views/ArchivedPlanView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
       path: '/planos/:id/editar',
       name: 'edit-plan',
       component: PlanFormView,

@@ -30,6 +30,10 @@ import {
   createDashboardService,
   type DashboardService,
 } from '@/modules/dashboard/services/dashboard-service';
+import {
+  createArchivedPlanService,
+  type ArchivedPlanService,
+} from '@/modules/plans/services/archived-plan-service';
 import { getSupabaseClient } from './client';
 import { createSupabaseAuthRepository } from './auth-repository';
 import { createSupabaseProfileRepository } from './profile-repository';
@@ -97,6 +101,18 @@ export function getDashboardService(): DashboardService {
     schedule: getSchedulingService(),
   });
   return cachedDashboardService;
+}
+
+let cachedArchivedPlanService: ArchivedPlanService | null = null;
+
+export function getArchivedPlanService(): ArchivedPlanService {
+  cachedArchivedPlanService ??= createArchivedPlanService({
+    plans: getPlanService(),
+    subjects: getSubjectService(),
+    sessions: getSessionService(),
+    reviews: getReviewService(),
+  });
+  return cachedArchivedPlanService;
 }
 
 export function getPlanService(): PlanService {

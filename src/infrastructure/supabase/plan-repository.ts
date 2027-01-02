@@ -1,6 +1,12 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Plan, PlanRepository } from '@/modules/plans/types';
-import { PlanConflictError, PlanUnavailableError } from '@/modules/plans/services/plan-service';
+import { DELETION_NAME_MISMATCH } from '@/modules/plans/services/plan-rules';
+import {
+  PlanConflictError,
+  PlanHasTimerError,
+  PlanUnavailableError,
+  PlanValidationError,
+} from '@/modules/plans/services/plan-service';
 
 interface StudyPlanRow {
   id: string;
@@ -98,6 +104,38 @@ export function createSupabasePlanRepository(client: SupabaseClient): PlanReposi
         return mapPlan(current.data);
       }
       throw new PlanConflictError();
+    },
+
+    async listArchived() {
+      const { data, error } = await client
+        .from('study_plans')
+        .select(COLUMNS)
+        .not('archived_at', 'is', null)
+        .order('archived_at', { ascending: false })
+        .order('id')
+        .returns<StudyPlanRow[]>();
+      if (error) throw new Error('Não foi possível carregar os Planos arquivados.');
+      return data.map(mapPlan);
+    },
+
+    async archive(id, expectedVersion) {
+      const { error } = await client.rpc('archive_study_plan', {
+        p_id: id,
+        p_version: expectedVersion,
+      });
+      if (!error) return;
+      if (error.code === NOT_FOUND) throw new PlanUnavailableError();
+      if (error.code === 'PT409') throw new PlanConflictError();
+      if (error.code === 'PT423') throw new PlanHasTimerError();
+      throw new Error('Não foi possível arquivar o Plano.');
+    },
+
+    async remove(id, confirmation) {
+      const { error } = await client.rpc('delete_study_plan', { p_id: id, p_name: confirmation });
+      if (!error) return;
+      if (error.code === NOT_FOUND) throw new PlanUnavailableError();
+      if (error.code === '22023') throw new PlanValidationError({ name: DELETION_NAME_MISMATCH });
+      throw new Error('Não foi possível excluir o Plano.');
     },
 
     async activate(id) {

@@ -35,4 +35,7 @@ export interface PlanRepository {
   createFromModel(id: string, model: PlanModel): Promise<Plan>;
   update(id: string, input: PlanInput, expectedVersion: number): Promise<Plan>;
   activate(id: string): Promise<Plan>;
+  listArchived(): Promise<Plan[]>;
+  archive(id: string, expectedVersion: number): Promise<void>;
+  remove(id: string, confirmation: string): Promise<void>;
 }

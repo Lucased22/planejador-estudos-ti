@@ -41,8 +41,11 @@ const { plans, activePlan, loaded, loadError, reload } = usePlans();
         <RouterLink to="/planos" class="button button--primary">Escolher Plano ativo</RouterLink>
       </template>
       <template v-else>
-        <p>Você ainda não tem Planos. Crie o primeiro para começar.</p>
-        <RouterLink to="/planos/novo" class="button button--primary">Criar Plano</RouterLink>
+        <p>Você não tem Planos em uso. Crie um para começar.</p>
+        <div class="actions-row">
+          <RouterLink to="/planos/novo" class="button button--primary">Criar Plano</RouterLink>
+          <RouterLink to="/planos" class="button button--secondary">Gerenciar Planos</RouterLink>
+        </div>
       </template>
     </template>
   </section>

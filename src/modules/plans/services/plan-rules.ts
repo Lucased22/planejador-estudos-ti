@@ -40,6 +40,10 @@ export function validatePlanInput(input: PlanInput): PlanValidation {
     : { valid: true, value: { name, examDate } };
 }
 
+export const DELETION_NAME_MISMATCH = 'Digite o nome do Plano exatamente como aparece.';
+
+export const confirmsDeletion = (name: string, typed: string) => typed === name;
+
 export function todayInTimezone(timezone: string, now: Date): CalendarDate {
   const parts = new Intl.DateTimeFormat('en-US', {
     timeZone: timezone,

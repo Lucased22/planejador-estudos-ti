@@ -1,6 +1,11 @@
 import type { Plan, PlanInput, PlanModel, PlanRepository } from '../types';
 import { validatePlanModel } from './plan-model-rules';
-import { validatePlanInput, type PlanErrors } from './plan-rules';
+import {
+  DELETION_NAME_MISMATCH,
+  confirmsDeletion,
+  validatePlanInput,
+  type PlanErrors,
+} from './plan-rules';
 
 export class PlanValidationError extends Error {
   constructor(readonly errors: PlanErrors) {
@@ -30,7 +35,18 @@ export class PlanUnavailableError extends Error {
   }
 }
 
+export class PlanHasTimerError extends Error {
+  constructor() {
+    super('Finalize ou descarte o Cronômetro deste Plano na tela Início antes de arquivá-lo. Se não houver Plano ativo, torne este Plano ativo para ver o Cronômetro.');
+    this.name = 'PlanHasTimerError';
+  }
+}
+
 export interface PlanService {
+  listArchived(): Promise<Plan[]>;
+  archive(plan: Pick<Plan, 'id' | 'version'>): Promise<void>;
+  /** Exclui definitivamente um Plano arquivado. */
+  remove(plan: Pick<Plan, 'id' | 'name'>, confirmation: string): Promise<void>;
   list(): Promise<Plan[]>;
   create(id: string, input: PlanInput): Promise<Plan>;
   createFromModel(id: string, model: PlanModel): Promise<Plan>;
@@ -70,5 +86,13 @@ export function createPlanService(repository: PlanRepository): PlanService {
     },
     update: async (plan, input) => repository.update(plan.id, validated(input), plan.version),
     activate: (id) => repository.activate(id),
+    listArchived: () => repository.listArchived(),
+    archive: (plan) => repository.archive(plan.id, plan.version),
+    remove: async (plan, confirmation) => {
+      if (!confirmsDeletion(plan.name, confirmation)) {
+        throw new PlanValidationError({ name: DELETION_NAME_MISMATCH });
+      }
+      await repository.remove(plan.id, confirmation);
+    },
   };
 }

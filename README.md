@@ -23,11 +23,12 @@ O projeto já tem código. O que funciona hoje:
 - registrar Sessões de estudo manualmente, avançar o Ciclo, consultar o histórico e editar ou apagar Sessões;
 - recalcular os Blocos pendentes ao mudar a Prioridade de uma Disciplina ou ativá-la e desativá-la;
 - acompanhar no Painel o tempo da semana, a distribuição, o aproveitamento, as Revisões e a Sequência de estudos;
+- arquivar Planos, consultar o histórico deles e excluí-los definitivamente;
 - agendar Revisões ao concluir Tópicos, concluí-las, adiá-las ou dispensá-las;
 - isolar os dados de cada usuário no banco (RLS);
 - acessar o app publicado em [planejador-estudos-ti.pages.dev](https://planejador-estudos-ti.pages.dev).
 
-Ainda não implementado: arquivamento de Planos e exportação. A próxima fatia é [arquivar e excluir Planos](https://github.com/Lucased22/planejador-estudos-ti/issues/16).
+Ainda não implementado: [exportação e restauração](https://github.com/Lucased22/planejador-estudos-ti/issues/17).
 
 ## Funcionalidades do MVP
 

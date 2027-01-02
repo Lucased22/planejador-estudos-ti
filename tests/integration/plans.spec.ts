@@ -108,16 +108,11 @@ describe.skipIf(!SUPABASE_ANON_KEY)('Planos contra Supabase local (RF02, RN17, R
   });
 
   it('Plano arquivado sai da lista e não pode ser ativado', async () => {
-    const { client, plans } = await newUser();
+    const { plans } = await newUser();
     const a = await plans.create(randomUUID(), input('A'));
     const b = await plans.create(randomUUID(), input('B'));
 
-    // A ação de arquivar chega na #16; aqui o estado é preparado direto na tabela.
-    const { error } = await client
-      .from('study_plans')
-      .update({ archived_at: new Date().toISOString() })
-      .eq('id', a.id);
-    expect(error).toBeNull();
+    await plans.archive(a);
 
     expect((await plans.list()).map((plan) => [plan.id, plan.isActive])).toEqual([[b.id, false]]);
     await expect(plans.activate(a.id)).rejects.toBeInstanceOf(PlanUnavailableError);

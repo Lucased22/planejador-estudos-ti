@@ -1,15 +1,72 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { computed, nextTick, ref, shallowRef, watch } from 'vue';
 import { getPlanService } from '@/infrastructure/supabase';
 import ExamDate from '../components/ExamDate.vue';
 import ErrorAlert from '@/shared/ErrorAlert.vue';
 import LoadState from '@/shared/LoadState.vue';
-import { usePlans } from '../composables/usePlans';
-import { errorMessage, type SaveFailure } from '@/shared/useRemoteData';
+import PlanActionConfirm from '../components/PlanActionConfirm.vue';
+import { errorMessage, useRemoteData, type SaveFailure } from '@/shared/useRemoteData';
 import { PlanUnavailableError } from '../services/plan-service';
 import type { Plan } from '../types';
 
-const { plans, loaded, loadError, reload } = usePlans();
+const { data, loaded, loadError, reload } = useRemoteData(
+  async () => {
+    const service = getPlanService();
+    const [current, archived] = await Promise.all([service.list(), service.listArchived()]);
+    return { current, archived };
+  },
+  { current: [] as Plan[], archived: [] as Plan[] },
+  'Não foi possível carregar os Planos.',
+);
+const plans = computed(() => data.value.current);
+const archived = computed(() => data.value.archived);
+
+type Action = 'archive' | 'delete';
+const confirming = shallowRef<{ plan: Plan; action: Action } | null>(null);
+const heading = ref<HTMLElement | null>(null);
+const isConfirming = (plan: Plan) => confirming.value?.plan.id === plan.id;
+watch(data, ({ current, archived: stored }) => {
+  if (!confirming.value) return;
+  const { plan, action } = confirming.value;
+  if (!(action === 'archive' ? current : stored).some((item) => item.id === plan.id)) {
+    confirming.value = null;
+  }
+});
+
+function ask(plan: Plan, action: Action) {
+  failure.value = null;
+  success.value = null;
+  confirming.value = { plan, action };
+}
+
+async function finish(message: string | null, error: string | null = null) {
+  confirming.value = null;
+  success.value = message;
+  failure.value = error ? { message: error } : null;
+  if (!(await reload())) failure.value = null;
+  await nextTick();
+  heading.value?.focus();
+}
+
+function done(wasActive = false) {
+  if (!confirming.value) return reload();
+  const { plan, action } = confirming.value;
+  if (action === 'delete') return finish(`"${plan.name}" foi excluído definitivamente.`);
+  const next = !wasActive
+    ? ''
+    : plans.value.length > 1
+      ? ' Escolha outro Plano ativo.'
+      : ' Crie um novo Plano para continuar.';
+  return finish(`"${plan.name}" foi arquivado.${next}`);
+}
+
+async function cancel(attempted: boolean) {
+  const id = confirming.value?.plan.id;
+  confirming.value = null;
+  if (attempted) await reload();
+  await nextTick();
+  (document.querySelector<HTMLElement>(`[data-action="${id}"]`) ?? heading.value)?.focus();
+}
 const activatingId = ref<string | null>(null);
 const failure = ref<SaveFailure | null>(null);
 const success = ref<string | null>(null);
@@ -39,7 +96,7 @@ async function activate(plan: Plan): Promise<void> {
 <template>
   <section class="card" aria-labelledby="titulo-planos">
     <div class="page-header">
-      <h1 id="titulo-planos" class="card__title">Planos</h1>
+      <h1 id="titulo-planos" ref="heading" class="card__title" tabindex="-1">Planos</h1>
       <RouterLink to="/planos/novo" class="button button--primary">Novo Plano</RouterLink>
     </div>
 
@@ -49,7 +106,9 @@ async function activate(plan: Plan): Promise<void> {
       {{ success }}
     </div>
 
-    <p v-if="loaded && plans.length === 0">Você ainda não tem Planos.</p>
+    <p v-if="loaded && plans.length === 0">
+      {{ archived.length > 0 ? 'Todos os seus Planos estão arquivados.' : 'Você ainda não tem Planos.' }}
+    </p>
     <ul v-else-if="loaded" class="plan-list">
       <li v-for="plan in plans" :key="plan.id" class="plan-item">
         <div class="plan-item__info">
@@ -59,7 +118,15 @@ async function activate(plan: Plan): Promise<void> {
           </p>
           <p class="muted-text"><ExamDate :date="plan.examDate" /></p>
         </div>
-        <div class="actions-row">
+        <PlanActionConfirm
+          v-if="confirming && isConfirming(plan)"
+          :plan="{ ...confirming.plan, isActive: plan.isActive }"
+          :action="confirming.action"
+          @done="done(plan.isActive)"
+          @cancel="cancel"
+          @refused="finish(null, $event)"
+        />
+        <div v-else class="actions-row">
           <RouterLink
             :to="`/planos/${plan.id}/disciplinas`"
             class="button button--secondary"
@@ -92,7 +159,7 @@ async function activate(plan: Plan): Promise<void> {
             v-if="!plan.isActive"
             type="button"
             class="button button--secondary"
-            :disabled="activatingId !== null"
+            :disabled="activatingId !== null || confirming !== null"
             :aria-label="`${activatingId === plan.id ? 'Salvando' : 'Tornar ativo'}: ${plan.name}`"
             @click="activate(plan)"
           >
@@ -105,8 +172,57 @@ async function activate(plan: Plan): Promise<void> {
           >
             Editar
           </RouterLink>
+          <button
+            type="button"
+            class="button button--secondary"
+            :data-action="plan.id"
+            :disabled="activatingId !== null || confirming !== null"
+            :aria-label="`Arquivar ${plan.name}`"
+            @click="ask(plan, 'archive')"
+          >
+            Arquivar
+          </button>
         </div>
       </li>
     </ul>
+
+    <section v-if="archived.length > 0" class="model-section" aria-labelledby="titulo-arquivados">
+      <h2 id="titulo-arquivados" class="model-section__title">Planos arquivados</h2>
+      <ul class="plan-list">
+        <li v-for="plan in archived" :key="plan.id" class="plan-item">
+          <div class="plan-item__info">
+            <p class="plan-name">{{ plan.name }}</p>
+            <p class="muted-text"><ExamDate :date="plan.examDate" /></p>
+          </div>
+          <PlanActionConfirm
+            v-if="confirming && isConfirming(plan)"
+            :plan="confirming.plan"
+            :action="confirming.action"
+            @done="done()"
+            @cancel="cancel"
+            @refused="finish(null, $event)"
+          />
+          <div v-else class="actions-row">
+            <RouterLink
+              :to="`/planos/${plan.id}/historico`"
+              class="button button--secondary"
+              :aria-label="`Histórico de ${plan.name}`"
+            >
+              Histórico
+            </RouterLink>
+            <button
+              type="button"
+              class="button button--danger"
+              :data-action="plan.id"
+              :disabled="activatingId !== null || confirming !== null"
+              :aria-label="`Excluir ${plan.name}`"
+              @click="ask(plan, 'delete')"
+            >
+              Excluir
+            </button>
+          </div>
+        </li>
+      </ul>
+    </section>
   </section>
 </template>
