@@ -20,6 +20,8 @@ Todas as tabelas do schema `public` têm Row Level Security. O visitante sem log
 | `topic_completions` | Nenhum | Lê | Nenhum |
 | `reviews` | Nenhum | Lê | Nenhum |
 
+A aplicação grava apenas pelas funções abaixo, que exigem a versão esperada do registro. `update_subject` só aceita mudanças que dispensam o recálculo do Ciclo (`RN25`).
+
 Escritas em Planos arquivados são recusadas, exceto a exclusão definitiva do Plano.
 
 ### Funções expostas
@@ -31,6 +33,7 @@ Escritas em Planos arquivados são recusadas, exceto a exclusão definitiva do P
 | Sessões | `record_study_session`, `update_study_session` | Erro |
 | Cronômetro | `start_study_timer`, `set_study_timer_paused`, `finish_study_timer` | Erro |
 | Revisões | `complete_topic`, `set_topic_status`, `update_review`, `complete_review`, `save_review_settings` | Erro |
+| Escritas com versão | `save_user_profile`, `update_study_plan`, `create_subject`, `update_subject`, `create_topic`, `update_topic`, `save_weekly_availability` | Erro |
 | Exclusões idempotentes | `delete_study_plan`, `delete_study_session`, `discard_study_timer` | Sem efeito |
 | Escopo da própria conta | `get_study_timer`, `export_user_data`, `restore_user_data` | Só dados de quem chama |
 

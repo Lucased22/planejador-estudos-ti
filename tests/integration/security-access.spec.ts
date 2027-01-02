@@ -35,6 +35,16 @@ const newRound = (u: Seeded) => ({
 type Attack = [fn: string, args: (a: Seeded, b: Seeded) => Row];
 
 const denied: Attack[] = [
+  ['save_user_profile', (a) => ({ p_user_id: a.id, p_timezone: 'America/Manaus', p_version: 1 })],
+  ['save_user_profile', (a) => ({ p_user_id: a.id, p_timezone: 'America/Manaus' })],
+  ['update_study_plan', (a) => ({ p_id: a.plan, p_version: 1, p_name: 'Invadido', p_exam_date: null })],
+  ['create_subject', (a) => ({ p_id: randomUUID(), p_plan_id: a.plan, p_name: 'X', p_weight: 1, p_difficulty: 1 })],
+  ['create_subject', (a, b) => ({ p_id: a.subject, p_plan_id: b.plan, p_name: 'X', p_weight: 1, p_difficulty: 1 })],
+  ['update_subject', (a) => ({ p_id: a.subject, p_version: 1, p_name: 'X' })],
+  ['create_topic', (a) => ({ p_id: randomUUID(), p_subject_id: a.subject, p_name: 'X' })],
+  ['create_topic', (a, b) => ({ p_id: a.topic, p_subject_id: b.subject, p_name: 'X' })],
+  ['update_topic', (a) => ({ p_id: a.topic, p_version: 1, p_name: 'X' })],
+  ['save_weekly_availability', (a) => ({ p_plan_id: a.plan, p_minutes: [60, 0, 0, 0, 0, 0, 0], p_block_minutes: 60, p_review_minutes: 30, p_version: 1 })],
   ['create_study_plan', (a) => ({ p_id: a.plan, p_name: 'Plano' })],
   ['create_study_plan_from_model', (a) => ({ p_id: a.plan, p_name: 'Plano', p_subjects: model })],
   ['activate_study_plan', (a) => ({ p_id: a.plan })],

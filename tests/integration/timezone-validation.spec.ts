@@ -56,19 +56,19 @@ describe.skipIf(!SUPABASE_ANON_KEY)('validação de fuso no banco (RNF06, RNF07)
     expect(updatedUtc.timezone).toBe('UTC');
 
     const invalidUpdate = await clientA
-      .from('user_profiles')
-      .update({ timezone: 'Fuso/Invalido' })
-      .eq('user_id', signUpA.user.id)
-      .select('timezone')
-      .maybeSingle();
+      .rpc('save_user_profile', {
+        p_user_id: signUpA.user.id,
+        p_timezone: 'Fuso/Invalido',
+        p_version: updatedUtc.version,
+      });
     expect(invalidUpdate.error).not.toBeNull();
 
     const emptyUpdate = await clientA
-      .from('user_profiles')
-      .update({ timezone: '' })
-      .eq('user_id', signUpA.user.id)
-      .select('timezone')
-      .maybeSingle();
+      .rpc('save_user_profile', {
+        p_user_id: signUpA.user.id,
+        p_timezone: '',
+        p_version: updatedUtc.version,
+      });
     expect(emptyUpdate.error).not.toBeNull();
 
     const profileAfterInvalid = await createSupabaseProfileRepository(clientA).getByUserId(

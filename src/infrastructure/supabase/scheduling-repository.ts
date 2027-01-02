@@ -9,7 +9,6 @@ import {
   RecordUnavailableError,
   StaleRecordError,
 } from '@/modules/subjects/services/subject-service';
-import { sameAvailability } from '@/modules/scheduling/services/cycle-rules';
 import type {
   Availability,
   BlockStatus,
@@ -36,7 +35,6 @@ const COLUMNS = 'minutes, block_minutes, review_minutes, version';
 const LOAD_FAILURE = 'Não foi possível carregar a Disponibilidade e o Ciclo.';
 const SAVE_FAILURE = 'Não foi possível salvar a Disponibilidade.';
 const UNIQUE_VIOLATION = '23505';
-const RLS_VIOLATION = '42501';
 const NOT_FOUND = 'P0002';
 const CONFLICT = 'PT409';
 // Mantém a URL da consulta curta.
@@ -101,32 +99,17 @@ export function createSupabaseSchedulingRepository(client: SupabaseClient): Sche
     },
 
     async saveAvailability(planId, input, expectedVersion) {
-      const values = {
-        minutes: input.minutes,
-        block_minutes: input.blockMinutes,
-        review_minutes: input.reviewMinutes,
-      };
-      const table = client.from('weekly_availability');
-      if (expectedVersion === null) {
-        const { error } = await table.insert({ plan_id: planId, ...values });
-        if (!error) return;
-        if (error.code === RLS_VIOLATION) throw new ScheduleUnavailableError();
-        if (error.code !== UNIQUE_VIOLATION) throw new Error(SAVE_FAILURE);
-      } else {
-        const { data, error } = await table
-          .update(values)
-          .eq('plan_id', planId)
-          .eq('version', expectedVersion)
-          .select('plan_id')
-          .maybeSingle();
-        if (error) throw new Error(SAVE_FAILURE);
-        if (data) return;
-      }
-
-      const current = await readAvailability(planId, SAVE_FAILURE);
-      if (!current || current.version === expectedVersion) throw new ScheduleUnavailableError();
-      // Repetição de uma gravação cuja resposta se perdeu.
-      if (!sameAvailability(current, input)) throw new ScheduleConflictError();
+      const { error } = await client.rpc('save_weekly_availability', {
+        p_plan_id: planId,
+        p_minutes: input.minutes,
+        p_block_minutes: input.blockMinutes,
+        p_review_minutes: input.reviewMinutes,
+        p_version: expectedVersion,
+      });
+      if (!error) return;
+      if (error.code === CONFLICT) throw new ScheduleConflictError();
+      if (error.code === NOT_FOUND) throw new ScheduleUnavailableError();
+      throw new Error(SAVE_FAILURE);
     },
 
     async blocksInUse(planId, blockIds) {
