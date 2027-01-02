@@ -11,15 +11,14 @@ import PlanModelPrompt from '../components/PlanModelPrompt.vue';
 import { usePlans } from '../composables/usePlans';
 import { builtInPlanModels } from '../models/built-in-plan-models';
 import {
+  MAX_PLAN_MODEL_BYTES,
+  PLAN_MODEL_TOO_LARGE,
   parsePlanModel,
   validatePlanModel,
   type PlanModelValidation,
 } from '../services/plan-model-rules';
 import { todayInTimezone } from '../services/plan-rules';
 import type { PlanModel } from '../types';
-
-// Acima do maior modelo válido (40 × 150 Tópicos de 200 caracteres).
-const MAX_FILE_BYTES = 10 * 1024 * 1024;
 
 const route = useRoute();
 const router = useRouter();
@@ -63,8 +62,8 @@ async function loadFile(event: Event) {
     errors.value = ['Escolha um arquivo com extensão .json.'];
     return;
   }
-  if (file.size > MAX_FILE_BYTES) {
-    errors.value = ['O arquivo é grande demais para um Modelo de plano.'];
+  if (file.size > MAX_PLAN_MODEL_BYTES) {
+    errors.value = [PLAN_MODEL_TOO_LARGE];
     return;
   }
   try {

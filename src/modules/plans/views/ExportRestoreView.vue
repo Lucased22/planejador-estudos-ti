@@ -9,7 +9,7 @@ import { useCurrentDay } from '@/modules/auth/composables/useCurrentDay';
 import { detectBrowserTimezone } from '@/modules/auth/services/timezone';
 import ErrorAlert from '@/shared/ErrorAlert.vue';
 import { errorMessage, type SaveFailure } from '@/shared/useRemoteData';
-import { MAX_EXPORT_BYTES, summarizeExport } from '../services/export-rules';
+import { EXPORT_TOO_LARGE, MAX_EXPORT_BYTES, summarizeExport } from '../services/export-rules';
 import { InvalidExportError } from '../services/export-service';
 import { formatExamDate, todayInTimezone } from '../services/plan-rules';
 import type { DataExport } from '../types';
@@ -80,7 +80,7 @@ async function loadFile(event: Event) {
     return;
   }
   if (file.size > MAX_EXPORT_BYTES) {
-    errors.value = ['O arquivo passa do limite de 20 MB.'];
+    errors.value = [EXPORT_TOO_LARGE];
     return;
   }
   try {

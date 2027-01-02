@@ -34,7 +34,7 @@ O mesmo fluxo é coberto automaticamente por `tests/integration/export-restore.s
 
 ## Formato
 
-Arquivo JSON de até 20 MB. Os tipos completos estão em `src/modules/plans/types.ts`.
+Arquivo JSON de até 20 MB. Na validação, aparecem os 20 primeiros erros e o total dos demais. Os tipos completos estão em `src/modules/plans/types.ts`.
 
 | Campo | Conteúdo |
 |---|---|

@@ -3,21 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <!-- Aplica o tema salvo antes da primeira pintura. -->
-    <script>
-      (function () {
-        var preference = null;
-        try {
-          preference = localStorage.getItem('theme');
-        } catch (error) {
-          // Armazenamento bloqueado: segue o tema do sistema.
-        }
-        var dark =
-          preference === 'dark' ||
-          (preference !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-      })();
-    </script>
+    <script src="/theme.js"></script>
     <title>Planejador de Estudos TI</title>
   </head>
   <body>

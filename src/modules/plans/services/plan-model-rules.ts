@@ -1,6 +1,11 @@
 import { validateSubjectInput, validateTopicName } from '@/modules/subjects/services/subject-rules';
 import type { CalendarDate, PlanModel, PlanModelSubject } from '../types';
+import { exceedsBytes, limitErrors } from './input-limits';
 import { formatExamDate, isExamDatePast, validatePlanInput } from './plan-rules';
+
+// Acima do maior modelo válido (40 × 150 Tópicos de 200 caracteres).
+export const MAX_PLAN_MODEL_BYTES = 10 * 1024 * 1024;
+export const PLAN_MODEL_TOO_LARGE = 'O Modelo de plano passa do limite de 10 MB.';
 
 const MAX_SUBJECTS = 40;
 const MAX_TOPICS = 150;
@@ -24,8 +29,9 @@ const isStorable = (text: string) =>
 
 function stripCodeFence(raw: string): string {
   const text = raw.trim();
-  const fenced = /^```[a-z]*\s*([\s\S]*?)\s*```$/i.exec(text);
-  return fenced ? fenced[1] : text;
+  const open = /^```[a-z]*/i.exec(text);
+  const closed = open && text.length >= open[0].length + 3 && text.endsWith('```');
+  return closed ? text.slice(open[0].length, -3).trim() : text;
 }
 
 function validateTopics(value: unknown, label: string, errors: string[]): string[] {
@@ -67,7 +73,7 @@ function validateSubjects(value: unknown, errors: string[]): PlanModelSubject[] 
       weight: asNumber(item.weight),
       difficulty: asNumber(item.difficulty),
     };
-    const chars = [...subject.name];
+    const chars = [...subject.name.slice(0, LABEL_MAX_LENGTH * 2 + 2)];
     const shortName =
       chars.length > LABEL_MAX_LENGTH
         ? `${chars.slice(0, LABEL_MAX_LENGTH).join('')}…`
@@ -121,7 +127,7 @@ export function validatePlanModel(value: unknown, today?: CalendarDate): PlanMod
   }
 
   const subjects = validateSubjects(value.subjects, errors);
-  if (errors.length > 0) return { valid: false, errors };
+  if (errors.length > 0) return { valid: false, errors: limitErrors(errors) };
 
   const warning = today ? pastExamDateWarning(examDate, today) : null;
   return {
@@ -132,6 +138,9 @@ export function validatePlanModel(value: unknown, today?: CalendarDate): PlanMod
 }
 
 export function parsePlanModel(raw: string, today: CalendarDate): PlanModelValidation {
+  if (exceedsBytes(raw, MAX_PLAN_MODEL_BYTES)) {
+    return { valid: false, errors: [PLAN_MODEL_TOO_LARGE] };
+  }
   const text = stripCodeFence(raw);
   if (!text) {
     return { valid: false, errors: ['Cole o JSON do Modelo de plano ou envie um arquivo .json.'] };

@@ -44,6 +44,17 @@ As funções internas `lock_own_topic`, `lock_own_review` e `restored_id` não p
 - O Dependabot propõe atualizações de dependências npm e de GitHub Actions.
 - `supabase/inventory.sql` lista privilégios, RLS e funções sem ler dados de usuários. Compare o resultado do ambiente local com o de produção depois de cada migração.
 
+## Cabeçalhos HTTP
+
+`public/_headers` define os cabeçalhos enviados pelo Cloudflare Pages:
+
+- `Content-Security-Policy` aceita apenas scripts e estilos do próprio site e conexões com o projeto Supabase de produção. Ao trocar de projeto, atualize `connect-src`.
+- `frame-ancestors 'none'` e `X-Frame-Options` impedem que o site seja exibido dentro de outra página.
+- `Permissions-Policy` desliga câmera, microfone, localização e outros recursos sem uso.
+- O cabeçalho `Access-Control-Allow-Origin` padrão do Pages é removido.
+
+Scripts embutidos no HTML são bloqueados. Por isso o tema inicial fica em `public/theme.js`. `npm run preview` aplica os mesmos cabeçalhos, apontando para o Supabase configurado localmente.
+
 ## Contas administrativas
 
 As contas do GitHub, do Supabase e da Cloudflare devem usar autenticação em dois fatores. A chave `service_role` nunca entra no repositório nem no front-end.

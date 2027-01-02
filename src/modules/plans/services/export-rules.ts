@@ -1,11 +1,12 @@
 import { validateIntervals } from '@/modules/reviews/services/review-rules';
 import { validateAvailability } from '@/modules/scheduling/services/cycle-rules';
 import type { DataExport } from '../types';
+import { exceedsBytes, limitErrors, MAX_VISIBLE_ERRORS } from './input-limits';
 import { isCalendarDate } from './plan-rules';
 
 export const EXPORT_FORMAT = 'planejador-estudos-ti/export';
 export const MAX_EXPORT_BYTES = 20 * 1024 * 1024;
-const MAX_ERRORS = 20;
+export const EXPORT_TOO_LARGE = 'O arquivo passa do limite de 20 MB.';
 const MAX_INT = 1_000_000;
 
 export type ExportValidation = { valid: true; data: DataExport } | { valid: false; errors: string[] };
@@ -45,8 +46,10 @@ const status = oneOf('pending', 'completed', 'dismissed');
 
 class Validator {
   errors: string[] = [];
+  total = 0;
   fail(path: string, message = 'valor inválido') {
-    if (this.errors.length < MAX_ERRORS) this.errors.push(`${path}: ${message}.`);
+    this.total += 1;
+    if (this.errors.length < MAX_VISIBLE_ERRORS) this.errors.push(`${path}: ${message}.`);
   }
 
   fields(value: unknown, path: string, schema: Record<string, Check>): value is Obj {
@@ -215,6 +218,7 @@ function checkPlan(v: Validator, plan: Obj, path: string) {
 const invalid = (...errors: string[]): ExportValidation => ({ valid: false, errors });
 
 export function parseExport(text: string): ExportValidation {
+  if (exceedsBytes(text, MAX_EXPORT_BYTES)) return invalid(EXPORT_TOO_LARGE);
   let raw: unknown;
   try {
     raw = JSON.parse(text);
@@ -248,7 +252,7 @@ export function parseExport(text: string): ExportValidation {
     { name, exam_date: optional(date), is_active: bool, archived_at: optional(timestamp), created_at: timestamp },
     (plan, at) => checkPlan(v, plan, at),
   );
-  return v.errors.length > 0 ? invalid(...v.errors) : { valid: true, data: raw as unknown as DataExport };
+  return v.errors.length > 0 ? invalid(...limitErrors(v.errors, v.total)) : { valid: true, data: raw as unknown as DataExport };
 }
 
 export function summarizeExport({ plans }: DataExport) {
