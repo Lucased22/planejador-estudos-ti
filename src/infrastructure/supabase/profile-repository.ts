@@ -38,44 +38,27 @@ export function createSupabaseProfileRepository(client: SupabaseClient): Profile
 
     async create(userId: string, timezone: string) {
       const { data, error } = await client
-        .from('user_profiles')
-        .upsert(
-          { user_id: userId, timezone },
-          { onConflict: 'user_id', ignoreDuplicates: true },
-        )
-        .select('user_id, timezone, version, created_at, updated_at')
-        .maybeSingle<UserProfileRow>();
-
+        .rpc('save_user_profile', { p_user_id: userId, p_timezone: timezone })
+        .single<UserProfileRow>();
       if (error) {
         throw new Error('Não foi possível criar o perfil do usuário.');
       }
-
-      if (data) {
-        return mapProfile(data);
-      }
-
-      const existing = await this.getByUserId(userId);
-      if (!existing) {
-        throw new Error('Não foi possível recuperar o perfil após a criação.');
-      }
-      return existing;
+      return mapProfile(data);
     },
 
     async updateTimezone(userId: string, timezone: string, expectedVersion: number) {
       const { data, error } = await client
-        .from('user_profiles')
-        .update({ timezone })
-        .eq('user_id', userId)
-        .eq('version', expectedVersion)
-        .select('user_id, timezone, version, created_at, updated_at')
-        .maybeSingle<UserProfileRow>();
-
+        .rpc('save_user_profile', {
+          p_user_id: userId,
+          p_timezone: timezone,
+          p_version: expectedVersion,
+        })
+        .single<UserProfileRow>();
+      if (error?.code === 'PT409' || error?.code === 'P0002') {
+        throw new VersionConflictError();
+      }
       if (error) {
         throw new Error('Não foi possível salvar o fuso horário.');
-      }
-
-      if (!data) {
-        throw new VersionConflictError();
       }
 
       return mapProfile(data);

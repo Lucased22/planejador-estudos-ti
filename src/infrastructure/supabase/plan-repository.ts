@@ -77,39 +77,18 @@ export function createSupabasePlanRepository(client: SupabaseClient): PlanReposi
     },
 
     async update(id, { name, examDate }, expectedVersion) {
-      const failure = 'Não foi possível salvar o Plano.';
       const { data, error } = await client
-        .from('study_plans')
-        .update({ name, exam_date: examDate })
-        .eq('id', id)
-        .eq('version', expectedVersion)
-        .is('archived_at', null)
-        .select(COLUMNS)
-        .maybeSingle<StudyPlanRow>();
-      if (error) {
-        throw new Error(failure);
-      }
-      if (data) {
-        return mapPlan(data);
-      }
-
-      const current = await client
-        .from('study_plans')
-        .select(COLUMNS)
-        .eq('id', id)
-        .is('archived_at', null)
-        .maybeSingle<StudyPlanRow>();
-      if (current.error) {
-        throw new Error(failure);
-      }
-      if (!current.data) {
-        throw new PlanUnavailableError();
-      }
-      // Repetição de uma gravação cuja resposta se perdeu.
-      if (current.data.name === name && current.data.exam_date === examDate) {
-        return mapPlan(current.data);
-      }
-      throw new PlanConflictError();
+        .rpc('update_study_plan', {
+          p_id: id,
+          p_version: expectedVersion,
+          p_name: name,
+          p_exam_date: examDate,
+        })
+        .single<StudyPlanRow>();
+      if (error?.code === NOT_FOUND) throw new PlanUnavailableError();
+      if (error?.code === 'PT409') throw new PlanConflictError();
+      if (error) throw new Error('Não foi possível salvar o Plano.');
+      return mapPlan(data);
     },
 
     async listArchived() {

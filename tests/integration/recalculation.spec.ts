@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { sql } from './security-fixture';
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { createClient } from '@supabase/supabase-js';
@@ -148,16 +149,16 @@ describe.skipIf(!SUPABASE_ANON_KEY)('Recálculo do Ciclo (RF10, RN07, RN10, RN12
     await expect(schedule.confirmSubjectChange(stale)).rejects.toBeInstanceOf(StaleRecordError);
 
     const other = (await preview({ weight: 1 }))!;
-    await subjects.updateSubject(first, { name: 'Redes', weight: 2, difficulty: 2 });
+    await subjects.updateSubject(first, { name: 'Redes II', weight: 2, difficulty: 3 });
     await expect(schedule.confirmSubjectChange(other)).rejects.toBeInstanceOf(StaleRecordError);
     expect((await list())[1].weight).toBe(3);
   });
 
   it('dispensa a prévia sem Ciclo, sem mudança de Prioridade ou sem Disciplina ativa', async () => {
     expect(await (await setup(false)).preview({ weight: 1 })).toBeNull();
-    const { subjects, preview, first } = await setup();
+    const { preview, first } = await setup();
     expect(await preview({ weight: 2, difficulty: 3 })).toBeNull();
-    await subjects.setSubjectActive(first, false);
+    sql(`update public.subjects set is_active = false where id = '${first.id}'`);
     expect(await preview({ isActive: false })).toBeNull();
   });
 
