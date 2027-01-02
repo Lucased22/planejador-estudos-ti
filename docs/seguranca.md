@@ -8,11 +8,11 @@ Todas as tabelas do schema `public` têm Row Level Security. O visitante sem log
 
 | Tabela | Visitante | Dono (acesso direto) | Outro usuário |
 |---|---|---|---|
-| `user_profiles` | Nenhum | Lê, cria, altera e exclui | Nenhum |
-| `study_plans` | Nenhum | Lê; altera `name` e `exam_date` | Nenhum |
-| `subjects` | Nenhum | Lê, cria; altera `name`, `weight`, `difficulty` e `is_active` | Nenhum |
-| `topics` | Nenhum | Lê, cria; altera `name` | Nenhum |
-| `weekly_availability` | Nenhum | Lê, cria; altera `minutes`, `block_minutes` e `review_minutes` | Nenhum |
+| `user_profiles` | Nenhum | Lê | Nenhum |
+| `study_plans` | Nenhum | Lê | Nenhum |
+| `subjects` | Nenhum | Lê | Nenhum |
+| `topics` | Nenhum | Lê | Nenhum |
+| `weekly_availability` | Nenhum | Lê | Nenhum |
 | `cycle_items` | Nenhum | Lê | Nenhum |
 | `study_sessions` | Nenhum | Lê | Nenhum |
 | `timer_state` | Nenhum | Lê | Nenhum |
@@ -20,7 +20,7 @@ Todas as tabelas do schema `public` têm Row Level Security. O visitante sem log
 | `topic_completions` | Nenhum | Lê | Nenhum |
 | `reviews` | Nenhum | Lê | Nenhum |
 
-A aplicação grava apenas pelas funções abaixo, que exigem a versão esperada do registro. `update_subject` só aceita mudanças que dispensam o recálculo do Ciclo (`RN25`).
+Nenhuma tabela aceita escrita direta. Toda gravação passa pelas funções abaixo, que exigem a versão esperada do registro. `update_subject` só aceita mudanças que dispensam o recálculo do Ciclo (`RN25`).
 
 Escritas em Planos arquivados são recusadas, exceto a exclusão definitiva do Plano.
 

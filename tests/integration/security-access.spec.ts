@@ -157,6 +157,15 @@ describe.skipIf(!SUPABASE_ANON_KEY)('Isolamento entre contas (RNF07)', { timeout
       and not exists (select 1 from unnest(proconfig) c where c like 'search_path=%')`)).toBe('');
   });
 
+  it('nenhuma tabela aceita escrita direta, nem do dono', async () => {
+    expect(sql(`select relname from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r'
+      and (has_any_column_privilege('authenticated', oid, 'insert,update') or has_table_privilege('authenticated', oid, 'delete'))`)).toBe('');
+    for (const table of TABLES) {
+      const { error } = await a.client.from(table).update(patches[table]).eq('user_id', a.id);
+      expect([table, error?.code]).toEqual([table, '42501']);
+    }
+  });
+
   describe.each(TABLES)('tabela %s', (table) => {
     it('recusa o visitante', async () => {
       const sample = samples.get(table)!;
