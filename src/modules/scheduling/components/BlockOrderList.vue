@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import AppIcon from '@/shared/AppIcon.vue';
+import SaveFeedback from '@/shared/SaveFeedback.vue';
 import { computed, nextTick, ref } from 'vue';
 import type { Subject } from '@/modules/subjects/types';
 import ErrorAlert from '@/shared/ErrorAlert.vue';
@@ -43,54 +45,79 @@ function skip() {
 </script>
 
 <template>
-  <div v-if="!hideFeedback" class="subject-feedback">
+  <div v-if="!hideFeedback" class="feedback--sticky">
     <ErrorAlert v-if="failure" :message="failure.message" :retry="failure.retry" />
-    <div v-if="saving" class="alert plans-feedback subject-feedback__saving" role="status">
-      Salvando...
-    </div>
-    <div v-else-if="success" class="alert alert--success plans-feedback" role="status">
-      {{ success }}
-    </div>
+    <SaveFeedback :saving="saving" :success="success" />
   </div>
   <button
     v-if="allowSkip && pending.length > 1"
     type="button"
-    class="button button--secondary"
+    class="button button--secondary button--sm"
     :aria-disabled="saving"
     @click="skip"
   >
     Pular próximo Bloco
   </button>
-  <ol ref="list" class="topic-list cycle-order">
+  <ol ref="list" class="list order">
     <li v-for="(block, index) in pending" :key="block.id">
-      <div class="topic-item">
-        <span class="topic-item__name">
-          {{ names.get(block.subjectId) }}
-          <span class="muted-text">· {{ block.minutes }} min</span>
-        </span>
-        <div class="actions-row topic-item__actions">
-          <button
-            type="button"
-            class="button button--secondary"
-            :data-move="`${block.id}-1`"
-            :aria-disabled="saving || index === 0"
-            :aria-label="`Subir Bloco ${index + 1}: ${names.get(block.subjectId)}`"
-            @click="move(block, -1)"
-          >
-            Subir
-          </button>
-          <button
-            type="button"
-            class="button button--secondary"
-            :data-move="`${block.id}1`"
-            :aria-disabled="saving || index === pending.length - 1"
-            :aria-label="`Descer Bloco ${index + 1}: ${names.get(block.subjectId)}`"
-            @click="move(block, 1)"
-          >
-            Descer
-          </button>
-        </div>
-      </div>
+      <span class="order__number numeric">{{ index + 1 }}</span>
+      <span class="order__name">
+        {{ names.get(block.subjectId) }}
+        <span class="muted-text small-text">· {{ block.minutes }} min</span>
+      </span>
+      <button
+        type="button"
+        class="button button--ghost button--sm button--icon"
+        title="Subir"
+        :data-move="`${block.id}-1`"
+        :aria-disabled="saving || index === 0"
+        :aria-label="`Subir Bloco ${index + 1}: ${names.get(block.subjectId)}`"
+        @click="move(block, -1)"
+      >
+        <AppIcon name="up" />
+      </button>
+      <button
+        type="button"
+        class="button button--ghost button--sm button--icon"
+        title="Descer"
+        :data-move="`${block.id}1`"
+        :aria-disabled="saving || index === pending.length - 1"
+        :aria-label="`Descer Bloco ${index + 1}: ${names.get(block.subjectId)}`"
+        @click="move(block, 1)"
+      >
+        <AppIcon name="down" />
+      </button>
     </li>
   </ol>
 </template>
+
+<style scoped>
+.order {
+  margin: var(--space-3) 0 0;
+}
+
+.order li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.order__number {
+  flex: none;
+  min-width: 2rem;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.order__name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.order .button[aria-disabled='true'] {
+  opacity: 0.3;
+}
+</style>

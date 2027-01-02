@@ -21,6 +21,7 @@ planejador-estudos-ti/
 │   └── modelo-de-plano.md
 ├── src/
 │   ├── app/
+│   │   ├── components/
 │   │   ├── router/
 │   │   ├── stores/
 │   │   └── views/
@@ -33,11 +34,11 @@ planejador-estudos-ti/
 │   │   ├── reviews/
 │   │   └── dashboard/
 │   ├── shared/
+│   ├── styles/
 │   ├── infrastructure/
 │   │   └── supabase/
 │   ├── App.vue
-│   ├── main.ts
-│   └── style.css
+│   └── main.ts
 ├── supabase/
 │   ├── migrations/
 │   └── config.toml
@@ -53,6 +54,15 @@ planejador-estudos-ti/
 ~~~
 
 `src/shared/` guarda apenas o que já é reutilizado entre módulos.
+
+
+## Interface e navegação
+
+- `src/styles/` reúne o CSS global: `tokens.css` (cores dos temas claro e escuro, tipografia, espaçamento, raios e foco), `base.css`, `layout.css` e `components.css` (botões, campos, cartões, listas, alertas, confirmações e indicadores). Estilos de uma única tela ficam no próprio componente e usam os tokens.
+- `src/shared/` oferece `AppIcon`, `PageHeader`, `EmptyState`, `SaveFeedback`, `ErrorAlert`, `LoadState` e `ThemeSwitcher`.
+- O tema (Claro, Escuro ou Sistema) é uma preferência do navegador, guardada em `localStorage` por `useTheme` e aplicada por um script em `index.html` antes da primeira pintura.
+- `src/app/components/` contém a navegação principal (barra lateral no desktop, barra inferior e menu "Mais" em telas menores) e as abas entre as páginas de um mesmo Plano.
+- `src/modules/plans/stores/usePlanNavStore.ts` mantém os Planos exibidos na navegação. A store é atualizada a cada troca de rota e quando uma tela recarrega ou restaura Planos.
 
 ## Organização interna
 

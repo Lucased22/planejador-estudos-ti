@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import EmptyState from '@/shared/EmptyState.vue';
+import PageHeader from '@/shared/PageHeader.vue';
+import SaveFeedback from '@/shared/SaveFeedback.vue';
 import { computed, nextTick, reactive, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { getPlanService, getSchedulingService, getSubjectService } from '@/infrastructure/supabase';
@@ -106,6 +109,11 @@ const validation = computed(() => validateAvailability(current()));
 const weekTotal = computed(() =>
   weeklyMinutes(form.minutes.map((value) => (typeof value === 'number' && value > 0 ? value : 0))),
 );
+const dayShare = (value: Field) => {
+  const positive = (v: Field) => (typeof v === 'number' && v > 0 ? v : 0);
+  const max = Math.max(...form.minutes.map(positive));
+  return max > 0 ? `${(positive(value) / max) * 100}%` : '0%';
+};
 const proposal = computed(() =>
   validation.value.valid
     ? generateRound(cycleSubjects.value, validation.value.value.minutes, validation.value.value.blockMinutes)
@@ -189,50 +197,35 @@ function submit(generate: boolean) {
 </script>
 
 <template>
-  <section class="card" aria-labelledby="titulo-ciclo">
-    <div class="page-header">
-      <div class="subject-card__info">
-        <h1 id="titulo-ciclo" class="card__title">Disponibilidade e Ciclo</h1>
-        <p v-if="data.planName" class="muted-text subject-page__plan">{{ data.planName }}</p>
-      </div>
-      <div v-if="data.planName" class="actions-row">
-        <RouterLink :to="`/planos/${planId}/disciplinas`" class="button button--secondary">
-          Disciplinas
-        </RouterLink>
-        <RouterLink
-          v-if="data.round && data.isActive"
-          :to="`/planos/${planId}/previsao`"
-          class="button button--secondary"
-        >
-          Previsão
-        </RouterLink>
-      </div>
-    </div>
+  <section aria-labelledby="titulo-ciclo">
+    <PageHeader title-id="titulo-ciclo" title="Disponibilidade e Ciclo" :subtitle="data.planName" />
 
     <LoadState :loaded="loaded" :error="loadError" @retry="reload" />
 
     <template v-if="loaded">
-      <template v-if="!data.planName">
-        <p role="alert">Este Plano não está mais disponível.</p>
+      <EmptyState v-if="!data.planName" alert message="Este Plano não está mais disponível.">
         <RouterLink to="/planos" class="button button--secondary">Voltar para Planos</RouterLink>
-      </template>
+      </EmptyState>
 
       <template v-else>
-        <p v-if="cycleSubjects.length === 0" class="alert alert--warning plans-feedback">
+        <p v-if="cycleSubjects.length === 0" class="alert alert--warning feedback">
           {{ NO_SUBJECTS }}
         </p>
 
         <form
-          class="form-stack"
+          class="card form-stack"
           novalidate
           @submit.prevent="submit(!data.round)"
           @input="success = null; cycleError = null"
         >
-          <fieldset class="scale" :disabled="saving">
-            <legend class="model-section__title">Minutos por dia</legend>
-            <div class="cycle-grid">
-              <div v-for="(day, index) in WEEKDAYS" :key="day" class="field">
+          <fieldset class="fieldset" :disabled="saving">
+            <legend class="section__title">Minutos por dia</legend>
+            <div class="week">
+              <div v-for="(day, index) in WEEKDAYS" :key="day" class="week__day">
                 <label :for="`dia-${index}`" class="field__label">{{ day }}</label>
+                <div class="week__bar" aria-hidden="true">
+                  <span :style="{ '--share': dayShare(form.minutes[index]) }"></span>
+                </div>
                 <input
                   :id="`dia-${index}`"
                   v-model="form.minutes[index]"
@@ -254,10 +247,10 @@ function submit(generate: boolean) {
                 </p>
               </div>
             </div>
-            <p class="muted-text cycle-total">Total na semana: {{ formatMinutes(weekTotal) }}</p>
+            <p class="week__total"><span class="muted-text">Total na semana</span> <strong>{{ formatMinutes(weekTotal) }}</strong></p>
           </fieldset>
 
-          <div class="cycle-grid cycle-grid--wide">
+          <div class="form-grid">
             <div v-for="item in durations" :key="item.key" class="field">
               <label :for="item.key" class="field__label">{{ item.label }}</label>
               <input
@@ -287,8 +280,8 @@ function submit(generate: boolean) {
               Mudar a Disponibilidade recalcula a Previsão. Os Blocos da Volta atual continuam os
               mesmos, e o novo tamanho vale a partir da próxima Volta.
             </p>
-            <section v-if="changedSchedule" aria-labelledby="titulo-nova-previsao">
-              <h2 id="titulo-nova-previsao" class="model-section__title">
+            <section v-if="changedSchedule" class="panel" aria-labelledby="titulo-nova-previsao">
+              <h2 id="titulo-nova-previsao" class="section__title">
                 {{ data.isActive ? 'Nova Previsão' : 'Efeito da mudança' }}
               </h2>
               <p v-if="proposal?.ok" class="muted-text">
@@ -307,9 +300,7 @@ function submit(generate: boolean) {
 
           <div>
             <ErrorAlert v-if="failure" :message="failure.message" :retry="failure.retry" />
-            <div v-if="success" class="alert alert--success plans-feedback" role="status">
-              {{ success }}
-            </div>
+            <SaveFeedback :saving="false" :success="success" />
             <div class="actions-row">
               <button type="submit" class="button button--primary" :disabled="saving">
                 {{ saving ? 'Salvando...' : data.round ? 'Salvar Disponibilidade' : 'Gerar Ciclo' }}
@@ -327,15 +318,15 @@ function submit(generate: boolean) {
           </div>
         </form>
 
-        <section v-if="data.round" class="model-section" aria-labelledby="titulo-volta">
-          <h2 id="titulo-volta" ref="roundHeading" class="model-section__title" tabindex="-1">
+        <section v-if="data.round" class="card card--stacked" aria-labelledby="titulo-volta">
+          <h2 id="titulo-volta" ref="roundHeading" class="section__title" tabindex="-1">
             Volta {{ data.round.number }}
           </h2>
           <CycleRoundList :blocks="data.round.blocks" :subjects="data.subjects" hide-order />
           <p v-if="isRoundFinished(data.round)" class="field__warning">
             Esta Volta terminou. {{ ROUND_BLOCKED }}
           </p>
-          <details v-else class="subject-card__topics">
+          <details v-else class="disclosure" open>
             <summary>Ver e reordenar Blocos pendentes</summary>
             <BlockOrderList
               allow-skip
@@ -345,11 +336,91 @@ function submit(generate: boolean) {
             />
           </details>
         </section>
-        <section v-else-if="proposal?.ok" class="model-section" aria-labelledby="titulo-previa-volta">
-          <h2 id="titulo-previa-volta" class="model-section__title">Prévia da Volta</h2>
+        <section v-else-if="proposal?.ok" class="card card--stacked" aria-labelledby="titulo-previa-volta">
+          <h2 id="titulo-previa-volta" class="section__title">Prévia da Volta</h2>
           <CycleRoundList :blocks="proposal.blocks" show-priority :subjects="data.subjects" />
         </section>
       </template>
     </template>
   </section>
 </template>
+
+<style scoped>
+.week {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.week__day {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr) 6rem;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+}
+
+.week__day .field__error {
+  grid-column: 1 / -1;
+}
+
+.week__bar {
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-muted);
+  overflow: hidden;
+}
+
+.week__bar span {
+  display: block;
+  width: var(--share);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-chart);
+}
+
+.week__total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-3);
+  margin: var(--space-4) 0 0;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+.week__total strong {
+  font-size: var(--text-xl);
+}
+
+@media (min-width: 720px) {
+  .week {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+
+  .week__day {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    align-items: start;
+    text-align: center;
+  }
+
+  .week__day .input {
+    text-align: center;
+    padding-inline: var(--space-1);
+  }
+
+  .week__bar {
+    order: -1;
+    display: flex;
+    align-items: flex-end;
+    justify-self: center;
+    width: 28px;
+    height: 72px;
+    border-radius: var(--radius-sm);
+  }
+
+  .week__bar span {
+    width: 100%;
+    height: var(--share);
+  }
+}
+</style>

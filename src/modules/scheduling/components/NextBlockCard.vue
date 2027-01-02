@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import AppIcon from '@/shared/AppIcon.vue';
+import SaveFeedback from '@/shared/SaveFeedback.vue';
 import { computed } from 'vue';
 import { getSchedulingService, getSubjectService } from '@/infrastructure/supabase';
 import type { Subject } from '@/modules/subjects/types';
@@ -39,6 +41,9 @@ const { saving, failure, success, reorder } = order;
 const next = computed(() => nextBlock(data.value.round?.blocks ?? [], data.value.subjects));
 const remaining = computed(() => pendingBlocks(data.value.round?.blocks ?? []).length);
 
+const total = computed(() => data.value.round?.blocks.length ?? 0);
+const done = computed(() => total.value - remaining.value);
+
 function skip() {
   if (!next.value || !data.value.round || props.starting) return;
   const { block, subjectName } = next.value;
@@ -51,28 +56,39 @@ function skip() {
 </script>
 
 <template>
-  <section class="card card--stacked" aria-labelledby="titulo-proximo-bloco">
-    <h2 id="titulo-proximo-bloco" class="card__title">Próximo Bloco</h2>
+  <section class="card card--highlight" aria-labelledby="titulo-proximo-bloco">
+    <h2 id="titulo-proximo-bloco" class="eyebrow">Próximo Bloco</h2>
     <LoadState :loaded="loaded" :error="loadError" @retry="reload" />
     <ErrorAlert v-if="failure" :message="failure.message" :retry="failure.retry" />
-    <div v-if="saving" class="alert plans-feedback subject-feedback__saving" role="status">
-      Salvando...
-    </div>
-    <div v-else-if="success" class="alert alert--success plans-feedback" role="status">
-      {{ success }}
-    </div>
+    <SaveFeedback :saving="saving" :success="success" />
 
     <template v-if="loaded">
       <template v-if="next && data.round">
-        <p class="next-block__subject">{{ next.subjectName }}</p>
-        <p v-if="next.topic" class="next-block__topic">{{ next.topic.name }}</p>
-        <p class="muted-text">
-          {{ SUGGESTED_TYPE_LABELS[next.type] }} · {{ next.block.minutes }} min
+        <p class="headline">{{ next.subjectName }}</p>
+        <p v-if="next.topic" class="wrap-text next-block__topic">{{ next.topic.name }}</p>
+        <p class="actions-row next-block__meta">
+          <span class="badge badge--primary">{{ SUGGESTED_TYPE_LABELS[next.type] }}</span>
+          <span class="badge numeric">
+            <AppIcon name="clock" :size="13" />{{ next.block.minutes }} min
+          </span>
         </p>
-        <p class="field__hint next-block__progress">
-          Volta {{ data.round.number }} ·
-          {{ remaining === 1 ? 'falta 1 Bloco' : `faltam ${remaining} Blocos` }}
-        </p>
+        <div class="next-block__progress">
+          <p class="field__hint">
+            Volta {{ data.round.number }} ·
+            {{ remaining === 1 ? 'falta 1 Bloco' : `faltam ${remaining} Blocos` }}
+          </p>
+          <div
+            class="progress"
+            role="progressbar"
+            aria-label="Progresso da Volta"
+            aria-valuemin="0"
+            :aria-valuemax="total"
+            :aria-valuenow="done"
+            :aria-valuetext="`${done} de ${total} Blocos concluídos`"
+          >
+            <span :style="{ width: `${(done / total) * 100}%` }"></span>
+          </div>
+        </div>
         <div class="actions-row">
           <button
             type="button"
@@ -80,7 +96,7 @@ function skip() {
             :aria-disabled="saving || starting"
             @click="!saving && !starting && emit('start', next.block.id)"
           >
-            Iniciar Cronômetro
+            <AppIcon name="play" :size="16" />Iniciar Cronômetro
           </button>
           <RouterLink
             v-if="!saving"
@@ -92,7 +108,7 @@ function skip() {
           <button
             v-if="remaining > 1"
             type="button"
-            class="button button--secondary"
+            class="button button--ghost"
             :aria-disabled="saving || starting"
             @click="skip"
           >
@@ -100,7 +116,7 @@ function skip() {
           </button>
         </div>
         <template v-if="remaining > 1 && !starting">
-          <details class="subject-card__topics">
+          <details class="disclosure next-block__order">
             <summary>Reordenar Blocos</summary>
             <BlockOrderList
               :order="order" hide-feedback
@@ -122,3 +138,28 @@ function skip() {
     </template>
   </section>
 </template>
+
+<style scoped>
+.next-block__topic {
+  margin: var(--space-1) 0 0;
+}
+
+.next-block__meta {
+  margin: var(--space-3) 0 0;
+}
+
+.next-block__meta .badge {
+  margin: 0;
+}
+
+.next-block__progress {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-5) 0;
+}
+
+.next-block__order {
+  margin-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+</style>

@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import AppIcon from '@/shared/AppIcon.vue';
+import ErrorAlert from '@/shared/ErrorAlert.vue';
+import SaveFeedback from '@/shared/SaveFeedback.vue';
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/app/stores/useAuthStore';
@@ -54,85 +57,120 @@ async function submitForm() {
 </script>
 
 <template>
-  <section class="card card--narrow" aria-labelledby="titulo-autenticacao">
-    <h1 id="titulo-autenticacao" class="card__title">
-      {{ mode === 'signin' ? 'Entrar na conta' : 'Criar conta' }}
-    </h1>
-    <p class="card__subtitle">
-      {{
-        mode === 'signin'
-          ? 'Acesse seu plano e suas sessões de estudo em qualquer dispositivo.'
-          : 'Crie sua conta pessoal com e-mail e senha.'
-      }}
+  <div class="login">
+    <p class="login__brand">
+      <span><AppIcon name="book" /></span>Planejador de Estudos TI
     </p>
-
-    <div v-if="localError" class="alert alert--error" role="alert">
-      <span>{{ localError }}</span>
-      <button type="button" class="button button--secondary" @click="submitForm">
-        Tentar novamente
-      </button>
-    </div>
-
-    <div v-if="confirmationMessage" class="alert alert--success" role="status">
-      <span>{{ confirmationMessage }}</span>
-    </div>
-
-    <form class="form-stack" novalidate @submit.prevent="submitForm">
-      <div class="field">
-        <label for="campo-email" class="field__label">E-mail</label>
-        <input
-          id="campo-email"
-          v-model="email"
-          type="email"
-          class="input"
-          autocomplete="email"
-          required
-          :disabled="authStore.loading"
-        />
-      </div>
-
-      <div class="field">
-        <label for="campo-senha" class="field__label">Senha</label>
-        <input
-          id="campo-senha"
-          v-model="password"
-          type="password"
-          class="input"
-          :autocomplete="mode === 'signin' ? 'current-password' : 'new-password'"
-          minlength="6"
-          required
-          :disabled="authStore.loading"
-        />
-        <p class="field__hint">Mínimo de 6 caracteres.</p>
-      </div>
-
-      <button type="submit" class="button button--primary" :disabled="authStore.loading">
-        {{
-          authStore.loading
-            ? mode === 'signin'
-              ? 'Entrando...'
-              : 'Criando conta...'
-            : mode === 'signin'
-              ? 'Entrar'
-              : 'Criar conta'
-        }}
-      </button>
-    </form>
-
-    <p class="muted-text" style="margin-top: 1.25rem; margin-bottom: 0">
-      <button
-        type="button"
-        class="button button--secondary"
-        style="width: 100%"
-        :disabled="authStore.loading"
-        @click="toggleMode"
-      >
+    <section class="card" aria-labelledby="titulo-autenticacao">
+      <h1 id="titulo-autenticacao" class="card__title">
+        {{ mode === 'signin' ? 'Entrar na conta' : 'Criar conta' }}
+      </h1>
+      <p class="card__subtitle">
         {{
           mode === 'signin'
-            ? 'Não tem conta? Criar conta'
-            : 'Já tem conta? Entrar'
+            ? 'Acesse seu plano e suas sessões de estudo em qualquer dispositivo.'
+            : 'Crie sua conta pessoal com e-mail e senha.'
         }}
-      </button>
-    </p>
-  </section>
+      </p>
+
+      <ErrorAlert v-if="localError" :message="localError" :retry="submitForm" />
+
+      <SaveFeedback :saving="false" :success="confirmationMessage" />
+
+      <form class="form-stack" novalidate @submit.prevent="submitForm">
+        <div class="field">
+          <label for="campo-email" class="field__label">E-mail</label>
+          <input
+            id="campo-email"
+            v-model="email"
+            type="email"
+            class="input"
+            autocomplete="email"
+            required
+            :disabled="authStore.loading"
+          />
+        </div>
+
+        <div class="field">
+          <label for="campo-senha" class="field__label">Senha</label>
+          <input
+            id="campo-senha"
+            v-model="password"
+            type="password"
+            class="input"
+            :autocomplete="mode === 'signin' ? 'current-password' : 'new-password'"
+            minlength="6"
+            required
+            :disabled="authStore.loading"
+          />
+          <p class="field__hint">Mínimo de 6 caracteres.</p>
+        </div>
+
+        <button type="submit" class="button button--primary" :disabled="authStore.loading">
+          {{
+            authStore.loading
+              ? mode === 'signin'
+                ? 'Entrando...'
+                : 'Criando conta...'
+              : mode === 'signin'
+                ? 'Entrar'
+                : 'Criar conta'
+          }}
+        </button>
+      </form>
+
+      <div class="login__switch">
+        <button
+          type="button"
+          class="button button--secondary button--block"
+          :disabled="authStore.loading"
+          @click="toggleMode"
+        >
+          {{
+            mode === 'signin'
+              ? 'Não tem conta? Criar conta'
+              : 'Já tem conta? Entrar'
+          }}
+        </button>
+      </div>
+    </section>
+  </div>
 </template>
+
+<style scoped>
+.login {
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+.login__brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-6);
+  font-weight: 700;
+}
+
+.login__brand span {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.card__title {
+  margin-bottom: var(--space-2);
+  font-size: var(--text-xl);
+}
+
+.login__switch {
+  margin-top: var(--space-5);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--color-border);
+}
+</style>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppIcon from '@/shared/AppIcon.vue';
 import { computed, nextTick, ref, shallowRef, watch } from 'vue';
 import { getReviewService, getSchedulingService } from '@/infrastructure/supabase';
 import { useCurrentDay } from '@/modules/auth/composables/useCurrentDay';
@@ -28,10 +29,8 @@ let pendingTopic: { id: string; name: string } | null = null;
 
 const label = (options: { value: number; label: string }[], value: number) =>
   options.find((option) => option.value === value)?.label ?? String(value);
-const summary = computed(() => {
-  const { weight, difficulty, topics } = props.subject;
-  return `Peso ${label(WEIGHT_OPTIONS, weight)} · Dificuldade ${label(DIFFICULTY_OPTIONS, difficulty)} · ${describeTopicProgress(topics)}`;
-});
+const studied = computed(() => props.subject.topics.filter((t) => t.status !== 'dismissed'));
+const completed = computed(() => studied.value.filter((t) => t.status === 'completed').length);
 
 const topicsOpen = ref(props.subject.topics.length === 0);
 
@@ -159,8 +158,8 @@ function setStatus(topic: Topic, status: TopicStatus) {
 </script>
 
 <template>
-  <li ref="root" class="subject-card" :class="{ 'subject-card--inactive': !subject.isActive }">
-    <div v-if="editedSubject" v-show="!recalculation">
+  <li ref="root" class="card" :class="{ 'card--muted is-inactive': !subject.isActive }">
+    <div v-if="editedSubject" v-show="!recalculation" class="panel">
       <SubjectForm
         :initial="editedSubject"
         submit-label="Salvar Disciplina"
@@ -169,28 +168,32 @@ function setStatus(topic: Topic, status: TopicStatus) {
         @cancel="closeSubject(); dismiss()"
       />
     </div>
-    <div v-else class="subject-card__header">
-      <div class="subject-card__info">
+    <div v-else class="split">
+      <div class="split__main">
         <h2 class="subject-card__title">
           {{ subject.name }}
-          <span v-if="!subject.isActive" class="status-badge">Desativada</span>
+          <span v-if="!subject.isActive" class="badge">Desativada</span>
         </h2>
-        <p class="muted-text">{{ summary }}</p>
+        <p class="actions-row subject-meta">
+          <span class="badge">Peso {{ label(WEIGHT_OPTIONS, subject.weight) }}</span>
+          <span class="badge">Dificuldade {{ label(DIFFICULTY_OPTIONS, subject.difficulty) }}</span>
+          <span class="muted-text small-text">{{ describeTopicProgress(subject.topics) }}</span>
+        </p>
       </div>
       <div v-if="!recalculation" class="actions-row">
         <button
           type="button"
-          class="button button--secondary"
+          class="button button--secondary button--sm"
           data-edit-subject
           :disabled="saving"
           :aria-label="`Editar Disciplina ${subject.name}`"
           @click="editedSubject = subject; dismiss()"
         >
-          Editar
+          <AppIcon name="edit" :size="15" />Editar
         </button>
         <button
           type="button"
-          class="button button--secondary"
+          class="button button--ghost button--sm"
           data-toggle-subject
           :disabled="saving"
           :aria-label="`${subject.isActive ? 'Desativar' : 'Ativar'} Disciplina ${subject.name}`"
@@ -199,6 +202,10 @@ function setStatus(topic: Topic, status: TopicStatus) {
           {{ subject.isActive ? 'Desativar' : 'Ativar' }}
         </button>
       </div>
+    </div>
+
+    <div v-if="studied.length > 0 && !editedSubject" class="progress progress--success" aria-hidden="true">
+      <span :style="{ width: `${ (completed / studied.length) * 100}%` }"></span>
     </div>
 
     <RecalculationPreview
@@ -211,15 +218,15 @@ function setStatus(topic: Topic, status: TopicStatus) {
     />
 
     <details
-      class="subject-card__topics" :open="topicsOpen"
+      class="disclosure" :open="topicsOpen"
       @toggle="topicsOpen = ($event.target as HTMLDetailsElement).open"
     >
       <summary>Tópicos ({{ subject.topics.length }})</summary>
       <p v-if="subject.topics.length === 0" class="muted-text">
         Esta Disciplina ainda não tem Tópicos.
       </p>
-      <ol v-else class="topic-list">
-        <li v-for="topic in subject.topics" :key="topic.id" :data-topic="topic.id">
+      <ol v-else class="list topics">
+        <li v-for="(topic, index) in subject.topics" :key="topic.id" :data-topic="topic.id">
           <TopicForm
             v-if="editedTopic?.id === topic.id"
             :initial="editedTopic.name"
@@ -231,18 +238,20 @@ function setStatus(topic: Topic, status: TopicStatus) {
             @cancel="closeTopic(); dismiss()"
           />
           <div v-else class="topic-item">
+            <span class="topic-number muted-text numeric">{{ index + 1 }}</span>
             <span class="topic-item__name" :class="`topic-item__name--${topic.status}`">
               {{ topic.name }}
-              <span class="status-badge" :class="`status-badge--${topic.status}`">
+              <span class="badge" :class="{ 'badge--success': topic.status === 'completed' }">
                 {{ TOPIC_STATUS_LABELS[topic.status] }}
               </span>
             </span>
-            <div class="actions-row topic-item__actions">
+            <div class="topic-actions">
               <button
                 v-for="action in availableTopicActions(topic.status)"
                 :key="action.target"
                 type="button"
-                class="button button--secondary"
+                class="button button--sm"
+                :class="action.target === 'completed' ? 'button--secondary' : 'button--ghost'"
                 :disabled="saving"
                 :aria-label="`${action.label} Tópico ${topic.name}`"
                 @click="setStatus(topic, action.target)"
@@ -251,24 +260,93 @@ function setStatus(topic: Topic, status: TopicStatus) {
               </button>
               <button
                 type="button"
-                class="button button--secondary"
+                class="button button--ghost button--sm button--icon"
+                title="Editar"
                 :data-edit-topic="topic.id"
                 :disabled="saving"
                 :aria-label="`Editar Tópico ${topic.name}`"
                 @click="editedTopic = topic; dismiss()"
               >
-                Editar
+                <AppIcon name="edit" :size="16" />
               </button>
             </div>
           </div>
         </li>
       </ol>
-      <TopicForm
-        :label="`Novo Tópico em ${subject.name}`"
-        submit-label="Adicionar Tópico"
-        :saving="saving"
-        @submit="addTopic"
-      />
+      <div class="panel">
+        <TopicForm
+          :label="`Novo Tópico em ${subject.name}`"
+          submit-label="Adicionar Tópico"
+          :saving="saving"
+          @submit="addTopic"
+        />
+      </div>
     </details>
   </li>
 </template>
+
+<style scoped>
+.subject-card__title {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+.is-inactive .subject-card__title,
+.topic-item__name--dismissed {
+  color: var(--color-text-muted);
+}
+
+.subject-meta {
+  margin: var(--space-2) 0 0;
+}
+
+.subject-meta .badge {
+  margin: 0;
+}
+
+.progress {
+  margin-top: var(--space-3);
+}
+
+.disclosure {
+  margin-top: var(--space-2);
+}
+
+.topics {
+  margin-bottom: var(--space-4);
+}
+
+.topics > li {
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.topic-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+}
+
+.topic-number {
+  min-width: 1.5rem;
+  font-size: var(--text-sm);
+}
+
+.topic-item__name {
+  flex: 1 1 14rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.topic-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-left: auto;
+}
+
+.panel :deep(.topic-form) {
+  margin-top: 0;
+}
+</style>

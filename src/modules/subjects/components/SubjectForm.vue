@@ -37,7 +37,7 @@ function submit() {
 </script>
 
 <template>
-  <form class="form-stack subject-form" novalidate @submit.prevent="submit">
+  <form class="form-stack" novalidate @submit.prevent="submit">
     <div class="field">
       <label :for="`${uid}-name`" class="field__label">Nome da Disciplina</label>
       <input
@@ -57,22 +57,24 @@ function submit() {
       </p>
     </div>
 
-    <fieldset v-for="scale in scales" :key="scale.key" class="scale" :disabled="saving">
-      <legend class="field__label">{{ scale.legend }}</legend>
-      <p class="field__hint">{{ scale.hint }}</p>
-      <div class="scale__options">
-        <label v-for="option in scale.options" :key="option.value" class="scale__option">
-          <input
-            v-model="form[scale.key]"
-            type="radio"
-            :name="`${uid}-${scale.key}`"
-            :value="option.value"
-          />
-          {{ option.label }}
-        </label>
-      </div>
-      <p v-if="errors[scale.key]" class="field__error" role="alert">{{ errors[scale.key] }}</p>
-    </fieldset>
+    <div class="form-grid">
+      <fieldset v-for="scale in scales" :key="scale.key" class="fieldset" :disabled="saving">
+        <legend class="field__label">{{ scale.legend }}</legend>
+        <p class="field__hint">{{ scale.hint }}</p>
+        <div class="choice-group">
+          <label v-for="option in scale.options" :key="option.value" class="choice">
+            <input
+              v-model="form[scale.key]"
+              type="radio"
+              :name="`${uid}-${scale.key}`"
+              :value="option.value"
+            />
+            {{ option.label }}
+          </label>
+        </div>
+        <p v-if="errors[scale.key]" class="field__error" role="alert">{{ errors[scale.key] }}</p>
+      </fieldset>
+    </div>
 
     <div class="actions-row">
       <button type="submit" class="button button--primary" :disabled="saving">

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SaveFeedback from '@/shared/SaveFeedback.vue';
 import { computed, nextTick, ref, watch } from 'vue';
 import { getReviewService } from '@/infrastructure/supabase';
 import { useCurrentDay } from '@/modules/auth/composables/useCurrentDay';
@@ -89,14 +90,12 @@ function dismiss(review: Review) {
 
 <template>
   <div ref="root" tabindex="-1">
-    <div class="subject-feedback">
+    <div class="feedback--sticky">
       <ErrorAlert v-if="failure" :message="failure.message" :retry="failure.retry" />
-      <div v-if="saving" class="alert plans-feedback subject-feedback__saving" role="status">
-        Salvando...
-      </div>
+      <SaveFeedback :saving="saving" />
       <div
-        v-else-if="success"
-        class="alert alert--success plans-feedback"
+        v-if="!saving && success"
+        class="alert alert--success feedback"
         role="status"
         tabindex="-1"
         data-feedback
@@ -106,16 +105,21 @@ function dismiss(review: Review) {
     </div>
 
     <template v-for="group in groups" :key="group.key">
-      <section v-if="group.reviews.length > 0" class="review-group" :aria-labelledby="`grupo-${group.key}`">
-        <component :is="fromHome ? 'h3' : 'h2'" :id="`grupo-${group.key}`" class="model-section__title">
-          {{ group.title }} ({{ group.reviews.length }})
+      <section
+        v-if="group.reviews.length > 0"
+        class="review-group"
+        :class="[`review-group--${group.key}`, { card: !fromHome }]"
+        :aria-labelledby="`grupo-${group.key}`"
+      >
+        <component :is="fromHome ? 'h3' : 'h2'" :id="`grupo-${group.key}`" class="review-group__title">
+          {{ group.title }} <span class="badge">{{ group.reviews.length }}</span>
         </component>
-        <ul class="plan-list">
-          <li v-for="review in group.reviews.slice(0, limit)" :key="review.id" class="plan-item">
-            <div class="plan-item__info session-item">
-              <p class="plan-name">{{ names.get(review.topicId) }}</p>
-              <p>{{ names.get(review.subjectId) }}</p>
-              <p class="muted-text">
+        <ul class="list">
+          <li v-for="review in group.reviews.slice(0, limit)" :key="review.id" class="list-item">
+            <div class="list-item__info wrap-text">
+              <p class="item-title">{{ names.get(review.topicId) }}</p>
+              <p class="small-text">{{ names.get(review.subjectId) }}</p>
+              <p class="muted-text small-text">
                 <time :datetime="review.dueDate">{{ formatExamDate(review.dueDate) }}</time>
                 · {{ review.intervalDays === 1 ? '1 dia' : `${review.intervalDays} dias` }} após a
                 conclusão
@@ -124,7 +128,7 @@ function dismiss(review: Review) {
 
             <form
               v-if="panel?.review.id === review.id && panel.mode === 'postpone'"
-              class="form-stack session-item__full"
+              class="form-stack full-row panel"
               novalidate
               @submit.prevent="submitDate"
             >
@@ -156,11 +160,11 @@ function dismiss(review: Review) {
 
             <div
               v-else-if="panel?.review.id === review.id"
-              class="session-item__full"
+              class="confirm"
               role="group"
               :aria-labelledby="`dispensa-${review.id}`"
             >
-              <p :id="`dispensa-${review.id}`" class="session-confirm">
+              <p :id="`dispensa-${review.id}`" class="confirm__title">
                 Dispensar esta Revisão? Ela sai da lista.
               </p>
               <div class="actions-row">
@@ -183,10 +187,11 @@ function dismiss(review: Review) {
               </div>
             </div>
 
-            <div v-else class="actions-row session-item__full">
+            <div v-else class="actions-row full-row review-actions">
               <RouterLink
                 :to="completeLink(review)"
-                class="button button--primary"
+                class="button button--sm"
+                :class="group.key === 'futuras' ? 'button--secondary' : 'button--primary'"
                 :aria-label="`Concluir ${label(review)}`"
               >
                 Concluir
@@ -194,7 +199,7 @@ function dismiss(review: Review) {
               <button
                 v-if="review.dueDate <= today"
                 type="button"
-                class="button button--secondary"
+                class="button button--secondary button--sm"
                 :aria-disabled="saving"
                 :aria-label="`Adiar para amanhã a ${label(review)}`"
                 @click="postpone(review)"
@@ -204,7 +209,7 @@ function dismiss(review: Review) {
               <button
                 :id="`postpone-${review.id}`"
                 type="button"
-                class="button button--secondary"
+                class="button button--ghost button--sm"
                 :aria-label="`Escolher data para a ${label(review)}`"
                 @click="open(review, 'postpone')"
               >
@@ -213,7 +218,7 @@ function dismiss(review: Review) {
               <button
                 :id="`dismiss-${review.id}`"
                 type="button"
-                class="button button--secondary"
+                class="button button--ghost-danger button--sm"
                 :aria-label="`Dispensar ${label(review)}`"
                 @click="open(review, 'dismiss')"
               >
@@ -225,7 +230,7 @@ function dismiss(review: Review) {
         <button
           v-if="group.reviews.length > limit"
           type="button"
-          class="button button--secondary"
+          class="button button--secondary review-more"
           @click="limit += PAGE"
         >
           Mostrar mais
@@ -234,3 +239,51 @@ function dismiss(review: Review) {
     </template>
   </div>
 </template>
+
+<style scoped>
+.review-group {
+  --tone: var(--color-text-muted);
+  --tone-bg: var(--color-surface-muted);
+  margin-bottom: var(--space-4);
+}
+
+.review-group--vencidas {
+  --tone: var(--color-danger);
+  --tone-bg: var(--color-danger-bg);
+}
+
+.review-group--hoje {
+  --tone: var(--color-warning);
+  --tone-bg: var(--color-warning-bg);
+}
+
+.review-group.card {
+  border-left: 4px solid var(--tone);
+}
+
+.review-group__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0 0 var(--space-3);
+  color: var(--tone);
+  font-size: var(--text-base);
+}
+
+.review-group__title .badge {
+  background: var(--tone-bg);
+  color: var(--tone);
+}
+
+.list-item {
+  gap: var(--space-2);
+}
+
+.review-actions {
+  gap: var(--space-1);
+}
+
+.review-more {
+  margin-top: var(--space-4);
+}
+</style>

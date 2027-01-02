@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import EmptyState from '@/shared/EmptyState.vue';
+import PageHeader from '@/shared/PageHeader.vue';
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/app/stores/useAuthStore';
@@ -125,15 +127,15 @@ const awaitingRecovery = computed(() => Boolean(failure.value?.retry && failure.
 </script>
 
 <template>
-  <section class="card card--narrow" aria-labelledby="titulo-form-plano">
-    <h1 id="titulo-form-plano" class="card__title">
-      {{ editedPlan || editingId ? 'Editar Plano' : 'Novo Plano' }}
-    </h1>
+  <section class="page--narrow" aria-labelledby="titulo-form-plano">
+    <PageHeader
+      title-id="titulo-form-plano"
+      :title="editedPlan || editingId ? 'Editar Plano' : 'Novo Plano'"
+    />
 
-    <template v-if="missing">
-      <p role="alert">Este Plano não está mais disponível.</p>
+    <EmptyState v-if="missing" alert message="Este Plano não está mais disponível.">
       <RouterLink to="/planos" class="button button--secondary">Voltar para Planos</RouterLink>
-    </template>
+    </EmptyState>
 
     <LoadState
       v-else-if="editingId && !editedPlan"
@@ -142,7 +144,7 @@ const awaitingRecovery = computed(() => Boolean(failure.value?.retry && failure.
       @retry="reload"
     />
 
-    <template v-else>
+    <div v-else class="card">
       <p v-if="!editedPlan && activePlan" class="card__subtitle">
         "{{ activePlan.name }}" continuará sendo o Plano ativo. Você pode trocar depois.
       </p>
@@ -194,7 +196,7 @@ const awaitingRecovery = computed(() => Boolean(failure.value?.retry && failure.
           <button
             v-if="examDate"
             type="button"
-            class="button button--secondary plan-clear-date"
+            class="button button--ghost button--sm align-start"
             :disabled="saving"
             @click="examDate = ''"
           >
@@ -218,6 +220,6 @@ const awaitingRecovery = computed(() => Boolean(failure.value?.retry && failure.
           </RouterLink>
         </div>
       </form>
-    </template>
+    </div>
   </section>
 </template>

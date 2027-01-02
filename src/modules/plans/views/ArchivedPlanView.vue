@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import AppIcon from '@/shared/AppIcon.vue';
+import EmptyState from '@/shared/EmptyState.vue';
+import PageHeader from '@/shared/PageHeader.vue';
 import { computed, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { getArchivedPlanService } from '@/infrastructure/supabase';
@@ -31,98 +34,113 @@ const totals = computed(() => summarizeSessions(data.value?.sessions ?? []));
 </script>
 
 <template>
-  <section class="card" aria-labelledby="titulo-historico">
-    <div class="page-header">
-      <div class="subject-card__info">
-        <h1 id="titulo-historico" class="card__title">Histórico do Plano</h1>
-        <p v-if="data" class="muted-text subject-page__plan">
-          {{ data.plan.name }} <span class="status-badge">Arquivado</span>
-        </p>
-      </div>
-      <RouterLink to="/planos" class="button button--secondary">Voltar para Planos</RouterLink>
-    </div>
+  <section aria-labelledby="titulo-historico">
+    <PageHeader title-id="titulo-historico" title="Histórico do Plano">
+      <template v-if="data" #subtitle>
+        {{ data.plan.name }} <span class="badge">Arquivado</span>
+        <br /><ExamDate :date="data.plan.examDate" /> · Somente consulta.
+      </template>
+      <RouterLink to="/planos" class="button button--secondary more">
+        <AppIcon name="back" :size="16" />Voltar para Planos
+      </RouterLink>
+    </PageHeader>
 
     <LoadState :loaded="loaded" :error="loadError" @retry="reload" />
 
-    <p v-if="loaded && !data" role="alert">Este Plano arquivado não está mais disponível.</p>
+    <EmptyState v-if="loaded && !data" alert message="Este Plano arquivado não está mais disponível." />
 
     <template v-if="data">
-      <p class="muted-text">
-        <ExamDate :date="data.plan.examDate" /> · Somente consulta.
-      </p>
+      <dl class="stats">
+        <div class="stat"><dt>Tempo estudado</dt><dd>{{ formatMinutes(totals.minutes) }}</dd></div>
+        <div class="stat">
+          <dt>Aproveitamento</dt>
+          <dd>{{ describeAccuracy(totals.answered, totals.correct) }}</dd>
+        </div>
+        <div class="stat"><dt>Sessões</dt><dd>{{ data.sessions.length }}</dd></div>
+      </dl>
+      <div class="grid--main grid">
+        <section class="card" aria-labelledby="historico-sessoes">
+          <h2 id="historico-sessoes" class="card__title">Sessões</h2>
+          <p v-if="data.sessions.length === 0" class="muted-text">Nenhuma Sessão registrada.</p>
+          <template v-else>
+            <ul class="list">
+              <li v-for="session in data.sessions.slice(0, limit)" :key="session.id" class="list-item">
+                <div class="list-item__info">
+                  <p class="item-title">
+                    {{ names.get(session.subjectId) }}
+                    <span v-if="session.blockId" class="badge">Bloco do Ciclo</span>
+                  </p>
+                  <p v-if="session.topicId">{{ names.get(session.topicId) }}</p>
+                  <p class="muted-text small-text">
+                    {{ formatExamDate(session.date) }} · {{ SESSION_TYPE_LABELS[session.type] }}
+                    <template v-if="session.answered !== null">
+                      · {{ session.correct }} de {{ session.answered }} questões ({{
+                        describeAccuracy(session.answered, session.correct ?? 0)
+                      }})
+                    </template>
+                  </p>
+                </div>
+                <strong>{{ formatMinutes(session.minutes) }}</strong>
+              </li>
+            </ul>
+            <button
+              v-if="data.sessions.length > limit"
+              type="button"
+              class="button button--secondary"
+              @click="limit += PAGE"
+            >
+              Mostrar mais
+            </button>
+          </template>
+        </section>
 
-      <section class="model-section" aria-labelledby="historico-sessoes">
-        <h2 id="historico-sessoes" class="model-section__title">Sessões</h2>
-        <p v-if="data.sessions.length === 0">Nenhuma Sessão registrada.</p>
-        <template v-else>
-          <p class="muted-text">
-            Total: {{ formatMinutes(totals.minutes) }} · Aproveitamento:
-            {{ describeAccuracy(totals.answered, totals.correct) }}
-          </p>
-          <ul class="plan-list">
-            <li v-for="session in data.sessions.slice(0, limit)" :key="session.id" class="plan-item cycle-share">
-              <div class="plan-item__info">
-                <p class="plan-name">
-                  {{ names.get(session.subjectId) }}
-                  <template v-if="session.topicId">· {{ names.get(session.topicId) }}</template>
-                  <span v-if="session.blockId" class="status-badge">Bloco do Ciclo</span>
-                </p>
-                <p class="muted-text">
-                  {{ formatExamDate(session.date) }} · {{ SESSION_TYPE_LABELS[session.type] }}
-                  <template v-if="session.answered !== null">
-                    · {{ session.correct }} de {{ session.answered }} questões ({{
-                      describeAccuracy(session.answered, session.correct ?? 0)
-                    }})
-                  </template>
-                </p>
-              </div>
-              <strong>{{ formatMinutes(session.minutes) }}</strong>
-            </li>
-          </ul>
-          <button
-            v-if="data.sessions.length > limit"
-            type="button"
-            class="button button--secondary"
-            @click="limit += PAGE"
-          >
-            Mostrar mais
-          </button>
-        </template>
-      </section>
+        <div class="stack">
+          <section class="card" aria-labelledby="historico-revisoes">
+            <h2 id="historico-revisoes" class="card__title">Revisões pendentes</h2>
+            <p v-if="data.reviews.length === 0" class="muted-text">Nenhuma Revisão pendente.</p>
+            <ul v-else class="list">
+              <li v-for="review in data.reviews" :key="review.id" class="list-item">
+                <div class="list-item__info">
+                  <p class="item-title">{{ names.get(review.topicId) }}</p>
+                  <p class="muted-text">{{ names.get(review.subjectId) }}</p>
+                </div>
+                <span>{{ formatExamDate(review.dueDate) }}</span>
+              </li>
+            </ul>
+          </section>
 
-      <section class="model-section" aria-labelledby="historico-revisoes">
-        <h2 id="historico-revisoes" class="model-section__title">Revisões pendentes</h2>
-        <p v-if="data.reviews.length === 0">Nenhuma Revisão pendente.</p>
-        <ul v-else class="plan-list">
-          <li v-for="review in data.reviews" :key="review.id" class="plan-item cycle-share">
-            <div class="plan-item__info">
-              <p class="plan-name">{{ names.get(review.topicId) }}</p>
-              <p class="muted-text">{{ names.get(review.subjectId) }}</p>
-            </div>
-            <span>{{ formatExamDate(review.dueDate) }}</span>
-          </li>
-        </ul>
-      </section>
-
-      <section class="model-section" aria-labelledby="historico-disciplinas">
-        <h2 id="historico-disciplinas" class="model-section__title">Disciplinas</h2>
-        <p v-if="data.subjects.length === 0">Nenhuma Disciplina cadastrada.</p>
-        <details v-for="subject in data.subjects" :key="subject.id" class="subject-card__topics">
-          <summary>
-            {{ subject.name }} ({{ subject.topics.length }}
-            {{ subject.topics.length === 1 ? 'Tópico' : 'Tópicos' }})
-            <span v-if="!subject.isActive" class="status-badge">Desativada</span>
-          </summary>
-          <ol class="topic-list cycle-order">
-            <li v-for="topic in subject.topics" :key="topic.id">
-              {{ topic.name }}
-              <span class="status-badge" :class="`status-badge--${topic.status}`">
-                {{ TOPIC_STATUS_LABELS[topic.status] }}
-              </span>
-            </li>
-          </ol>
-        </details>
-      </section>
+          <section class="card" aria-labelledby="historico-disciplinas">
+            <h2 id="historico-disciplinas" class="card__title">Disciplinas</h2>
+            <p v-if="data.subjects.length === 0" class="muted-text">Nenhuma Disciplina cadastrada.</p>
+            <details v-for="subject in data.subjects" :key="subject.id" class="disclosure">
+              <summary>
+                {{ subject.name }} ({{ subject.topics.length }}
+                {{ subject.topics.length === 1 ? 'Tópico' : 'Tópicos' }})
+                <span v-if="!subject.isActive" class="badge">Desativada</span>
+              </summary>
+              <ol class="numbered-list">
+                <li v-for="topic in subject.topics" :key="topic.id">
+                  {{ topic.name }}
+                  <span class="badge" :class="{ 'badge--success': topic.status === 'completed' }">
+                    {{ TOPIC_STATUS_LABELS[topic.status] }}
+                  </span>
+                </li>
+              </ol>
+            </details>
+          </section>
+        </div>
+      </div>
     </template>
   </section>
 </template>
+
+<style scoped>
+.more {
+  margin-top: var(--space-4);
+}
+
+.disclosure {
+  border-top: 1px solid var(--color-border);
+  overflow-wrap: anywhere;
+}
+</style>

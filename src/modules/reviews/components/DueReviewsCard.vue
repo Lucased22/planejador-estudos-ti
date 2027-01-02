@@ -39,18 +39,22 @@ const hasDue = computed(() => groups.value.some((group) => group.reviews.length 
 </script>
 
 <template>
-  <ErrorAlert v-if="loadError" :message="loadError" :retry="reload" />
-  <section v-if="hasDue || acted" class="card card--stacked" aria-labelledby="titulo-revisoes-dia">
-    <h2 id="titulo-revisoes-dia" class="card__title">Revisões</h2>
-    <ReviewList
-      :plan-id="planId"
-      :groups="groups"
-      :subjects="data.subjects"
-      :today="today"
-      :reload="reloadAfterAction"
-      from-home
-    />
-    <p v-if="!hasDue">Nenhuma Revisão pendente para hoje.</p>
-    <RouterLink :to="`/planos/${planId}/revisoes`">Ver todas as Revisões</RouterLink>
-  </section>
+  <div v-if="loadError || hasDue || acted">
+    <ErrorAlert v-if="loadError" :message="loadError" :retry="reload" />
+    <section v-if="hasDue || acted" class="card" aria-labelledby="titulo-revisoes-dia">
+      <h2 id="titulo-revisoes-dia" class="card__title">Revisões</h2>
+      <ReviewList
+        :plan-id="planId"
+        :groups="groups"
+        :subjects="data.subjects"
+        :today="today"
+        :reload="reloadAfterAction"
+        from-home
+      />
+      <p v-if="!hasDue">Nenhuma Revisão pendente para hoje.</p>
+      <RouterLink :to="`/planos/${planId}/revisoes`" class="button button--ghost button--sm">
+        Ver todas as Revisões
+      </RouterLink>
+    </section>
+  </div>
 </template>

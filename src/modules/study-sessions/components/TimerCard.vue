@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import AppIcon from '@/shared/AppIcon.vue';
+import SaveFeedback from '@/shared/SaveFeedback.vue';
 import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue';
 import { useAuthStore } from '@/app/stores/useAuthStore';
 import { getSessionService, getTimerService } from '@/infrastructure/supabase';
@@ -56,6 +58,9 @@ onUnmounted(() => clearInterval(tick));
 const elapsed = (item: StudyTimer, at: number) => elapsedSeconds(item, at + item.clockOffset);
 const seconds = computed(() => (timer.value ? elapsed(timer.value, now.value) : 0));
 const missing = computed(() => formatElapsed(Math.max(0, blockMinutes.value * 60 - seconds.value)));
+const progress = computed(() =>
+  blockMinutes.value > 0 ? Math.min(100, (seconds.value / (blockMinutes.value * 60)) * 100) : 0,
+);
 const cycleRevision = ref(0);
 
 const step = ref<'idle' | 'early' | 'discard'>('idle');
@@ -211,12 +216,10 @@ async function closeForm(saved: string, problem = '') {
   <div ref="root">
     <ErrorAlert v-if="loadError" :message="loadError" :retry="reload" />
     <ErrorAlert v-if="failure" :message="failure.message" :retry="failure.retry" />
-    <div v-if="saving" class="alert plans-feedback subject-feedback__saving" role="status">
-      Salvando...
-    </div>
+    <SaveFeedback :saving="saving" />
     <div
-      v-else-if="success"
-      class="alert alert--success plans-feedback"
+      v-if="!saving && success"
+      class="alert alert--success feedback"
       role="status"
       tabindex="-1"
       data-timer-focus
@@ -226,12 +229,18 @@ async function closeForm(saved: string, problem = '') {
 
     <section
       v-if="timer && data.context"
-      class="card card--stacked"
+      class="card card--highlight"
       aria-labelledby="titulo-cronometro"
     >
-      <h2 id="titulo-cronometro" class="card__title">Cronômetro</h2>
-      <p class="next-block__subject">{{ subjectName }}</p>
-      <p v-if="data.context.timedBlock?.topic" class="next-block__topic">
+      <div class="split">
+        <h2 id="titulo-cronometro" class="eyebrow">Cronômetro</h2>
+        <span class="badge" :class="timer.startedAt === null ? 'badge--warning' : 'badge--success'">
+          <AppIcon :name="timer.startedAt === null ? 'play' : 'pause'" :size="16" />
+          {{ timer.startedAt === null ? 'Pausado' : 'Em andamento' }}
+        </span>
+      </div>
+      <p class="headline">{{ subjectName }}</p>
+      <p v-if="data.context.timedBlock?.topic" class="wrap-text timer-topic">
         {{ data.context.timedBlock.topic.name }}
       </p>
       <p v-if="timer.planId !== planId" class="muted-text">
@@ -240,10 +249,12 @@ async function closeForm(saved: string, problem = '') {
       <p class="timer-clock" role="timer" aria-label="Tempo decorrido">
         {{ formatElapsed(seconds) }}
       </p>
-      <p class="muted-text">
-        {{ timer.startedAt === null ? 'Pausado' : 'Em andamento' }} · Bloco de
-        {{ blockMinutes }} min
-      </p>
+      <div class="timer-progress">
+        <div class="progress" aria-hidden="true">
+          <span :style="{ width: `${progress}%` }"></span>
+        </div>
+        <p class="field__hint">Bloco de {{ blockMinutes }} min</p>
+      </div>
 
       <SessionForm
         v-if="finishing"
@@ -260,7 +271,7 @@ async function closeForm(saved: string, problem = '') {
       />
       <div
         v-else-if="step === 'early'"
-        class="form-stack"
+        class="confirm confirm--neutral"
         role="group"
         aria-labelledby="cronometro-cedo"
       >
@@ -289,7 +300,7 @@ async function closeForm(saved: string, problem = '') {
       </div>
       <div
         v-else-if="step === 'discard'"
-        class="form-stack"
+        class="confirm"
         role="group"
         aria-labelledby="cronometro-descarte"
       >
@@ -322,7 +333,7 @@ async function closeForm(saved: string, problem = '') {
           :aria-disabled="saving"
           @click="requestFinish"
         >
-          Finalizar
+          <AppIcon name="check" :size="16" />Finalizar
         </button>
         <button
           type="button"
@@ -334,7 +345,7 @@ async function closeForm(saved: string, problem = '') {
         </button>
         <button
           type="button"
-          class="button button--danger"
+          class="button button--ghost-danger"
           :aria-disabled="saving"
           @click="ask('discard')"
         >
@@ -349,3 +360,28 @@ async function closeForm(saved: string, problem = '') {
     />
   </div>
 </template>
+
+<style scoped>
+.eyebrow {
+  margin: 0;
+}
+
+.timer-topic {
+  margin: var(--space-1) 0 0;
+}
+
+.timer-clock {
+  margin: var(--space-5) 0 var(--space-3);
+  font-size: clamp(2.75rem, 9vw, 3.75rem);
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.timer-progress {
+  display: grid;
+  gap: var(--space-2);
+  margin-bottom: var(--space-5);
+}
+</style>

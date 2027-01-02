@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import AppIcon from '@/shared/AppIcon.vue';
+import EmptyState from '@/shared/EmptyState.vue';
+import PageHeader from '@/shared/PageHeader.vue';
 import { computed, nextTick, ref, shallowRef, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import {
@@ -201,12 +204,8 @@ async function retryCycle() {
 </script>
 
 <template>
-  <section class="card" aria-labelledby="titulo-sessoes">
-    <div class="page-header">
-      <div class="subject-card__info">
-        <h1 id="titulo-sessoes" class="card__title">Sessões de estudo</h1>
-        <p v-if="data.planName" class="muted-text subject-page__plan">{{ data.planName }}</p>
-      </div>
+  <section aria-labelledby="titulo-sessoes">
+    <PageHeader title-id="titulo-sessoes" title="Sessões de estudo" :subtitle="data.planName">
       <button
         v-if="data.subjects.length > 0 && !panelOpen"
         ref="openButton"
@@ -215,12 +214,12 @@ async function retryCycle() {
         class="button button--primary"
         @click="open"
       >
-        Registrar Sessão
+        <AppIcon name="plus" :size="16" />Registrar Sessão
       </button>
-    </div>
+    </PageHeader>
 
     <LoadState :loaded="loaded" :error="loadError" @retry="reload" />
-    <div v-if="success" class="alert alert--success plans-feedback" role="status">
+    <div v-if="success" class="alert alert--success feedback" role="status">
       <span>{{ success }}</span>
       <RouterLink v-if="fromReview && reviewOrigin !== '/'" :to="reviewOrigin">
         Voltar para Revisões
@@ -229,16 +228,14 @@ async function retryCycle() {
     </div>
 
     <template v-if="loaded">
-      <template v-if="!data.planName">
-        <p role="alert">Este Plano não está mais disponível.</p>
-        <RouterLink to="/planos" class="button button--secondary">Voltar para Planos</RouterLink>
-      </template>
-      <template v-else-if="data.subjects.length === 0">
-        <p>Cadastre uma Disciplina antes de registrar uma Sessão.</p>
+      <EmptyState v-if="!data.planName" alert message="Este Plano não está mais disponível.">
+        <RouterLink to="/planos" class="button button--secondary session__more">Voltar para Planos</RouterLink>
+      </EmptyState>
+      <EmptyState v-else-if="data.subjects.length === 0" icon="book" message="Cadastre uma Disciplina antes de registrar uma Sessão.">
         <RouterLink :to="`/planos/${planId}/disciplinas`" class="button button--primary">
           Cadastrar Disciplinas
         </RouterLink>
-      </template>
+      </EmptyState>
       <template v-else>
         <ErrorAlert
           v-if="data.cycleFailed"
@@ -247,6 +244,7 @@ async function retryCycle() {
         />
         <SessionForm
           v-if="formOpen"
+          class="card session-panel"
           :plan-id="planId"
           :subjects="data.subjects"
           :next="next"
@@ -260,8 +258,8 @@ async function retryCycle() {
           @stale="reload"
         />
 
-        <section aria-labelledby="titulo-historico">
-          <h2 id="titulo-historico" ref="historyTitle" class="model-section__title" tabindex="-1">
+        <section class="card" aria-labelledby="titulo-historico">
+          <h2 id="titulo-historico" ref="historyTitle" class="section__title" tabindex="-1">
             Histórico
           </h2>
           <ErrorAlert v-if="notice" :message="notice" />
@@ -270,6 +268,7 @@ async function retryCycle() {
           </p>
           <SessionForm
             v-if="editing"
+            class="panel session-panel"
             :plan-id="planId"
             :subjects="data.subjects"
             :current-day="currentDay"
@@ -280,27 +279,31 @@ async function retryCycle() {
             @stale="reload"
           />
           <p v-if="stale">O histórico será exibido quando os dados forem recarregados.</p>
-          <p v-else-if="data.sessions.length === 0">Nenhuma Sessão registrada neste Plano.</p>
+          <EmptyState v-else-if="data.sessions.length === 0" icon="clock" message="Nenhuma Sessão registrada neste Plano." />
           <template v-else>
-            <p class="muted-text">
-              Total: {{ formatMinutes(totals.minutes) }} · Aproveitamento:
-              {{ describeAccuracy(totals.answered, totals.correct) }}
-            </p>
-            <ul class="plan-list">
+            <dl class="stats">
+              <div class="stat"><dt>Tempo estudado</dt><dd>{{ formatMinutes(totals.minutes) }}</dd></div>
+              <div class="stat">
+                <dt>Aproveitamento</dt>
+                <dd>{{ describeAccuracy(totals.answered, totals.correct) }}</dd>
+              </div>
+              <div class="stat"><dt>Sessões</dt><dd>{{ data.sessions.length }}</dd></div>
+            </dl>
+            <ul class="list">
               <li
                 v-for="session in data.sessions.slice(0, limit)"
                 :key="session.id"
-                class="plan-item"
+                class="list-item session"
               >
-                <div class="plan-item__info session-item">
-                  <p class="plan-name">
+                <div class="list-item__info wrap-text">
+                  <p class="item-title">
                     {{ names.get(session.subjectId) }}
-                    <span v-if="session.blockId" class="status-badge">Bloco do Ciclo</span>
+                    <span class="badge badge--primary">{{ SESSION_TYPE_LABELS[session.type] }}</span>
+                    <span v-if="session.blockId" class="badge">Bloco do Ciclo</span>
                   </p>
-                  <p v-if="session.topicId">{{ names.get(session.topicId) }}</p>
-                  <p class="muted-text">
+                  <p v-if="session.topicId" class="small-text">{{ names.get(session.topicId) }}</p>
+                  <p class="muted-text small-text">
                     <time :datetime="session.date">{{ formatExamDate(session.date) }}</time>
-                    · {{ SESSION_TYPE_LABELS[session.type] }}
                     <template v-if="session.answered !== null && session.correct !== null">
                       · {{ session.correct }}/{{ session.answered }} corretas ({{
                         describeAccuracy(session.answered, session.correct)
@@ -308,7 +311,7 @@ async function retryCycle() {
                     </template>
                   </p>
                 </div>
-                <strong>{{ formatMinutes(session.minutes) }}</strong>
+                <strong class="session__time">{{ formatMinutes(session.minutes) }}</strong>
                 <DeleteSessionConfirm
                   v-if="deleting?.id === session.id"
                   :session="deleting"
@@ -317,26 +320,28 @@ async function retryCycle() {
                   @cancel="finish(session.id, 'apagar')"
                   @refused="finish(session.id, 'apagar', { problem: $event })"
                 />
-                <div v-else-if="!panelOpen" class="actions-row session-item__full">
+                <div v-else-if="!panelOpen" class="session__actions">
                   <button
                     :id="`editar-${session.id}`"
                     type="button"
-                    class="button button--secondary"
+                    class="button button--ghost button--sm button--icon"
+                    title="Editar"
                     :aria-label="`Editar ${describeSession(session)}`"
                     :aria-disabled="closing"
                     @click="startEdit(session)"
                   >
-                    Editar
+                    <AppIcon name="edit" :size="16" />
                   </button>
                   <button
                     :id="`apagar-${session.id}`"
                     type="button"
-                    class="button button--danger"
+                    class="button button--ghost-danger button--sm button--icon"
+                    title="Apagar"
                     :aria-label="`Apagar ${describeSession(session)}`"
                     :aria-disabled="closing"
                     @click="startDelete(session)"
                   >
-                    Apagar
+                    <AppIcon name="trash" :size="16" />
                   </button>
                 </div>
               </li>
@@ -355,3 +360,22 @@ async function retryCycle() {
     </template>
   </section>
 </template>
+
+<style scoped>
+.session-panel {
+  margin-bottom: var(--space-4);
+}
+
+.session__time {
+  white-space: nowrap;
+}
+
+.session__actions {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.session__more {
+  margin-top: var(--space-4);
+}
+</style>

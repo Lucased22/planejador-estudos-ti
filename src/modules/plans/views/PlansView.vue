@@ -1,10 +1,16 @@
 <script setup lang="ts">
+import AppIcon from '@/shared/AppIcon.vue';
+import EmptyState from '@/shared/EmptyState.vue';
+import PageHeader from '@/shared/PageHeader.vue';
+import SaveFeedback from '@/shared/SaveFeedback.vue';
 import { computed, nextTick, ref, shallowRef, watch } from 'vue';
 import { getPlanService } from '@/infrastructure/supabase';
 import ExamDate from '../components/ExamDate.vue';
 import ErrorAlert from '@/shared/ErrorAlert.vue';
 import LoadState from '@/shared/LoadState.vue';
 import PlanActionConfirm from '../components/PlanActionConfirm.vue';
+import PlanActionsMenu from '../components/PlanActionsMenu.vue';
+import { syncPlanNav } from '../stores/usePlanNavStore';
 import { errorMessage, useRemoteData, type SaveFailure } from '@/shared/useRemoteData';
 import { PlanUnavailableError } from '../services/plan-service';
 import type { Plan } from '../types';
@@ -18,14 +24,17 @@ const { data, loaded, loadError, reload } = useRemoteData(
   { current: [] as Plan[], archived: [] as Plan[] },
   'Não foi possível carregar os Planos.',
 );
-const plans = computed(() => data.value.current);
+const plans = computed(() =>
+  [...data.value.current].sort((a, b) => Number(b.isActive) - Number(a.isActive)),
+);
 const archived = computed(() => data.value.archived);
 
 type Action = 'archive' | 'delete';
 const confirming = shallowRef<{ plan: Plan; action: Action } | null>(null);
-const heading = ref<HTMLElement | null>(null);
+const heading = ref<InstanceType<typeof PageHeader> | null>(null);
 const isConfirming = (plan: Plan) => confirming.value?.plan.id === plan.id;
 watch(data, ({ current, archived: stored }) => {
+  syncPlanNav(current);
   if (!confirming.value) return;
   const { plan, action } = confirming.value;
   if (!(action === 'archive' ? current : stored).some((item) => item.id === plan.id)) {
@@ -94,29 +103,40 @@ async function activate(plan: Plan): Promise<void> {
 </script>
 
 <template>
-  <section class="card" aria-labelledby="titulo-planos">
-    <div class="page-header">
-      <h1 id="titulo-planos" ref="heading" class="card__title" tabindex="-1">Planos</h1>
-      <RouterLink to="/planos/novo" class="button button--primary">Novo Plano</RouterLink>
-    </div>
+  <section aria-labelledby="titulo-planos">
+    <PageHeader
+      ref="heading"
+      title-id="titulo-planos"
+      title="Planos"
+      subtitle="Organize seus concursos e escolha o Plano ativo."
+    >
+      <RouterLink to="/planos/novo" class="button button--primary">
+        <AppIcon name="plus" :size="16" />Novo Plano
+      </RouterLink>
+    </PageHeader>
 
     <ErrorAlert v-if="failure" :message="failure.message" :retry="failure.retry" />
     <LoadState v-else :loaded="loaded" :error="loadError" @retry="reload" />
-    <div v-if="success" class="alert alert--success plans-feedback" role="status">
-      {{ success }}
-    </div>
+    <SaveFeedback :saving="false" :success="success" />
 
-    <p v-if="loaded && plans.length === 0">
-      {{ archived.length > 0 ? 'Todos os seus Planos estão arquivados.' : 'Você ainda não tem Planos.' }}
-    </p>
-    <ul v-else-if="loaded" class="plan-list">
-      <li v-for="plan in plans" :key="plan.id" class="plan-item">
-        <div class="plan-item__info">
-          <p class="plan-name">
+    <EmptyState
+      v-if="loaded && plans.length === 0"
+      icon="layers"
+      :message="archived.length > 0 ? 'Todos os seus Planos estão arquivados.' : 'Você ainda não tem Planos.'"
+    />
+    <ul v-else-if="loaded" class="list stack">
+      <li
+        v-for="plan in plans"
+        :key="plan.id"
+        class="card split"
+        :class="{ 'card--highlight': plan.isActive }"
+      >
+        <div class="split__main">
+          <h2 class="plan-title">
             {{ plan.name }}
-            <span v-if="plan.isActive" class="plan-badge">Ativo</span>
-          </p>
-          <p class="muted-text"><ExamDate :date="plan.examDate" /></p>
+            <span v-if="plan.isActive" class="badge badge--success">Ativo</span>
+          </h2>
+          <p class="muted-text small-text"><ExamDate :date="plan.examDate" /></p>
         </div>
         <PlanActionConfirm
           v-if="confirming && isConfirming(plan)"
@@ -127,34 +147,6 @@ async function activate(plan: Plan): Promise<void> {
           @refused="finish(null, $event)"
         />
         <div v-else class="actions-row">
-          <RouterLink
-            :to="`/planos/${plan.id}/disciplinas`"
-            class="button button--secondary"
-            :aria-label="`Disciplinas de ${plan.name}`"
-          >
-            Disciplinas
-          </RouterLink>
-          <RouterLink
-            :to="`/planos/${plan.id}/ciclo`"
-            class="button button--secondary"
-            :aria-label="`Ciclo de ${plan.name}`"
-          >
-            Ciclo
-          </RouterLink>
-          <RouterLink
-            :to="`/planos/${plan.id}/sessoes`"
-            class="button button--secondary"
-            :aria-label="`Sessões de ${plan.name}`"
-          >
-            Sessões
-          </RouterLink>
-          <RouterLink
-            :to="`/planos/${plan.id}/revisoes`"
-            class="button button--secondary"
-            :aria-label="`Revisões de ${plan.name}`"
-          >
-            Revisões
-          </RouterLink>
           <button
             v-if="!plan.isActive"
             type="button"
@@ -166,33 +158,39 @@ async function activate(plan: Plan): Promise<void> {
             {{ activatingId === plan.id ? 'Salvando...' : 'Tornar ativo' }}
           </button>
           <RouterLink
-            :to="`/planos/${plan.id}/editar`"
-            class="button button--secondary"
-            :aria-label="`Editar ${plan.name}`"
+            :to="`/planos/${plan.id}/disciplinas`"
+            class="button"
+            :class="plan.isActive ? 'button--primary' : 'button--ghost'"
+            :aria-label="`Disciplinas de ${plan.name}`"
           >
-            Editar
+            Disciplinas
           </RouterLink>
-          <button
-            type="button"
-            class="button button--secondary"
-            :data-action="plan.id"
-            :disabled="activatingId !== null || confirming !== null"
-            :aria-label="`Arquivar ${plan.name}`"
-            @click="ask(plan, 'archive')"
+          <RouterLink
+            :to="`/planos/${plan.id}/ciclo`"
+            class="button"
+            :class="plan.isActive ? 'button--secondary' : 'button--ghost'"
+            :aria-label="`Ciclo de ${plan.name}`"
           >
-            Arquivar
-          </button>
+            Ciclo
+          </RouterLink>
+          <PlanActionsMenu
+            :plan="plan"
+            :disabled="activatingId !== null || confirming !== null"
+            @archive="ask(plan, 'archive')"
+          />
         </div>
       </li>
     </ul>
 
-    <section v-if="archived.length > 0" class="model-section" aria-labelledby="titulo-arquivados">
-      <h2 id="titulo-arquivados" class="model-section__title">Planos arquivados</h2>
-      <ul class="plan-list">
-        <li v-for="plan in archived" :key="plan.id" class="plan-item">
-          <div class="plan-item__info">
-            <p class="plan-name">{{ plan.name }}</p>
-            <p class="muted-text"><ExamDate :date="plan.examDate" /></p>
+    <section v-if="archived.length > 0" class="archived" aria-labelledby="titulo-arquivados">
+      <h2 id="titulo-arquivados" class="section__title">
+        <AppIcon name="archive" />Planos arquivados
+      </h2>
+      <ul class="list card card--muted">
+        <li v-for="plan in archived" :key="plan.id" class="list-item">
+          <div class="list-item__info">
+            <p class="item-title muted-text">{{ plan.name }}</p>
+            <p class="muted-text small-text"><ExamDate :date="plan.examDate" /></p>
           </div>
           <PlanActionConfirm
             v-if="confirming && isConfirming(plan)"
@@ -205,14 +203,14 @@ async function activate(plan: Plan): Promise<void> {
           <div v-else class="actions-row">
             <RouterLink
               :to="`/planos/${plan.id}/historico`"
-              class="button button--secondary"
+              class="button button--secondary button--sm"
               :aria-label="`Histórico de ${plan.name}`"
             >
               Histórico
             </RouterLink>
             <button
               type="button"
-              class="button button--danger"
+              class="button button--ghost-danger button--sm"
               :data-action="plan.id"
               :disabled="activatingId !== null || confirming !== null"
               :aria-label="`Excluir ${plan.name}`"
@@ -226,3 +224,34 @@ async function activate(plan: Plan): Promise<void> {
     </section>
   </section>
 </template>
+
+<style scoped>
+.plan-title {
+  margin: 0;
+  font-size: var(--text-base);
+}
+
+.card--highlight .plan-title {
+  font-size: var(--text-xl);
+}
+
+.split__main p {
+  margin: var(--space-1) 0 0;
+}
+
+.archived {
+  margin-top: var(--space-10);
+}
+
+.archived .section__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+}
+
+.archived .list-item:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+</style>

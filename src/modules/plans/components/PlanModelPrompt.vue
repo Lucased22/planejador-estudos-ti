@@ -44,20 +44,22 @@ async function copy() {
 </script>
 
 <template>
-  <section class="model-section" aria-labelledby="titulo-prompt">
-    <h2 id="titulo-prompt" class="model-section__title">1. Gere o JSON em uma IA</h2>
-    <p class="muted-text">
+  <section class="card" aria-labelledby="titulo-prompt">
+    <h2 id="titulo-prompt" class="card__title">1. Gere o JSON em uma IA</h2>
+    <p class="card__subtitle">
       Preencha os campos, copie o prompt e cole na IA de sua preferência. Este aplicativo não envia
       esses dados a nenhum serviço.
     </p>
     <div class="form-stack">
-      <div class="field">
-        <label for="campo-prompt-concurso" class="field__label">Concurso</label>
-        <input id="campo-prompt-concurso" v-model="fields.exam" type="text" class="input" />
-      </div>
-      <div class="field">
-        <label for="campo-prompt-cargo" class="field__label">Cargo</label>
-        <input id="campo-prompt-cargo" v-model="fields.role" type="text" class="input" />
+      <div class="form-grid">
+        <div class="field">
+          <label for="campo-prompt-concurso" class="field__label">Concurso</label>
+          <input id="campo-prompt-concurso" v-model="fields.exam" type="text" class="input" />
+        </div>
+        <div class="field">
+          <label for="campo-prompt-cargo" class="field__label">Cargo</label>
+          <input id="campo-prompt-cargo" v-model="fields.role" type="text" class="input" />
+        </div>
       </div>
       <div class="field">
         <label for="campo-prompt-data" class="field__label">Data da prova (opcional)</label>
@@ -78,7 +80,7 @@ async function copy() {
           class="input"
         ></textarea>
       </div>
-      <details class="subject-card__topics" :open="open">
+      <details class="disclosure" :open="open">
         <summary @click.prevent="open = !open">Ver prompt</summary>
         <pre class="model-prompt" tabindex="0">{{ prompt }}</pre>
       </details>
@@ -94,3 +96,19 @@ async function copy() {
     </div>
   </section>
 </template>
+
+<style scoped>
+.model-prompt {
+  margin: 0;
+  padding: var(--space-3);
+  max-height: 20rem;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+</style>

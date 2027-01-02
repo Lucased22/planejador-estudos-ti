@@ -16,23 +16,29 @@ const distribution = computed(() =>
     }))
     .filter(({ count }) => count > 0),
 );
+const largest = computed(() => Math.max(1, ...distribution.value.map((d) => d.count)));
 const plural = (count: number) => `${count} ${count === 1 ? 'Bloco' : 'Blocos'}`;
 </script>
 
 <template>
-  <p class="muted-text">{{ plural(blocks.length) }}, {{ formatMinutes(total) }} no total.</p>
-  <ul class="plan-list">
-    <li v-for="{ subject, count } in distribution" :key="subject.id" class="plan-item cycle-share">
-      <div class="plan-item__info">
-        <p class="plan-name">{{ subject.name }}</p>
-        <p v-if="showPriority" class="muted-text">Prioridade {{ priorityOf(subject) }}</p>
+  <p class="card__subtitle">{{ plural(blocks.length) }}, {{ formatMinutes(total) }} no total.</p>
+  <ul class="list distribution">
+    <li v-for="{ subject, count } in distribution" :key="subject.id">
+      <div class="distribution__row">
+        <span class="wrap-text">
+          {{ subject.name }}
+          <span v-if="showPriority" class="muted-text small-text">· Prioridade {{ priorityOf(subject) }}</span>
+        </span>
+        <strong>{{ plural(count) }}</strong>
       </div>
-      <strong>{{ plural(count) }}</strong>
+      <div class="progress" aria-hidden="true">
+        <span :style="{ width: `${(count / largest) * 100}%` }"></span>
+      </div>
     </li>
   </ul>
-  <details v-if="!hideOrder" class="subject-card__topics">
+  <details v-if="!hideOrder" class="disclosure">
     <summary>Ver ordem dos Blocos</summary>
-    <ol class="topic-list cycle-order">
+    <ol class="numbered-list">
       <li v-for="(block, index) in blocks" :key="index">
         {{ names.get(block.subjectId) }}
         <span class="muted-text">· {{ block.minutes }} min</span>
@@ -40,3 +46,24 @@ const plural = (count: number) => `${count} ${count === 1 ? 'Bloco' : 'Blocos'}`
     </ol>
   </details>
 </template>
+
+<style scoped>
+.distribution {
+  display: grid;
+  gap: var(--space-3) var(--space-8);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  margin-bottom: var(--space-3);
+}
+
+.distribution__row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-1);
+  font-size: var(--text-sm);
+}
+
+.distribution__row strong {
+  white-space: nowrap;
+}
+</style>

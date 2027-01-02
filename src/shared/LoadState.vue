@@ -9,5 +9,18 @@ const emit = defineEmits<{ retry: [] }>();
 
 <template>
   <ErrorAlert v-if="error" :message="error" :retry="() => emit('retry')" />
-  <p v-else-if="!loaded" class="muted-text" role="status">{{ loadingText }}</p>
+  <p v-else-if="!loaded" class="muted-text load-state" role="status">
+    <span class="spinner" aria-hidden="true"></span>{{ loadingText }}
+  </p>
 </template>
+
+<style scoped>
+.load-state {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-2) 0;
+  font-size: var(--text-sm);
+}
+</style>

@@ -24,12 +24,11 @@ const rows = computed(() => {
   return changed.value.flatMap((s) => byId.get(s.id) ?? []);
 });
 const titleId = computed(() => `recalculo-${props.preview.subject.id}`);
-const plural = (count: number) => `${count} ${count === 1 ? 'Bloco' : 'Blocos'}`;
 </script>
 
 <template>
-  <section class="recalculation" :aria-labelledby="titleId">
-    <h3 :id="titleId" ref="heading" class="model-section__title" tabindex="-1">
+  <section class="recalculation confirm confirm--neutral" :aria-labelledby="titleId">
+    <h3 :id="titleId" ref="heading" class="section__title" tabindex="-1">
       Recalcular a Volta {{ preview.roundNumber }}
     </h3>
     <p class="muted-text">
@@ -39,15 +38,32 @@ const plural = (count: number) => `${count} ${count === 1 ? 'Bloco' : 'Blocos'}`
     <p v-if="rows.every((row) => row.before === row.after)" class="field__hint">
       A quantidade de Blocos de cada Disciplina continua a mesma.
     </p>
-    <ul class="plan-list">
-      <li v-for="row in rows" :key="row.subjectId" class="plan-item cycle-share">
-        <p class="plan-name plan-item__info">{{ names.get(row.subjectId) }}</p>
-        <span>
-          <span class="muted-text">Antes: {{ plural(row.before) }}</span>
-          · <strong>Depois: {{ plural(row.after) }}</strong>
-        </span>
-      </li>
-    </ul>
+    <table class="comparison">
+      <thead>
+        <tr>
+          <th scope="col">Blocos por Disciplina</th>
+          <th scope="col">Antes</th>
+          <th scope="col">Depois</th>
+          <th scope="col">Diferença</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr v-for="row in rows" :key="row.subjectId" :class="{ 'is-same': row.before === row.after }">
+          <th scope="row">{{ names.get(row.subjectId) }}</th>
+          <td class="muted-text">{{ row.before }}</td>
+          <td><strong>{{ row.after }}</strong></td>
+          <td>
+            <span v-if="row.after > row.before" class="badge badge--success">
+              +{{ row.after - row.before }}
+            </span>
+            <span v-else-if="row.after < row.before" class="badge badge--warning">
+              −{{ row.before - row.after }}
+            </span>
+            <span v-else class="muted-text">0</span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
     <p v-if="preview.keptCount > 0" class="field__hint">
       {{
         preview.keptCount === 1
@@ -56,7 +72,7 @@ const plural = (count: number) => `${count} ${count === 1 ? 'Bloco' : 'Blocos'}`
       }}
     </p>
     <details
-      class="subject-card__topics"
+      class="disclosure"
       @toggle="showForecast = ($event.target as HTMLDetailsElement).open"
     >
       <summary>Ver nova Previsão</summary>
@@ -76,11 +92,42 @@ const plural = (count: number) => `${count} ${count === 1 ? 'Bloco' : 'Blocos'}`
 <style scoped>
 .recalculation {
   display: grid;
-  gap: 0.75rem;
-  margin-top: 0.75rem;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
 }
 
 .recalculation > * {
   margin: 0;
+  min-width: 0;
+}
+
+.comparison {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  padding: var(--space-2) var(--space-1);
+  border-bottom: 1px solid var(--color-border);
+  text-align: right;
+}
+
+th:first-child {
+  width: 100%;
+  text-align: left;
+  overflow-wrap: break-word;
+}
+
+thead th,
+.is-same {
+  color: var(--color-text-muted);
+  font-weight: 500;
+}
+
+.is-same strong {
+  font-weight: 500;
 }
 </style>

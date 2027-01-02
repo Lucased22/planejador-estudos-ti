@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SaveFeedback from '@/shared/SaveFeedback.vue';
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { getReviewService, getSessionService, getTimerService } from '@/infrastructure/supabase';
 import {
@@ -282,9 +283,9 @@ const describe = (key: keyof SessionInput) => (errors.value[key] ? `sessao-${key
 </script>
 
 <template>
-  <form ref="formElement" class="form-stack subject-form" novalidate @submit.prevent="submit">
-    <fieldset class="scale form-stack" :disabled="locked">
-      <legend class="model-section__title">
+  <form ref="formElement" class="form-stack" novalidate @submit.prevent="submit">
+    <fieldset class="fieldset form-stack" :disabled="locked">
+      <legend class="section__title">
         {{
           completion
             ? 'Concluir Revisão'
@@ -304,7 +305,7 @@ const describe = (key: keyof SessionInput) => (errors.value[key] ? `sessao-${key
           O Bloco deste Cronômetro não está mais pendente. A Sessão será gravada sem alterar o
           Ciclo.
         </p>
-        <div v-if="confirmMeasured" class="alert alert--error timer-alert" role="alert">
+        <div v-if="confirmMeasured" class="alert alert--error" role="alert">
           <span>
             O Cronômetro marcou {{ formatElapsed(timed.seconds) }}, mais que o dobro do Bloco ou
             que 4 horas. Confirme o tempo realmente estudado.
@@ -323,97 +324,104 @@ const describe = (key: keyof SessionInput) => (errors.value[key] ? `sessao-${key
         Editar esta Sessão não altera o Bloco vinculado.
       </p>
 
-      <label v-if="target && !timed" class="session-check">
+      <label v-if="target && !timed" class="checkbox panel">
         <input v-model="linked" type="checkbox" />
         <span>
           Vincular ao próximo Bloco: {{ target.subjectName }} ({{ target.block.minutes }} min)
         </span>
       </label>
 
-      <div class="field">
-        <label for="sessao-disciplina" class="field__label">Disciplina</label>
-        <select
-          id="sessao-disciplina"
-          v-model="form.subjectId"
-          class="select"
-          :disabled="linked || editing !== null || timed !== undefined || isReview"
-          :aria-invalid="Boolean(errors.subjectId)"
-          :aria-describedby="describe('subjectId')"
-          @change="changeSubject"
-        >
-          <option value="" disabled>Escolha uma Disciplina</option>
-          <option v-for="item in subjects" :key="item.id" :value="item.id">
-            {{ item.name }}{{ item.isActive ? '' : ' (inativa)' }}
-          </option>
-        </select>
-        <p v-if="errors.subjectId" id="sessao-subjectId-erro" class="field__error" role="alert">
-          {{ errors.subjectId }}
-        </p>
-      </div>
+      <fieldset class="fieldset--group">
+        <legend>Conteúdo</legend>
+        <div class="form-grid">
+          <div class="field">
+            <label for="sessao-disciplina" class="field__label">Disciplina</label>
+            <select
+              id="sessao-disciplina"
+              v-model="form.subjectId"
+              class="select"
+              :disabled="linked || editing !== null || timed !== undefined || isReview"
+              :aria-invalid="Boolean(errors.subjectId)"
+              :aria-describedby="describe('subjectId')"
+              @change="changeSubject"
+            >
+              <option value="" disabled>Escolha uma Disciplina</option>
+              <option v-for="item in subjects" :key="item.id" :value="item.id">
+                {{ item.name }}{{ item.isActive ? '' : ' (inativa)' }}
+              </option>
+            </select>
+            <p v-if="errors.subjectId" id="sessao-subjectId-erro" class="field__error" role="alert">
+              {{ errors.subjectId }}
+            </p>
+          </div>
 
-      <div class="field">
-        <label for="sessao-topico" class="field__label">Tópico (opcional)</label>
-        <select id="sessao-topico" v-model="form.topicId" class="select">
-          <option value="">Sem Tópico</option>
-          <option v-for="topic in subject?.topics ?? []" :key="topic.id" :value="topic.id">
-            {{ topic.name }}
-          </option>
-        </select>
-      </div>
-
-      <div class="cycle-grid cycle-grid--wide">
-        <div class="field">
-          <label for="sessao-tipo" class="field__label">Tipo</label>
-          <select id="sessao-tipo" v-model="form.type" class="select" :disabled="isReview">
-            <option v-for="(label, value) in SESSION_TYPE_LABELS" :key="value" :value="value">
-              {{ label }}
-            </option>
-          </select>
+          <div class="field">
+            <label for="sessao-topico" class="field__label">Tópico (opcional)</label>
+            <select id="sessao-topico" v-model="form.topicId" class="select">
+              <option value="">Sem Tópico</option>
+              <option v-for="topic in subject?.topics ?? []" :key="topic.id" :value="topic.id">
+                {{ topic.name }}
+              </option>
+            </select>
+          </div>
         </div>
-        <div class="field">
-          <label for="sessao-data" class="field__label">Data</label>
-          <input
-            id="sessao-data"
-            v-model="form.date"
-            type="date"
-            class="input"
-            :max="today"
-            :aria-invalid="Boolean(errors.date)"
-            :aria-describedby="describe('date')"
-            @focus="today = currentDay()"
-          />
-          <p v-if="errors.date" id="sessao-date-erro" class="field__error" role="alert">
-            {{ errors.date }}
-          </p>
+      </fieldset>
+
+      <fieldset class="fieldset--group">
+        <legend>Estudo</legend>
+        <div class="form-grid">
+          <div class="field">
+            <label for="sessao-tipo" class="field__label">Tipo</label>
+            <select id="sessao-tipo" v-model="form.type" class="select" :disabled="isReview">
+              <option v-for="(label, value) in SESSION_TYPE_LABELS" :key="value" :value="value">
+                {{ label }}
+              </option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="sessao-data" class="field__label">Data</label>
+            <input
+              id="sessao-data"
+              v-model="form.date"
+              type="date"
+              class="input"
+              :max="today"
+              :aria-invalid="Boolean(errors.date)"
+              :aria-describedby="describe('date')"
+              @focus="today = currentDay()"
+            />
+            <p v-if="errors.date" id="sessao-date-erro" class="field__error" role="alert">
+              {{ errors.date }}
+            </p>
+          </div>
+          <div class="field">
+            <label for="sessao-minutos" class="field__label">Tempo estudado (min)</label>
+            <input
+              id="sessao-minutos"
+              v-model="form.minutes"
+              type="number"
+              inputmode="numeric"
+              min="1"
+              :max="MAX_SESSION_MINUTES"
+              class="input"
+              :aria-invalid="Boolean(errors.minutes)"
+              :aria-describedby="describe('minutes')"
+            />
+            <p v-if="errors.minutes" id="sessao-minutes-erro" class="field__error" role="alert">
+              {{ errors.minutes }}
+            </p>
+          </div>
         </div>
-      </div>
+      </fieldset>
 
-      <div class="field">
-        <label for="sessao-minutos" class="field__label">Tempo estudado (min)</label>
-        <input
-          id="sessao-minutos"
-          v-model="form.minutes"
-          type="number"
-          inputmode="numeric"
-          min="1"
-          :max="MAX_SESSION_MINUTES"
-          class="input"
-          :aria-invalid="Boolean(errors.minutes)"
-          :aria-describedby="describe('minutes')"
-        />
-        <p v-if="errors.minutes" id="sessao-minutes-erro" class="field__error" role="alert">
-          {{ errors.minutes }}
-        </p>
-      </div>
-
-      <fieldset v-if="remaining > 0" class="scale">
+      <fieldset v-if="remaining > 0" class="fieldset remaining">
         <legend class="field__label">Faltaram {{ remaining }} min do Bloco. O que fazer?</legend>
-        <div class="scale__options">
-          <label class="scale__option">
+        <div class="choice-group">
+          <label class="choice">
             <input v-model="remainder" type="radio" name="restante" value="keep" />
             Manter {{ remaining }} min como próximo Bloco
           </label>
-          <label class="scale__option">
+          <label class="choice">
             <input v-model="remainder" type="radio" name="restante" value="close" />
             Encerrar o Bloco
           </label>
@@ -423,49 +431,50 @@ const describe = (key: keyof SessionInput) => (errors.value[key] ? `sessao-${key
         </p>
       </fieldset>
 
-      <div class="cycle-grid cycle-grid--wide">
-        <div class="field">
-          <label for="sessao-respondidas" class="field__label">Questões respondidas (opcional)</label>
-          <input
-            id="sessao-respondidas"
-            v-model="form.answered"
-            type="number"
-            inputmode="numeric"
-            min="1"
-            :max="MAX_QUESTIONS"
-            class="input"
-            :aria-invalid="Boolean(errors.answered)"
-            :aria-describedby="describe('answered')"
-          />
-          <p v-if="errors.answered" id="sessao-answered-erro" class="field__error" role="alert">
-            {{ errors.answered }}
-          </p>
+      <fieldset class="fieldset--group">
+        <legend>Questões</legend>
+        <div class="form-grid">
+          <div class="field">
+            <label for="sessao-respondidas" class="field__label">Questões respondidas (opcional)</label>
+            <input
+              id="sessao-respondidas"
+              v-model="form.answered"
+              type="number"
+              inputmode="numeric"
+              min="1"
+              :max="MAX_QUESTIONS"
+              class="input"
+              :aria-invalid="Boolean(errors.answered)"
+              :aria-describedby="describe('answered')"
+            />
+            <p v-if="errors.answered" id="sessao-answered-erro" class="field__error" role="alert">
+              {{ errors.answered }}
+            </p>
+          </div>
+          <div class="field">
+            <label for="sessao-corretas" class="field__label">Questões corretas</label>
+            <input
+              id="sessao-corretas"
+              v-model="form.correct"
+              type="number"
+              inputmode="numeric"
+              min="0"
+              :max="form.answered || MAX_QUESTIONS"
+              class="input"
+              :aria-invalid="Boolean(errors.correct)"
+              :aria-describedby="describe('correct')"
+            />
+            <p v-if="errors.correct" id="sessao-correct-erro" class="field__error" role="alert">
+              {{ errors.correct }}
+            </p>
+          </div>
         </div>
-        <div class="field">
-          <label for="sessao-corretas" class="field__label">Questões corretas</label>
-          <input
-            id="sessao-corretas"
-            v-model="form.correct"
-            type="number"
-            inputmode="numeric"
-            min="0"
-            :max="form.answered || MAX_QUESTIONS"
-            class="input"
-            :aria-invalid="Boolean(errors.correct)"
-            :aria-describedby="describe('correct')"
-          />
-          <p v-if="errors.correct" id="sessao-correct-erro" class="field__error" role="alert">
-            {{ errors.correct }}
-          </p>
-        </div>
-      </div>
+      </fieldset>
     </fieldset>
 
     <div>
       <ErrorAlert v-if="failure" :message="failure.message" :retry="failure.retry" />
-      <div v-if="saving" class="alert plans-feedback subject-feedback__saving" role="status">
-        Salvando...
-      </div>
+      <SaveFeedback :saving="saving" />
       <div class="actions-row">
         <button v-if="!attempted" type="submit" class="button button--primary">
           Salvar Sessão
@@ -477,3 +486,30 @@ const describe = (key: keyof SessionInput) => (errors.value[key] ? `sessao-${key
     </div>
   </form>
 </template>
+
+<style scoped>
+.form-stack > p {
+  margin: 0;
+}
+
+.checkbox.panel {
+  padding: var(--space-2) var(--space-3);
+}
+
+.remaining {
+  padding: var(--space-3);
+  border-radius: var(--radius);
+  background: var(--color-warning-bg);
+}
+
+.remaining legend {
+  float: left;
+  width: 100%;
+}
+
+.remaining .choice-group {
+  clear: both;
+  margin: 0;
+  padding-top: var(--space-2);
+}
+</style>

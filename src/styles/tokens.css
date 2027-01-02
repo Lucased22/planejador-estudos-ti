@@ -1,0 +1,93 @@
+:root {
+  color-scheme: light;
+  --color-bg: #f8fafc;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f1f5f9;
+  --color-border: #e2e8f0;
+  --color-border-strong: #cbd5e1;
+  --color-text: #0f172a;
+  --color-text-muted: #5b6b82;
+  --color-primary: #4f46e5;
+  --color-primary-hover: #4338ca;
+  --color-primary-bg: #eef2ff;
+  --color-on-primary: #ffffff;
+  --color-link: #4f46e5;
+  --color-chart: #4f46e5;
+  --color-success: #166534;
+  --color-success-solid: #16a34a;
+  --color-success-bg: #dcfce7;
+  --color-warning: #92400e;
+  --color-warning-solid: #d97706;
+  --color-warning-bg: #fef3c7;
+  --color-danger: #b91c1c;
+  --color-danger-solid: #dc2626;
+  --color-danger-bg: #fee2e2;
+  --shadow-sm: 0 1px 2px rgb(15 23 42 / 5%);
+  --shadow-md: 0 8px 24px rgb(15 23 42 / 12%);
+  --focus-ring: 0 0 0 4px rgb(79 70 229 / 18%);
+
+  --font-sans: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, Consolas, monospace;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.625rem;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+
+  --radius-sm: 6px;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --radius-full: 999px;
+
+  --control-height: 40px;
+  --control-height-sm: 34px;
+  --transition: 140ms ease;
+  --sidebar-width: 248px;
+  --bottom-nav-height: 64px;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-bg: #0b1120;
+  --color-surface: #111a2e;
+  --color-surface-muted: #1a2540;
+  --color-border: #243049;
+  --color-border-strong: #3a4866;
+  --color-text: #f1f5f9;
+  --color-text-muted: #a3b1c6;
+  --color-primary: #5b54e8;
+  --color-primary-hover: #4f46e5;
+  --color-primary-bg: #23275a;
+  --color-on-primary: #ffffff;
+  --color-link: #a5b4fc;
+  --color-chart: #818cf8;
+  --color-success: #86efac;
+  --color-success-solid: #22c55e;
+  --color-success-bg: #12301f;
+  --color-warning: #fcd34d;
+  --color-warning-solid: #f59e0b;
+  --color-warning-bg: #36260b;
+  --color-danger: #fca5a5;
+  --color-danger-solid: #f87171;
+  --color-danger-bg: #3d171c;
+  --shadow-sm: none;
+  --shadow-md: 0 8px 24px rgb(0 0 0 / 45%);
+  --focus-ring: 0 0 0 4px rgb(129 140 248 / 28%);
+}
+
+@media (pointer: coarse) {
+  :root {
+    --control-height: 44px;
+    --control-height-sm: 40px;
+  }
+}

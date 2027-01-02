@@ -58,7 +58,8 @@ async function confirm(): Promise<void> {
 <template>
   <form
     ref="root"
-    class="session-item__full form-stack"
+    class="confirm form-stack"
+    :class="{ 'confirm--neutral': !deleting }"
     :aria-labelledby="`acao-${plan.id}`"
     @submit.prevent="confirm"
   >
@@ -113,8 +114,9 @@ async function confirm(): Promise<void> {
 </template>
 
 <style scoped>
-.plan-item .plan-confirm__text {
-  overflow-wrap: anywhere;
+.confirm .plan-confirm__text {
+  margin: 0;
+  font-weight: 400;
 }
 
 .plan-confirm__name {
