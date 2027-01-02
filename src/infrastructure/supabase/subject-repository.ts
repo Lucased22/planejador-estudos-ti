@@ -1,3 +1,4 @@
+import { failure } from './rule-error';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { SubjectRepository, Topic, TopicStatus, VersionedRef } from '@/modules/subjects/types';
 import {
@@ -28,10 +29,10 @@ type Values = Record<string, string | number | boolean>;
 
 const UNIQUE_VIOLATION = '23505';
 
-function writeError(code: string, table: Table, fallback: string): Error {
-  return code === UNIQUE_VIOLATION && table === 'subjects'
+function writeError(error: { code: string; message: string }, table: Table, fallback: string): Error {
+  return error.code === UNIQUE_VIOLATION && table === 'subjects'
     ? new DuplicateSubjectError()
-    : new Error(fallback);
+    : failure(error, fallback);
 }
 
 export function createSupabaseSubjectRepository(client: SupabaseClient): SubjectRepository {
@@ -41,7 +42,7 @@ export function createSupabaseSubjectRepository(client: SupabaseClient): Subject
       .select(`version, ${columns}`)
       .eq('id', id)
       .maybeSingle<Values & { version: number }>();
-    if (error) throw new Error(fallback);
+    if (error) throw failure(error, fallback);
     return data;
   }
 
@@ -61,7 +62,7 @@ export function createSupabaseSubjectRepository(client: SupabaseClient): Subject
       .eq('version', version)
       .select('id')
       .maybeSingle();
-    if (error) throw writeError(error.code, table, fallback);
+    if (error) throw writeError(error, table, fallback);
     if (data) return;
 
     const current = await read(table, id, Object.keys(values).join(', '), fallback);
@@ -79,10 +80,10 @@ export function createSupabaseSubjectRepository(client: SupabaseClient): Subject
   ) {
     const { error } = await client.from(table).insert({ id, ...parent, ...values });
     if (!error) return;
-    if (error.code !== UNIQUE_VIOLATION) throw new Error(fallback);
+    if (error.code !== UNIQUE_VIOLATION) throw failure(error, fallback);
 
     const existing = await read(table, id, Object.keys(values).join(', '), fallback);
-    if (!existing) throw writeError(error.code, table, fallback);
+    if (!existing) throw writeError(error, table, fallback);
     if (matches(existing, values)) return;
     // Uma tentativa anterior com o mesmo id gravou outros valores.
     if (existing.version !== 1) throw new StaleRecordError();

@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { addDays } from '@/modules/reviews/services/review-rules';
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { createClient } from '@supabase/supabase-js';
@@ -25,7 +26,8 @@ import { assertLocalSupabaseUrl } from './local-supabase-url';
 
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL ?? 'http://127.0.0.1:54321';
 const SUPABASE_ANON_KEY = process.env.VITE_SUPABASE_ANON_KEY ?? '';
-const TODAY = '2027-01-10';
+const TODAY = new Date(Date.now() - 60 * 86_400_000).toISOString().slice(0, 10);
+const d = (offset: number) => addDays(TODAY, offset);
 
 if (SUPABASE_ANON_KEY) {
   assertLocalSupabaseUrl(SUPABASE_URL);
@@ -81,7 +83,7 @@ describe.skipIf(!SUPABASE_ANON_KEY)('Revisões (RF09, RN05, RN24, RNF07)', () =>
     await Promise.all([run(), run()]);
     await run();
     expect((await topic()).status).toBe('completed');
-    expect(await dates()).toEqual(['2027-01-11', '2027-01-17', '2027-02-09']);
+    expect(await dates()).toEqual([d(1), d(7), d(30)]);
     await expect(
       reviews.completeTopic(planId, subject.id, target, { ...completion, id: randomUUID() }),
     ).rejects.toBeInstanceOf(StaleRecordError);
@@ -94,10 +96,10 @@ describe.skipIf(!SUPABASE_ANON_KEY)('Revisões (RF09, RN05, RN24, RNF07)', () =>
     await expect(reviews.postpone(first, TODAY, TODAY)).rejects.toBeInstanceOf(
       ReviewValidationError,
     );
-    await reviews.postpone(first, '2027-01-15', TODAY);
-    await reviews.postpone(first, '2027-01-15', TODAY);
-    expect(await dates()).toEqual(['2027-01-15', '2027-01-17', '2027-02-09']);
-    await expect(reviews.postpone(first, '2027-01-20', TODAY)).rejects.toBeInstanceOf(
+    await reviews.postpone(first, d(65), TODAY);
+    await reviews.postpone(first, d(65), TODAY);
+    expect(await dates()).toEqual([d(7), d(30), d(65)]);
+    await expect(reviews.postpone(first, d(70), TODAY)).rejects.toBeInstanceOf(
       ReviewChangedError,
     );
     await expect(reviews.dismiss(first)).rejects.toBeInstanceOf(ReviewChangedError);
@@ -152,8 +154,8 @@ describe.skipIf(!SUPABASE_ANON_KEY)('Revisões (RF09, RN05, RN24, RNF07)', () =>
       .order('interval_days');
     expect(data?.map((r) => r.status)).toEqual(['completed', 'dismissed', 'dismissed']);
 
-    await complete(0, '2027-03-01');
-    expect((await dates()).slice(-3)).toEqual(['2027-03-02', '2027-03-08', '2027-03-31']);
+    await complete(0, d(50));
+    expect((await dates()).slice(-3)).toEqual([d(51), d(57), d(80)]);
   });
 
   it('intervalos editados valem para novas Conclusões', async () => {
@@ -168,7 +170,7 @@ describe.skipIf(!SUPABASE_ANON_KEY)('Revisões (RF09, RN05, RN24, RNF07)', () =>
     );
     await expect(reviews.saveSettings(planId, [], 1)).rejects.toBeInstanceOf(ReviewValidationError);
     await complete(1);
-    expect(await dates()).toEqual(['2027-01-11', '2027-01-13', '2027-01-17', '2027-01-24', '2027-02-09']);
+    expect(await dates()).toEqual([d(1), d(3), d(7), d(14), d(30)]);
 
     await schedule.generateCycle(
       planId,
@@ -185,7 +187,7 @@ describe.skipIf(!SUPABASE_ANON_KEY)('Revisões (RF09, RN05, RN24, RNF07)', () =>
     const [first] = await owner.list();
     expect(await other.reviews.listPending(owner.planId)).toEqual([]);
     await expect(other.reviews.dismiss(first)).rejects.toThrow();
-    await expect(other.reviews.postpone(first, '2027-02-01', TODAY)).rejects.toThrow();
+    await expect(other.reviews.postpone(first, d(70), TODAY)).rejects.toThrow();
     await expect(
       other.reviews.complete(first, randomUUID(), owner.session(), TODAY),
     ).rejects.toThrow();

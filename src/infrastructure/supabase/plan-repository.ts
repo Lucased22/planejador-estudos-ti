@@ -1,3 +1,4 @@
+import { failure } from './rule-error';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Plan, PlanRepository } from '@/modules/plans/types';
 import { DELETION_NAME_MISMATCH } from '@/modules/plans/services/plan-rules';
@@ -49,8 +50,13 @@ export function createSupabasePlanRepository(client: SupabaseClient): PlanReposi
       const { data, error } = await client
         .rpc('create_study_plan', { p_id: id, p_name: name, p_exam_date: examDate })
         .single<StudyPlanRow>();
+      if (error?.code === 'PT422') {
+        // O serviço corrige o Plano com controle de versão.
+        const existing = await client.from('study_plans').select(COLUMNS).eq('id', id).maybeSingle<StudyPlanRow>();
+        if (existing.data) return mapPlan(existing.data);
+      }
       if (error) {
-        throw new Error('Não foi possível criar o Plano.');
+        throw failure(error, 'Não foi possível criar o Plano.');
       }
       return mapPlan(data);
     },
@@ -65,7 +71,7 @@ export function createSupabasePlanRepository(client: SupabaseClient): PlanReposi
         })
         .single<StudyPlanRow>();
       if (error) {
-        throw new Error('Não foi possível criar o Plano.');
+        throw failure(error, 'Não foi possível criar o Plano.');
       }
       return mapPlan(data);
     },

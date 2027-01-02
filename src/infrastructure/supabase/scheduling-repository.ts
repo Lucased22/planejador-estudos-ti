@@ -1,3 +1,4 @@
+import { failure } from './rule-error';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import {
   ScheduleConflictError,
@@ -178,7 +179,7 @@ export function createSupabaseSchedulingRepository(client: SupabaseClient): Sche
       }
       if (error.code === NOT_FOUND) throw new RecordUnavailableError();
       if (error.code === UNIQUE_VIOLATION) throw new DuplicateSubjectError();
-      throw new Error('Não foi possível recalcular o Ciclo.');
+      throw failure(error, 'Não foi possível recalcular o Ciclo.');
     },
 
     async reorderBlocks(planId, roundNumber, order) {
@@ -206,7 +207,7 @@ export function createSupabaseSchedulingRepository(client: SupabaseClient): Sche
       if (!error) return;
       if (error.code === CONFLICT) throw new ScheduleConflictError();
       if (error.code === NOT_FOUND) throw new ScheduleUnavailableError();
-      throw new Error('Não foi possível gerar o Ciclo.');
+      throw failure(error, 'Não foi possível gerar o Ciclo.');
     },
   };
 }

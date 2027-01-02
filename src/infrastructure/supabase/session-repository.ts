@@ -1,3 +1,4 @@
+import { failure } from './rule-error';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import {
   BlockChangedError,
@@ -80,7 +81,7 @@ export function createSupabaseSessionRepository(client: SupabaseClient): Session
       if (!error) return;
       if (error.code === CONFLICT) throw new SessionChangedError();
       if (error.code === NOT_FOUND) throw new SessionGoneError();
-      throw new Error('Não foi possível salvar a Sessão.');
+      throw failure(error, 'Não foi possível salvar a Sessão.');
     },
 
     async remove(session) {
@@ -107,7 +108,7 @@ export function createSupabaseSessionRepository(client: SupabaseClient): Session
       if (!error) return;
       if (error.code === CONFLICT) throw new BlockChangedError();
       if (error.code === NOT_FOUND) throw new SessionPlanUnavailableError();
-      throw new Error('Não foi possível registrar a Sessão.');
+      throw failure(error, 'Não foi possível registrar a Sessão.');
     },
   };
 }
