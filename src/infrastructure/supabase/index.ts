@@ -34,6 +34,11 @@ import {
   createArchivedPlanService,
   type ArchivedPlanService,
 } from '@/modules/plans/services/archived-plan-service';
+import {
+  createExportService,
+  type ExportService,
+} from '@/modules/plans/services/export-service';
+import { createSupabaseExportRepository } from './export-repository';
 import { getSupabaseClient } from './client';
 import { createSupabaseAuthRepository } from './auth-repository';
 import { createSupabaseProfileRepository } from './profile-repository';
@@ -113,6 +118,13 @@ export function getArchivedPlanService(): ArchivedPlanService {
     reviews: getReviewService(),
   });
   return cachedArchivedPlanService;
+}
+
+let cachedExportService: ExportService | null = null;
+
+export function getExportService(): ExportService {
+  cachedExportService ??= createExportService(createSupabaseExportRepository(getSupabaseClient()));
+  return cachedExportService;
 }
 
 export function getPlanService(): PlanService {

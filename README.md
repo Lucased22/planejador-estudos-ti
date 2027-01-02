@@ -24,11 +24,12 @@ O projeto já tem código. O que funciona hoje:
 - recalcular os Blocos pendentes ao mudar a Prioridade de uma Disciplina ou ativá-la e desativá-la;
 - acompanhar no Painel o tempo da semana, a distribuição, o aproveitamento, as Revisões e a Sequência de estudos;
 - arquivar Planos, consultar o histórico deles e excluí-los definitivamente;
+- exportar todos os dados em JSON e restaurá-los como Planos novos;
 - agendar Revisões ao concluir Tópicos, concluí-las, adiá-las ou dispensá-las;
 - isolar os dados de cada usuário no banco (RLS);
 - acessar o app publicado em [planejador-estudos-ti.pages.dev](https://planejador-estudos-ti.pages.dev).
 
-Ainda não implementado: [exportação e restauração](https://github.com/Lucased22/planejador-estudos-ti/issues/17).
+Todas as funcionalidades do MVP estão implementadas. O procedimento de cópia e recuperação está em `docs/exportacao-e-restauracao.md`.
 
 ## Funcionalidades do MVP
 

@@ -109,7 +109,8 @@ async function back() {
     <div v-if="!modelId" v-show="!preview">
       <p class="card__subtitle">
         Cria um Plano novo com Disciplinas e Tópicos. Esta tela não restaura uma Exportação, que reúne
-        todos os seus dados, inclusive Sessões e Revisões.
+        todos os seus dados, inclusive Sessões e Revisões. Para isso, use
+        <RouterLink to="/perfil/dados">Restaurar Exportação</RouterLink>.
       </p>
       <PlanModelPrompt />
 

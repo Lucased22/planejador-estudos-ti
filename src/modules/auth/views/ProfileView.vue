@@ -108,4 +108,11 @@ async function saveTimezone() {
       </div>
     </form>
   </section>
+  <section class="card card--narrow card--stacked" aria-labelledby="titulo-dados">
+    <h2 id="titulo-dados" class="card__title">Seus dados</h2>
+    <p class="card__subtitle">Baixe uma cópia de todos os seus Planos ou restaure uma Exportação.</p>
+    <a href="/perfil/dados" class="button button--secondary" @click.prevent="$router.push('/perfil/dados')">
+      Exportação e restauração
+    </a>
+  </section>
 </template>

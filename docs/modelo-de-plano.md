@@ -1,6 +1,6 @@
 # Modelo de plano
 
-Formato JSON aceito na importação de planos (`RF15`) e usado pelos modelos embutidos (`RF14`). Não é a Exportação (`RF12`), que é um backup completo com sessões e revisões.
+Formato JSON aceito na importação de planos (`RF15`) e usado pelos modelos embutidos (`RF14`). Não é a [Exportação](exportacao-e-restauracao.md) (`RF12`), que é um backup completo com sessões e revisões.
 
 ## Formato
 

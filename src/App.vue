@@ -43,7 +43,13 @@ async function handleSignOut() {
         >
           Planos
         </RouterLink>
-        <RouterLink to="/perfil" class="app-nav__link">Perfil</RouterLink>
+        <RouterLink
+          to="/perfil"
+          class="app-nav__link"
+          :class="{ 'router-link-active': router.currentRoute.value.path.startsWith('/perfil') }"
+        >
+          Perfil
+        </RouterLink>
         <button
           type="button"
           class="button button--secondary"

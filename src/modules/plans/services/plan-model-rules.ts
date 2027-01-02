@@ -100,6 +100,12 @@ export function validatePlanModel(value: unknown, today?: CalendarDate): PlanMod
       errors: ['O JSON deve conter um objeto com os dados do Modelo de plano.'],
     };
   }
+  if (value.format === 'planejador-estudos-ti/export') {
+    return {
+      valid: false,
+      errors: ['Este arquivo é uma Exportação. Restaure-o em Perfil → Exportação e restauração.'],
+    };
+  }
   const errors: string[] = [];
   if (value.schema_version !== 1) errors.push('A versão do formato (schema_version) deve ser 1.');
 

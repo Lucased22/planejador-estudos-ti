@@ -4,7 +4,7 @@
 
 Aplicação única com módulos por funcionalidade. A interface chama serviços de aplicação, que utilizam repositórios para persistência. Regras puras de planejamento ficam independentes de Vue e do fornecedor de banco.
 
-O código atual cobre `auth` (conta, sessão e perfil com fuso horário), `plans` (criação, edição, ativação, arquivamento e exclusão de Planos e criação por Modelo de plano embutido ou importado), `subjects` (Disciplinas e Tópicos), `scheduling` (Disponibilidade, Voltas, próximo Bloco, Previsão e recálculo), `study-sessions` (Cronômetro, registro manual, histórico, edição e exclusão), `reviews` (agendamento e acompanhamento de Revisões), `dashboard` (Painel), o roteamento e o cliente Supabase.
+O código atual cobre `auth` (conta, sessão e perfil com fuso horário), `plans` (criação, edição, ativação, arquivamento, exclusão, exportação e restauração de Planos e criação por Modelo de plano embutido ou importado), `subjects` (Disciplinas e Tópicos), `scheduling` (Disponibilidade, Voltas, próximo Bloco, Previsão e recálculo), `study-sessions` (Cronômetro, registro manual, histórico, edição e exclusão), `reviews` (agendamento e acompanhamento de Revisões), `dashboard` (Painel), o roteamento e o cliente Supabase.
 
 ## Estrutura atual
 
@@ -17,6 +17,7 @@ planejador-estudos-ti/
 │   ├── 01-requisitos-e-regras.md
 │   ├── 02-especificacao-tecnica.md
 │   ├── 03-arquitetura-e-pastas.md
+│   ├── exportacao-e-restauracao.md
 │   └── modelo-de-plano.md
 ├── src/
 │   ├── app/
@@ -58,7 +59,7 @@ planejador-estudos-ti/
 Cada módulo pode conter views, components, services, repositories e types conforme a necessidade. Criar somente pastas utilizadas. Componentes compartilhados entram em shared quando houver reutilização concreta.
 
 - auth — conta (e-mail e senha), sessão e perfil com fuso horário.
-- plans — criação, edição, seleção e arquivo de planos, além da validação e importação do Modelo de plano (função pura).
+- plans — criação, edição, seleção, arquivo, exportação e restauração de planos, além da validação e importação do Modelo de plano (função pura).
 - subjects — disciplinas, tópicos e prioridades.
 - scheduling — cálculo do ciclo, previsão e reorganização.
 - study-sessions — cronômetro, registros manuais e histórico.
@@ -108,7 +109,7 @@ Identificadores de usuários são associados às contas do serviço de autentica
 - Acesso aos dados da mesma conta em dois navegadores.
 - Validação do Modelo de plano: marcação de bloco de código, limites, disciplina sem tópicos, nome repetido, chaves desconhecidas, data passada e erros em português; coberto em `tests/unit/plan-model-rules.spec.ts` e `tests/unit/plan-model-view.spec.ts`.
 - Criação de plano por importação repetida não duplica o plano; coberto em `tests/integration/plan-model.spec.ts`.
-- Exportação e restauração de uma cópia de teste.
+- Exportação e restauração de uma cópia de teste; coberto em `tests/unit/export-rules.spec.ts` e `tests/integration/export-restore.spec.ts`.
 
 ## Evolução
 

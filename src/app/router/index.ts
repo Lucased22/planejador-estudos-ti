@@ -95,6 +95,12 @@ const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
+      path: '/perfil/dados',
+      name: 'export-restore',
+      component: () => import('@/modules/plans/views/ExportRestoreView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
       path: '/perfil',
       name: 'profile',
       component: ProfileView,
