@@ -93,18 +93,17 @@ describe.skipIf(!SUPABASE_ANON_KEY)('Disciplinas e Tópicos (RF03, RN01, RNF07)'
     ]);
   });
 
-  it('conclui, dispensa e reabre Tópicos', async () => {
+  it('dispensa e reabre Tópicos', async () => {
     const { subjects, subjectId, read } = await withSubject();
     await subjects.createTopic(randomUUID(), subjectId, 'OSI');
 
-    for (const status of ['completed', 'pending', 'dismissed', 'pending'] as const) {
+    for (const status of ['dismissed', 'pending', 'dismissed'] as const) {
       await subjects.setTopicStatus((await read()).topics[0], status);
       expect((await read()).topics[0].status).toBe(status);
     }
 
-    await subjects.setTopicStatus((await read()).topics[0], 'completed');
     await expect(
-      subjects.setTopicStatus((await read()).topics[0], 'dismissed'),
+      subjects.setTopicStatus((await read()).topics[0], 'completed'),
     ).rejects.toBeInstanceOf(SubjectValidationError);
   });
 
@@ -133,7 +132,7 @@ describe.skipIf(!SUPABASE_ANON_KEY)('Disciplinas e Tópicos (RF03, RN01, RNF07)'
     );
 
     await subjects.renameTopic(subject.topics[0], 'Modelo OSI');
-    await expect(subjects.setTopicStatus(subject.topics[0], 'completed')).rejects.toBeInstanceOf(
+    await expect(subjects.setTopicStatus(subject.topics[0], 'dismissed')).rejects.toBeInstanceOf(
       StaleRecordError,
     );
     expect(await read()).toMatchObject({
@@ -159,7 +158,7 @@ describe.skipIf(!SUPABASE_ANON_KEY)('Disciplinas e Tópicos (RF03, RN01, RNF07)'
       RecordUnavailableError,
     );
     await expect(
-      other.subjects.setTopicStatus(subject.topics[0], 'completed'),
+      other.subjects.setTopicStatus(subject.topics[0], 'dismissed'),
     ).rejects.toBeInstanceOf(RecordUnavailableError);
 
     const forged = await other.client

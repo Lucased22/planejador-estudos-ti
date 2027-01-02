@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue';
+import { getReviewService } from '@/infrastructure/supabase';
+import { useCurrentDay } from '@/modules/auth/composables/useCurrentDay';
 import { useSubjectSaver } from '../composables/useSubjectSaver';
 import {
   DIFFICULTY_OPTIONS,
@@ -12,7 +14,8 @@ import type { Subject, SubjectInput, Topic, TopicStatus } from '../types';
 import SubjectForm from './SubjectForm.vue';
 import TopicForm from './TopicForm.vue';
 
-const props = defineProps<{ subject: Subject }>();
+const props = defineProps<{ subject: Subject; planId: string }>();
+const currentDay = useCurrentDay();
 const { saving, save, dismiss } = useSubjectSaver();
 
 const root = ref<HTMLElement | null>(null);
@@ -97,10 +100,23 @@ function renameTopic(name: string) {
 }
 
 function setStatus(topic: Topic, status: TopicStatus) {
+  const onDone = () => focusLater(`[data-topic="${topic.id}"] button`);
+  if (status === 'completed') {
+    const completion = { id: crypto.randomUUID(), completedOn: currentDay() };
+    void save({
+      run: () => getReviewService().completeTopic(props.planId, props.subject.id, topic, completion),
+      success: 'Tópico concluído e Revisões agendadas.',
+      onDone,
+    });
+    return;
+  }
   void save({
     run: (service) => service.setTopicStatus(topic, status),
-    success: `Tópico marcado como ${TOPIC_STATUS_LABELS[status].toLowerCase()}.`,
-    onDone: () => focusLater(`[data-topic="${topic.id}"] button`),
+    success:
+      topic.status === 'completed'
+        ? 'Tópico reaberto. As Revisões pendentes dele foram dispensadas.'
+        : `Tópico marcado como ${TOPIC_STATUS_LABELS[status].toLowerCase()}.`,
+    onDone,
   });
 }
 </script>

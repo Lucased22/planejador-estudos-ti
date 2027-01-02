@@ -101,6 +101,10 @@ describe('Previsão diária (RF05, RN04, RN05, RN11, RN21)', () => {
     expect(result.shortfall).toEqual([{ subjectId: 'A', missing: 1 }]);
     expect(forecastForPlan(schedule, subjects, null, MONDAY, 'UTC')!.days).toHaveLength(7);
     expect(forecastForPlan({ ...schedule, round: null }, subjects, null, MONDAY, 'UTC')).toBeNull();
+    const reviews = [{ id: '9', dueDate: '2027-01-01', label: 'T3' }];
+    expect(summary(forecastForPlan(schedule, subjects, null, MONDAY, 'UTC', reviews)!)[0]).toBe(
+      '04:R9 ?B20',
+    );
   });
 
   it('avisa quando o Bloco não cabe em nenhum dia', () => {

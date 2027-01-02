@@ -630,6 +630,10 @@ textarea.input {
   overflow-wrap: anywhere;
 }
 
+.review-group {
+  margin: 1rem 0;
+}
+
 .timer-clock {
   margin: 0.5rem 0;
   font-size: 2.5rem;

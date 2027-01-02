@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from 'vue';
-import { getSessionService, getTimerService } from '@/infrastructure/supabase';
+import { getReviewService, getSessionService, getTimerService } from '@/infrastructure/supabase';
+import {
+  ReviewChangedError,
+  type ReviewCompletion,
+} from '@/modules/reviews/services/review-service';
 import type { CalendarDate } from '@/modules/plans/types';
 import type { NextBlock } from '@/modules/scheduling/services/block-rules';
 import type { Subject } from '@/modules/subjects/types';
@@ -34,8 +38,9 @@ const props = withDefaults(
     currentDay: () => CalendarDate;
     session?: StudySession;
     timed?: TimedSession;
+    completion?: ReviewCompletion;
   }>(),
-  { next: null, linkBlockId: null, session: undefined, timed: undefined },
+  { next: null, linkBlockId: null, session: undefined, timed: undefined, completion: undefined },
 );
 const emit = defineEmits<{
   saved: [];
@@ -49,7 +54,8 @@ const editing = ref<StudySession | null>(props.session ?? null);
 
 const sessionId = crypto.randomUUID();
 // O Bloco fica fixo enquanto o formulário está aberto, para detectar mudanças remotas.
-const target = ref<NextBlock | null>(editing.value ? null : props.next);
+const isReview = props.completion !== undefined;
+const target = ref<NextBlock | null>(editing.value || isReview ? null : props.next);
 const linked = ref(
   target.value !== null && (props.timed !== undefined || target.value.block.id === props.linkBlockId),
 );
@@ -79,6 +85,12 @@ function fill(session: StudySession) {
   });
 }
 if (editing.value) fill(editing.value);
+if (props.completion) {
+  form.subjectId = props.completion.review.subjectId;
+  form.topicId = props.completion.review.topicId;
+  form.type = 'review';
+  form.minutes = props.completion.minutes;
+}
 const measured = props.timed ? studiedMinutes(props.timed.seconds) : 0;
 const confirmMeasured = computed(
   () =>
@@ -128,7 +140,11 @@ watch(props.currentDay, (day) => {
   if (!editing.value && !props.timed && form.date === today.value) form.date = day;
   today.value = day;
 });
-onMounted(() => formElement.value?.querySelector<HTMLElement>('input, select:not(:disabled)')?.focus());
+onMounted(() =>
+  formElement.value
+    ?.querySelector<HTMLElement>(isReview ? '#sessao-minutos' : 'input, select:not(:disabled)')
+    ?.focus(),
+);
 
 watch(
   () => props.next,
@@ -143,7 +159,7 @@ watch(
       if (!confirmed && confirmMeasured.value) form.minutes = '';
       return;
     }
-    if (editing.value || locked.value || (linked.value && !refreshing)) return;
+    if (isReview || editing.value || locked.value || (linked.value && !refreshing)) return;
     if (refreshing) {
       form.minutes = '';
       remainder.value = '';
@@ -190,7 +206,9 @@ async function save(input: SessionInput, block: BlockLink | null): Promise<void>
   attempted.value = true;
   failure.value = null;
   try {
-    if (props.timed) {
+    if (props.completion) {
+      await getReviewService().complete(props.completion.review, sessionId, input, today.value);
+    } else if (props.timed) {
       await getTimerService().finish(props.timed.timer, input, block, today.value);
     } else if (editing.value) {
       await getSessionService().update(editing.value, input, today.value);
@@ -204,6 +222,7 @@ async function save(input: SessionInput, block: BlockLink | null): Promise<void>
       await loadCurrentVersion(editing.value.id, message);
     } else if (
       err instanceof SessionGoneError ||
+      err instanceof ReviewChangedError ||
       err instanceof TimerChangedError ||
       err instanceof TimerGoneError
     ) {
@@ -266,8 +285,19 @@ const describe = (key: keyof SessionInput) => (errors.value[key] ? `sessao-${key
   <form ref="formElement" class="form-stack subject-form" novalidate @submit.prevent="submit">
     <fieldset class="scale form-stack" :disabled="locked">
       <legend class="model-section__title">
-        {{ editing ? 'Editar Sessão' : timed ? 'Finalizar Cronômetro' : 'Registrar Sessão' }}
+        {{
+          completion
+            ? 'Concluir Revisão'
+            : editing
+              ? 'Editar Sessão'
+              : timed
+                ? 'Finalizar Cronômetro'
+                : 'Registrar Sessão'
+        }}
       </legend>
+      <p v-if="completion" class="muted-text">
+        A duração sugerida é {{ completion.minutes }} min. Informe o tempo realmente estudado.
+      </p>
       <template v-if="timed">
         <p v-if="target">Vinculada ao Bloco de {{ target.block.minutes }} min.</p>
         <p v-else class="field__warning" role="status">
@@ -306,7 +336,7 @@ const describe = (key: keyof SessionInput) => (errors.value[key] ? `sessao-${key
           id="sessao-disciplina"
           v-model="form.subjectId"
           class="select"
-          :disabled="linked || editing !== null || timed !== undefined"
+          :disabled="linked || editing !== null || timed !== undefined || isReview"
           :aria-invalid="Boolean(errors.subjectId)"
           :aria-describedby="describe('subjectId')"
           @change="changeSubject"
@@ -334,7 +364,7 @@ const describe = (key: keyof SessionInput) => (errors.value[key] ? `sessao-${key
       <div class="cycle-grid cycle-grid--wide">
         <div class="field">
           <label for="sessao-tipo" class="field__label">Tipo</label>
-          <select id="sessao-tipo" v-model="form.type" class="select">
+          <select id="sessao-tipo" v-model="form.type" class="select" :disabled="isReview">
             <option v-for="(label, value) in SESSION_TYPE_LABELS" :key="value" :value="value">
               {{ label }}
             </option>

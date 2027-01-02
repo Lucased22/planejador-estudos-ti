@@ -2,7 +2,14 @@
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { useAuthStore } from '@/app/stores/useAuthStore';
-import { getPlanService, getSchedulingService, getSubjectService } from '@/infrastructure/supabase';
+import {
+  getPlanService,
+  getReviewService,
+  getSchedulingService,
+  getSubjectService,
+} from '@/infrastructure/supabase';
+import { subjectAndTopicNames } from '@/modules/subjects/services/subject-rules';
+import type { Review } from '@/modules/reviews/types';
 import { detectBrowserTimezone } from '@/modules/auth/services/timezone';
 import { formatExamDate } from '@/modules/plans/services/plan-rules';
 import type { Plan } from '@/modules/plans/types';
@@ -19,20 +26,22 @@ const authStore = useAuthStore();
 interface PageData extends Schedule {
   plan: Plan | null;
   subjects: Subject[];
+  reviews: Review[];
   now: Date;
 }
 
-const empty: PageData = { plan: null, subjects: [], availability: null, round: null, now: new Date() };
+const empty: PageData = { plan: null, subjects: [], reviews: [], availability: null, round: null, now: new Date() };
 
 const { data, loaded, loadError, reload } = useRemoteData<PageData>(
   async () => {
     const plan = (await getPlanService().list()).find((item) => item.id === planId);
     if (!plan) return empty;
-    const [subjects, schedule] = await Promise.all([
+    const [subjects, schedule, reviews] = await Promise.all([
       getSubjectService().listByPlan(planId),
       getSchedulingService().loadCurrent(planId),
+      getReviewService().listPending(planId),
     ]);
-    return { plan, subjects, ...schedule, now: new Date() };
+    return { plan, subjects, reviews, ...schedule, now: new Date() };
   },
   empty,
   'Não foi possível carregar a Previsão.',
@@ -44,7 +53,13 @@ const forecast = computed(() => {
   const { plan, subjects, now } = data.value;
   if (!plan?.isActive) return null;
   const timezone = authStore.profile?.timezone ?? detectBrowserTimezone();
-  return forecastForPlan(data.value, subjects, plan.examDate, now, timezone);
+  const labels = subjectAndTopicNames(subjects);
+  const reviews = data.value.reviews.map((review) => ({
+    id: review.id,
+    dueDate: review.dueDate,
+    label: `${labels.get(review.topicId)} (${labels.get(review.subjectId)})`,
+  }));
+  return forecastForPlan(data.value, subjects, plan.examDate, now, timezone, reviews);
 });
 const hasAvailability = computed(() => weeklyMinutes(data.value.availability?.minutes ?? []) > 0);
 </script>

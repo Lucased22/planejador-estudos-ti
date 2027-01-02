@@ -60,6 +60,9 @@ function create(input: SubjectInput) {
         <RouterLink :to="`/planos/${planId}/ciclo`" class="button button--secondary">
           Disponibilidade e Ciclo
         </RouterLink>
+        <RouterLink :to="`/planos/${planId}/revisoes`" class="button button--secondary">
+          Revisões
+        </RouterLink>
         <button
           v-if="!newSubjectId"
           type="button"
@@ -103,7 +106,7 @@ function create(input: SubjectInput) {
         />
         <p v-else-if="data.subjects.length === 0">Este Plano ainda não tem Disciplinas.</p>
         <ul class="subject-list">
-          <SubjectCard v-for="subject in data.subjects" :key="subject.id" :subject="subject" />
+          <SubjectCard v-for="subject in data.subjects" :key="subject.id" :subject="subject" :plan-id="planId" />
         </ul>
       </template>
     </template>

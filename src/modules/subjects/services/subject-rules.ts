@@ -1,4 +1,4 @@
-import type { SubjectInput, Topic, TopicStatus } from '../types';
+import type { Subject, SubjectInput, Topic, TopicStatus } from '../types';
 
 const NAME_MAX_LENGTH = 200;
 
@@ -69,6 +69,16 @@ export function describeTopicProgress(topics: Pick<Topic, 'status'>[]): string {
   if (studied.length === 0) return 'Todos os Tópicos dispensados';
   const completed = studied.filter((topic) => topic.status === 'completed').length;
   return `${completed} de ${studied.length} ${studied.length === 1 ? 'Tópico concluído' : 'Tópicos concluídos'}`;
+}
+
+/** Nomes de Disciplinas e Tópicos por id. */
+export function subjectAndTopicNames(subjects: Subject[]): Map<string, string> {
+  return new Map(
+    subjects.flatMap((s) => [
+      [s.id, s.name] as const,
+      ...s.topics.map((t) => [t.id, t.name] as const),
+    ]),
+  );
 }
 
 export interface TopicAction {

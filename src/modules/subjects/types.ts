@@ -22,7 +22,9 @@ export interface Subject extends VersionedRef, SubjectInput {
 }
 
 export type SubjectChanges = Partial<SubjectInput & { isActive: boolean }>;
-export type TopicChanges = Partial<Pick<Topic, 'name' | 'status'>>;
+export type TopicChanges = Partial<Pick<Topic, 'name'>>;
+/** A conclusão passa pelo serviço de Revisões. */
+export type ManualTopicStatus = Exclude<TopicStatus, 'completed'>;
 
 export interface SubjectRepository {
   listByPlan(planId: string): Promise<Subject[]>;
@@ -30,4 +32,5 @@ export interface SubjectRepository {
   updateSubject(subject: VersionedRef, changes: SubjectChanges): Promise<void>;
   createTopic(id: string, subjectId: string, name: string): Promise<void>;
   updateTopic(topic: VersionedRef, changes: TopicChanges): Promise<void>;
+  setTopicStatus(topic: VersionedRef, status: ManualTopicStatus): Promise<void>;
 }

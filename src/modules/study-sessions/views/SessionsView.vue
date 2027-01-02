@@ -1,18 +1,20 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue';
+import { computed, nextTick, ref, shallowRef, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { useAuthStore } from '@/app/stores/useAuthStore';
 import {
   getPlanService,
+  getReviewService,
   getSchedulingService,
   getSessionService,
   getSubjectService,
 } from '@/infrastructure/supabase';
-import { detectBrowserTimezone } from '@/modules/auth/services/timezone';
-import { formatExamDate, todayInTimezone } from '@/modules/plans/services/plan-rules';
+import { useCurrentDay } from '@/modules/auth/composables/useCurrentDay';
+import { formatExamDate } from '@/modules/plans/services/plan-rules';
+import type { ReviewCompletion } from '@/modules/reviews/services/review-service';
 import { nextBlock } from '@/modules/scheduling/services/block-rules';
 import { formatMinutes } from '@/modules/scheduling/services/cycle-rules';
 import type { CycleBlock } from '@/modules/scheduling/types';
+import { subjectAndTopicNames } from '@/modules/subjects/services/subject-rules';
 import type { Subject } from '@/modules/subjects/types';
 import ErrorAlert from '@/shared/ErrorAlert.vue';
 import LoadState from '@/shared/LoadState.vue';
@@ -31,7 +33,6 @@ const PAGE = 30;
 const route = useRoute();
 const router = useRouter();
 const planId = String(route.params.id);
-const authStore = useAuthStore();
 
 interface PageData {
   planName: string | null;
@@ -48,10 +49,25 @@ const empty: PageData = {
   sessions: [],
 };
 
+let reviewId = typeof route.query.revisao === 'string' ? route.query.revisao : null;
+const fromReview = reviewId !== null;
+const reviewOrigin = route.query.origem === 'inicio' ? '/' : `/planos/${planId}/revisoes`;
+const completion = shallowRef<ReviewCompletion | null>(null);
+let formLocked = false;
+const setFormLocked = (value: boolean) => {
+  formLocked = value;
+};
+
 const { data, loaded, loadError, reload } = useRemoteData<PageData>(
   async () => {
     const plan = (await getPlanService().list()).find((item) => item.id === planId);
     if (!plan) return empty;
+    if (reviewId) {
+      completion.value = await getReviewService().loadForCompletion(planId, reviewId);
+      reviewId = null;
+      formOpen.value = completion.value !== null;
+      if (!completion.value) notice.value = 'Esta Revisão não está mais pendente.';
+    }
     const [subjects, schedule, sessions] = await Promise.all([
       getSubjectService().listByPlan(planId),
       // Uma falha no Ciclo não deve esconder o histórico.
@@ -72,8 +88,7 @@ const { data, loaded, loadError, reload } = useRemoteData<PageData>(
   'Não foi possível carregar o histórico.',
 );
 
-const currentDay = () =>
-  todayInTimezone(authStore.profile?.timezone ?? detectBrowserTimezone(), new Date());
+const currentDay = useCurrentDay();
 
 const linkBlockId = ref(typeof route.query.bloco === 'string' ? route.query.bloco : null);
 const formOpen = ref(linkBlockId.value !== null);
@@ -94,15 +109,7 @@ const limit = ref(PAGE);
 
 const next = computed(() => nextBlock(data.value.blocks, data.value.subjects));
 const totals = computed(() => summarizeSessions(data.value.sessions));
-const names = computed(
-  () =>
-    new Map(
-      data.value.subjects.flatMap((s) => [
-        [s.id, s.name] as const,
-        ...s.topics.map((t) => [t.id, t.name] as const),
-      ]),
-    ),
-);
+const names = computed(() => subjectAndTopicNames(data.value.subjects));
 
 function clearFeedback() {
   success.value = '';
@@ -116,11 +123,19 @@ function open() {
   formOpen.value = true;
 }
 
-async function close(saved: boolean) {
+async function close(saved: boolean, problem = '') {
+  const wasReview = completion.value !== null;
+  if (wasReview && !saved && !problem && !formLocked) {
+    await router.push(reviewOrigin);
+    return;
+  }
+  completion.value = null;
+  formLocked = false;
   formOpen.value = false;
-  success.value = saved ? 'Sessão registrada.' : '';
+  notice.value = problem;
+  success.value = saved ? (wasReview ? 'Revisão concluída.' : 'Sessão registrada.') : '';
   closing.value = true;
-  if (route.query.bloco) void router.replace({ query: {} });
+  if (route.query.bloco || route.query.revisao) void router.replace({ query: {} });
   await nextTick();
   openButton.value?.focus();
   await reload();
@@ -207,7 +222,10 @@ async function retryCycle() {
     <LoadState :loaded="loaded" :error="loadError" @retry="reload" />
     <div v-if="success" class="alert alert--success plans-feedback" role="status">
       <span>{{ success }}</span>
-      <RouterLink to="/">Ir para o início</RouterLink>
+      <RouterLink v-if="fromReview && reviewOrigin !== '/'" :to="reviewOrigin">
+        Voltar para Revisões
+      </RouterLink>
+      <RouterLink v-else to="/">Ir para o início</RouterLink>
     </div>
 
     <template v-if="loaded">
@@ -234,8 +252,11 @@ async function retryCycle() {
           :next="next"
           :link-block-id="linkBlockId"
           :current-day="currentDay"
+          :completion="completion ?? undefined"
           @saved="close(true)"
           @cancel="close(false)"
+          @gone="close(false, $event)"
+          @locked="setFormLocked"
           @stale="reload"
         />
 
@@ -244,6 +265,9 @@ async function retryCycle() {
             Histórico
           </h2>
           <ErrorAlert v-if="notice" :message="notice" />
+          <p v-if="notice && fromReview">
+            <RouterLink :to="`/planos/${planId}/revisoes`">Ver Revisões</RouterLink>
+          </p>
           <SessionForm
             v-if="editing"
             :plan-id="planId"

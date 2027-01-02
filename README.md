@@ -21,10 +21,11 @@ O projeto já tem código. O que funciona hoje:
 - consultar a Previsão diária, com avisos de dia curto e de prazo insuficiente;
 - medir o tempo do próximo Bloco com um Cronômetro retomável em outro dispositivo;
 - registrar Sessões de estudo manualmente, avançar o Ciclo, consultar o histórico e editar ou apagar Sessões;
+- agendar Revisões ao concluir Tópicos, concluí-las, adiá-las ou dispensá-las;
 - isolar os dados de cada usuário no banco (RLS);
 - acessar o app publicado em [planejador-estudos-ti.pages.dev](https://planejador-estudos-ti.pages.dev).
 
-Ainda não implementado: recálculo, Revisões, Painel, arquivamento de Planos e exportação. As próximas fatias possíveis são [Revisões](https://github.com/Lucased22/planejador-estudos-ti/issues/13) e [recálculo](https://github.com/Lucased22/planejador-estudos-ti/issues/14).
+Ainda não implementado: recálculo, Painel, arquivamento de Planos e exportação. As próximas fatias possíveis são [Painel](https://github.com/Lucased22/planejador-estudos-ti/issues/15) e [recálculo](https://github.com/Lucased22/planejador-estudos-ti/issues/14).
 
 ## Funcionalidades do MVP
 
@@ -58,6 +59,7 @@ planejador-estudos-ti/
 │   ├── modules/subjects/      Disciplinas e Tópicos
 │   ├── modules/scheduling/    Disponibilidade, Voltas, próximo Bloco e Previsão
 │   ├── modules/study-sessions/  Sessões de estudo e histórico
+│   ├── modules/reviews/       Revisões
 │   ├── shared/                carga de dados e avisos reutilizados entre módulos
 │   ├── infrastructure/supabase/  cliente e repositórios; único lugar que fala com o Supabase
 │   ├── App.vue
@@ -74,7 +76,7 @@ planejador-estudos-ti/
 └── README.md
 ```
 
-Os módulos `reviews` e `dashboard` entram em `src/modules/` conforme forem implementados. Detalhes em `docs/03-arquitetura-e-pastas.md`.
+O módulo `dashboard` entra em `src/modules/` quando for implementado. Detalhes em `docs/03-arquitetura-e-pastas.md`.
 
 Fluxo do código: página ou componente → serviço de aplicação → repositório → Supabase. Componentes Vue não chamam o cliente Supabase diretamente.
 

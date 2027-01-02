@@ -135,6 +135,7 @@ export function forecastForPlan(
   examDate: CalendarDate | null,
   now: Date,
   timezone: string,
+  reviews: ForecastReview[] = [],
 ): Forecast | null {
   if (!availability || !round) return null;
   const next = generateRound(
@@ -146,8 +147,7 @@ export function forecastForPlan(
     ...availability,
     blocks: pendingBlocks(round.blocks),
     nextRound: next.ok ? next.blocks : [],
-    // As Revisões entram na #13.
-    reviews: [],
+    reviews,
     now,
     timezone,
     examDate,

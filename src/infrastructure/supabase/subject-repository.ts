@@ -130,5 +130,17 @@ export function createSupabaseSubjectRepository(client: SupabaseClient): Subject
 
     updateTopic: (topic, changes) =>
       update('topics', topic, { ...changes }, 'Não foi possível salvar o Tópico.'),
+
+    async setTopicStatus(topic, status) {
+      const { error } = await client.rpc('set_topic_status', {
+        p_topic_id: topic.id,
+        p_version: topic.version,
+        p_status: status,
+      });
+      if (!error) return;
+      if (error.code === 'PT409') throw new StaleRecordError();
+      if (error.code === 'P0002') throw new RecordUnavailableError();
+      throw new Error('Não foi possível salvar o Tópico.');
+    },
   };
 }

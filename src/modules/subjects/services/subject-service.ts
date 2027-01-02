@@ -74,7 +74,10 @@ export function createSubjectService(repository: SubjectRepository): SubjectServ
       if (!availableTopicActions(topic.status).some((action) => action.target === status)) {
         throw new SubjectValidationError('Reabra o Tópico antes de mudar o estado.');
       }
-      await repository.updateTopic(topic, { status });
+      if (status === 'completed') {
+        throw new SubjectValidationError('A conclusão do Tópico deve agendar as Revisões.');
+      }
+      await repository.setTopicStatus(topic, status);
     },
   };
 }
