@@ -19,6 +19,9 @@ const { plans, activePlan, loaded, loadError, reload } = usePlans();
           <RouterLink :to="`/planos/${activePlan.id}/disciplinas`" class="button button--primary">
             Disciplinas e Tópicos
           </RouterLink>
+          <RouterLink :to="`/planos/${activePlan.id}/ciclo`" class="button button--secondary">
+            Disponibilidade e Ciclo
+          </RouterLink>
           <RouterLink to="/planos" class="button button--secondary">Gerenciar Planos</RouterLink>
         </div>
       </template>

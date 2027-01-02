@@ -4,7 +4,7 @@
 
 Aplicação única com módulos por funcionalidade. A interface chama serviços de aplicação, que utilizam repositórios para persistência. Regras puras de planejamento ficam independentes de Vue e do fornecedor de banco.
 
-O código atual cobre `auth` (conta, sessão e perfil com fuso horário), `plans` (criação, edição e ativação de Planos e criação por Modelo de plano embutido ou importado), `subjects` (Disciplinas e Tópicos), o roteamento e o cliente Supabase. Os demais módulos entram quando houver arquivo para eles.
+O código atual cobre `auth` (conta, sessão e perfil com fuso horário), `plans` (criação, edição e ativação de Planos e criação por Modelo de plano embutido ou importado), `subjects` (Disciplinas e Tópicos), `scheduling` (Disponibilidade e geração da Volta), o roteamento e o cliente Supabase. Os demais módulos entram quando houver arquivo para eles.
 
 ## Estrutura atual
 
@@ -26,7 +26,8 @@ planejador-estudos-ti/
 │   ├── modules/
 │   │   ├── auth/
 │   │   ├── plans/
-│   │   └── subjects/
+│   │   ├── subjects/
+│   │   └── scheduling/
 │   ├── shared/
 │   ├── infrastructure/
 │   │   └── supabase/
@@ -47,7 +48,7 @@ planejador-estudos-ti/
 └── README.md
 ~~~
 
-Pastas previstas para o restante do MVP, criadas sob demanda em `src/modules/`: `scheduling`, `study-sessions`, `reviews`, `dashboard`. `src/shared/` guarda apenas o que já é reutilizado entre módulos.
+Pastas previstas para o restante do MVP, criadas sob demanda em `src/modules/`: `study-sessions`, `reviews`, `dashboard`. `src/shared/` guarda apenas o que já é reutilizado entre módulos.
 
 ## Organização interna
 
@@ -68,8 +69,8 @@ Cada módulo pode conter views, components, services, repositories e types confo
 - study_plans — proprietário, nome, data da prova, indicação de plano ativo, arquivamento e versão. Criação e ativação passam pelas funções `create_study_plan`, `create_study_plan_from_model` e `activate_study_plan`; a versão muda só quando o conteúdo do plano muda.
 - subjects — disciplina do plano, com nome único no plano, peso, dificuldade, indicação de ativa, ordem de cadastro e versão.
 - topics — tópicos da disciplina, em ordem, com estado (pendente, concluído ou dispensado) e versão.
-- weekly_availability — minutos disponíveis por plano e dia da semana.
-- cycle_items — ordem, duração, estado e referência à disciplina. O tópico é sugerido ao abrir o bloco e registrado na sessão.
+- weekly_availability — uma linha por plano, com os minutos de cada dia da semana (segunda a domingo), as durações de bloco e de revisão e a versão.
+- cycle_items — número da volta, ordem, duração, estado (pendente ou concluído) e referência à disciplina. Gravados pela função `create_cycle_round`. O tópico é sugerido ao abrir o bloco e registrado na sessão.
 - study_sessions — tempo real, tipo, data, tópico, bloco opcional e contagens opcionais.
 - reviews — tópico, sessão de origem, intervalo, vencimento e estado.
 - timer_state — estado do cronômetro ativo por usuário.
@@ -86,7 +87,7 @@ Identificadores de usuários são associados às contas do serviço de autentica
 
 ## Testes prioritários
 
-- Distribuição com capacidade zero, pesos distintos e disponibilidade reduzida.
+- Distribuição com capacidade zero, pesos distintos e disponibilidade reduzida; coberto em `tests/unit/cycle-rules.spec.ts` e `tests/integration/scheduling.spec.ts`.
 - Sessão parcial com manutenção ou encerramento do restante.
 - Revisão sem duplicação após repetição da gravação.
 - Reorganização sem alteração do histórico.

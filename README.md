@@ -16,10 +16,11 @@ O projeto já tem código. O que funciona hoje:
 - criar e editar Planos em branco e escolher o Plano ativo;
 - criar Planos a partir dos Modelos de plano embutidos ou de um Modelo de plano em JSON, com prévia e confirmação;
 - cadastrar, editar, ativar e desativar Disciplinas e acompanhar o estado dos Tópicos;
+- informar a Disponibilidade semanal e as durações e gerar a primeira Volta do Ciclo;
 - isolar os dados de cada usuário no banco (RLS);
 - acessar o app publicado em [planejador-estudos-ti.pages.dev](https://planejador-estudos-ti.pages.dev).
 
-Ainda não implementado: Ciclo, Previsão, Cronômetro, Sessões, Revisões, Painel, arquivamento de Planos e exportação. As próximas fatias possíveis são [Disponibilidade e geração da Volta](https://github.com/Lucased22/planejador-estudos-ti/issues/7) e [registro manual de Sessão](https://github.com/Lucased22/planejador-estudos-ti/issues/10).
+Ainda não implementado: próximo Bloco e avanço do Ciclo, Previsão, Cronômetro, Sessões, Revisões, Painel, arquivamento de Planos e exportação. As próximas fatias possíveis são [próximo Bloco](https://github.com/Lucased22/planejador-estudos-ti/issues/8), [Previsão diária](https://github.com/Lucased22/planejador-estudos-ti/issues/9) e [registro manual de Sessão](https://github.com/Lucased22/planejador-estudos-ti/issues/10).
 
 ## Funcionalidades do MVP
 
@@ -51,6 +52,7 @@ planejador-estudos-ti/
 │   ├── modules/auth/          login, perfil e fuso horário
 │   ├── modules/plans/         Planos, Plano ativo e Modelos de plano
 │   ├── modules/subjects/      Disciplinas e Tópicos
+│   ├── modules/scheduling/    Disponibilidade e geração da Volta
 │   ├── shared/                carga de dados e avisos reutilizados entre módulos
 │   ├── infrastructure/supabase/  cliente e repositórios; único lugar que fala com o Supabase
 │   ├── App.vue

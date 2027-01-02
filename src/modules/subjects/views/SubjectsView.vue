@@ -56,14 +56,19 @@ function create(input: SubjectInput) {
         <h1 id="titulo-disciplinas" class="card__title">Disciplinas</h1>
         <p v-if="data.planName" class="muted-text subject-page__plan">{{ data.planName }}</p>
       </div>
-      <button
-        v-if="data.planName && !newSubjectId"
-        type="button"
-        class="button button--primary"
-        @click="openForm"
-      >
-        Nova Disciplina
-      </button>
+      <div v-if="data.planName" class="actions-row">
+        <RouterLink :to="`/planos/${planId}/ciclo`" class="button button--secondary">
+          Disponibilidade e Ciclo
+        </RouterLink>
+        <button
+          v-if="!newSubjectId"
+          type="button"
+          class="button button--primary"
+          @click="openForm"
+        >
+          Nova Disciplina
+        </button>
+      </div>
     </div>
 
     <div class="subject-feedback">

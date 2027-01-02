@@ -41,6 +41,6 @@ Não foi confirmado neste levantamento um edital de 2027 com conteúdo programá
 
 - Mostrar a situação de cada modelo na seleção, especialmente o aviso de pré-edital para BNB e TJAM.
 - Validar os JSONs pelas regras de `RN14`. A prévia permite ajustar a data da prova; a edição de Disciplinas e Tópicos na prévia fica para depois do MVP (`RF13`).
-- Disponibilidade e durações serão informadas pelo usuário quando o Ciclo for implementado. Os modelos não incluem Sessões, Revisões ou tempo realizado.
+- Disponibilidade e durações são informadas pelo usuário depois de criar o Plano. Os modelos não incluem Sessões, Revisões ou tempo realizado.
 - Ao atualizar um modelo, manter Planos existentes e seu histórico. A nova versão deve valer para novas criações.
 - Conferir retificações das fontes oficiais e atualizar data, tópicos e pesos com registro da origem. Para pré-editais, substituir as hipóteses pela versão oficial após a publicação.

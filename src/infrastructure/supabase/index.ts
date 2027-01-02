@@ -6,6 +6,11 @@ import {
   type SubjectService,
 } from '@/modules/subjects/services/subject-service';
 import { createSupabaseSubjectRepository } from './subject-repository';
+import {
+  createSchedulingService,
+  type SchedulingService,
+} from '@/modules/scheduling/services/scheduling-service';
+import { createSupabaseSchedulingRepository } from './scheduling-repository';
 import { getSupabaseClient } from './client';
 import { createSupabaseAuthRepository } from './auth-repository';
 import { createSupabaseProfileRepository } from './profile-repository';
@@ -19,6 +24,16 @@ export function getSubjectService(): SubjectService {
     createSupabaseSubjectRepository(getSupabaseClient()),
   );
   return cachedSubjectService;
+}
+
+let cachedSchedulingService: SchedulingService | null = null;
+
+export function getSchedulingService(): SchedulingService {
+  cachedSchedulingService ??= createSchedulingService(
+    createSupabaseSchedulingRepository(getSupabaseClient()),
+    getSubjectService(),
+  );
+  return cachedSchedulingService;
 }
 
 export function getPlanService(): PlanService {

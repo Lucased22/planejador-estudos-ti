@@ -53,6 +53,12 @@ const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
+      path: '/planos/:id/ciclo',
+      name: 'cycle',
+      component: () => import('@/modules/scheduling/views/CycleView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
       path: '/planos/:id/editar',
       name: 'edit-plan',
       component: PlanFormView,

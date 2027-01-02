@@ -33,9 +33,11 @@ Navegador → aplicação Vue → serviço de dados da aplicação → API do Su
 
 - Identificadores de sessões, revisões e conclusões de tópico são UUIDs gerados no navegador; repetir a mesma gravação não cria registros novos. Revisões são únicas por tópico, intervalo e conclusão.
 - A criação de plano também usa UUID gerado no navegador. Um índice único parcial garante no máximo um plano ativo por usuário.
-- Criar plano em branco, trocar o plano ativo, finalizar sessão, criar plano com disciplinas e tópicos, concluir tópico e refazer a volta são funções transacionais no PostgreSQL chamadas por RPC (ver `docs/adr/0001-escritas-criticas-em-funcoes-transacionais.md`). O restante usa a API comum protegida por RLS.
+- Criar plano em branco, trocar o plano ativo, gravar uma volta do ciclo, finalizar sessão, criar plano com disciplinas e tópicos, concluir tópico e refazer a volta são funções transacionais no PostgreSQL chamadas por RPC (ver `docs/adr/0001-escritas-criticas-em-funcoes-transacionais.md`). O restante usa a API comum protegida por RLS.
 - Até as revisões existirem, concluir tópico é uma atualização comum; a função transacional e o registro de conclusão entram junto com as revisões.
-- Gravação repetida com versão desatualizada, mas com os mesmos valores já gravados, é aceita como repetição idempotente em planos, disciplinas e tópicos.
+- Gravação repetida com versão desatualizada, mas com os mesmos valores já gravados, é aceita como repetição idempotente em planos, disciplinas, tópicos e disponibilidade.
+- A volta é calculada no navegador e gravada pela função `create_cycle_round`. Repetir o número de uma volta já gravada não tem efeito, e uma volta calculada com disponibilidade desatualizada é recusada.
+- Até o recálculo (`RN12`) existir, mudanças de prioridade feitas depois de gerar o ciclo não alteram a volta atual.
 - Registros editáveis têm coluna de versão. Gravação com versão desatualizada é recusada; a interface avisa que o item foi alterado em outro dispositivo e recarrega, sem mesclagem automática.
 
 ### Importação de Modelo de plano
