@@ -44,7 +44,9 @@ a {
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
-select:focus-visible {
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
   box-shadow: var(--focus-ring);
@@ -484,6 +486,62 @@ select:focus-visible {
 
 a.button {
   text-decoration: none;
+}
+
+.status-badge--warning,
+.alert--warning {
+  background: #fff8c5;
+  color: #7a4f01;
+}
+
+.alert--warning {
+  border: 1px solid rgba(154, 103, 0, 0.4);
+}
+
+.model-section {
+  margin-top: 1.75rem;
+}
+
+.model-section__title {
+  margin: 0 0 0.75rem;
+  font-size: 1.15rem;
+}
+
+textarea.input {
+  resize: vertical;
+  font-family: inherit;
+}
+
+.model-json,
+.model-prompt {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.85rem;
+}
+
+.model-prompt {
+  margin: 0;
+  padding: 0.75rem;
+  max-height: 20rem;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--color-bg);
+  border-radius: var(--radius);
+}
+
+.model-errors {
+  margin: 0.5rem 0 0;
+  padding-left: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+.model-summary {
+  margin-top: 0.25rem;
+}
+
+.model-date {
+  max-width: 24rem;
+  margin-bottom: 1.25rem;
 }
 
 @media (min-width: 640px) {

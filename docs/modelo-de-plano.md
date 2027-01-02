@@ -1,6 +1,6 @@
 # Modelo de plano
 
-Formato JSON aceito na importação de planos (`RF15`) e usado pelo modelo embutido da ANPD (`RF14`). Não é a Exportação (`RF12`), que é um backup completo com sessões e revisões.
+Formato JSON aceito na importação de planos (`RF15`) e usado pelos modelos embutidos (`RF14`). Não é a Exportação (`RF12`), que é um backup completo com sessões e revisões.
 
 ## Formato
 
@@ -27,18 +27,18 @@ Os nomes das chaves ficam em inglês (`AGENTS.md`). Os textos de nome e tópico 
 - `schema_version` obrigatório e igual a `1`.
 - `name` obrigatório, de 1 a 200 caracteres.
 - `exam_date` opcional: `null` ou data válida no formato `AAAA-MM-DD`. Data anterior a hoje gera aviso, não erro, porque o usuário pode estar estudando por editais anteriores enquanto aguarda o próximo.
-- `subjects` com de 1 a 40 disciplinas. Nomes repetidos no mesmo plano são recusados.
+- `subjects` com de 1 a 40 disciplinas. Nomes repetidos no mesmo plano são recusados, sem diferenciar maiúsculas.
 - Chaves desconhecidas são ignoradas, sem erro.
 - Cada disciplina tem `name` de 1 a 200 caracteres, `weight` inteiro de 1 a 5 e `difficulty` inteiro de 1 a 3.
 - Cada disciplina tem `topics` com de 1 a 150 tópicos, cada um de 1 a 200 caracteres. Disciplina sem tópicos é recusada.
-- Entrada aceita: texto colado ou arquivo `.json`. A marcação de bloco de código (` ```json … ``` `) é removida antes da validação.
+- Entrada aceita: texto colado ou arquivo `.json` de até 10 MB. A marcação de bloco de código (` ```json … ``` `) é removida antes da validação.
 - Todos os erros são listados em português, por disciplina, antes de qualquer gravação.
-- Após a validação, aparece uma prévia com a quantidade de disciplinas e tópicos. O plano só é criado depois da confirmação.
+- Após a validação, aparece uma prévia com a quantidade de disciplinas e tópicos. A data da prova pode ser ajustada na prévia. O plano só é criado depois da confirmação.
 - A criação grava plano, disciplinas e tópicos em uma única operação atômica e idempotente (ver `docs/02-especificacao-tecnica.md`).
 
 ## Prompt padrão para LLM externa (`RF15`)
 
-A tela oferece este texto com o botão "Copiar prompt". Os campos entre colchetes são preenchidos pelo usuário. O sistema não envia o prompt a nenhum serviço (`RN15`).
+A tela oferece este texto com o botão "Copiar prompt". Os campos entre colchetes são preenchidos pelo usuário na própria tela; campos vazios mantêm o marcador. O sistema não envia o prompt a nenhum serviço (`RN15`).
 
 ```text
 Você é um especialista em organização de estudos para concursos públicos.

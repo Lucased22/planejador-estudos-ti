@@ -210,7 +210,12 @@ const awaitingRecovery = computed(() => Boolean(failure.value?.retry && failure.
           >
             {{ saving ? 'Salvando...' : editedPlan ? 'Salvar Plano' : 'Criar Plano' }}
           </button>
-          <RouterLink to="/planos" class="button button--secondary">Cancelar</RouterLink>
+          <RouterLink
+            :to="editingId ? '/planos' : '/planos/novo'"
+            class="button button--secondary"
+          >
+            Cancelar
+          </RouterLink>
         </div>
       </form>
     </template>

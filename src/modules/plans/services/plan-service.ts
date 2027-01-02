@@ -1,10 +1,18 @@
-import type { Plan, PlanInput, PlanRepository } from '../types';
+import type { Plan, PlanInput, PlanModel, PlanRepository } from '../types';
+import { validatePlanModel } from './plan-model-rules';
 import { validatePlanInput, type PlanErrors } from './plan-rules';
 
 export class PlanValidationError extends Error {
   constructor(readonly errors: PlanErrors) {
     super(Object.values(errors).join(' '));
     this.name = 'PlanValidationError';
+  }
+}
+
+export class PlanModelValidationError extends Error {
+  constructor(readonly errors: string[]) {
+    super(errors.join(' '));
+    this.name = 'PlanModelValidationError';
   }
 }
 
@@ -25,6 +33,7 @@ export class PlanUnavailableError extends Error {
 export interface PlanService {
   list(): Promise<Plan[]>;
   create(id: string, input: PlanInput): Promise<Plan>;
+  createFromModel(id: string, model: PlanModel): Promise<Plan>;
   update(plan: Pick<Plan, 'id' | 'version'>, input: PlanInput): Promise<Plan>;
   activate(id: string): Promise<Plan>;
 }
@@ -51,6 +60,13 @@ export function createPlanService(repository: PlanRepository): PlanService {
         throw new PlanConflictError();
       }
       return repository.update(id, value, created.version);
+    },
+    createFromModel: async (id, model) => {
+      const result = validatePlanModel(model);
+      if (!result.valid) {
+        throw new PlanModelValidationError(result.errors);
+      }
+      return repository.createFromModel(id, result.model);
     },
     update: async (plan, input) => repository.update(plan.id, validated(input), plan.version),
     activate: (id) => repository.activate(id),

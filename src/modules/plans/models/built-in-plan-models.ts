@@ -4,18 +4,7 @@ import bcbSeguranca from '../../../../docs/editais/modelos/bcb-auditor-2026-cibe
 import bnbDesenvolvimento from '../../../../docs/editais/modelos/bnb-2027-pre-edital-desenvolvimento.json'
 import bnbInfraestrutura from '../../../../docs/editais/modelos/bnb-2027-pre-edital-infraestrutura.json'
 import tjam from '../../../../docs/editais/modelos/tjam-2027-pre-edital-analista-sistemas.json'
-
-export interface PlanModel {
-  schema_version: number
-  name: string
-  exam_date: string | null
-  subjects: {
-    name: string
-    weight: number
-    difficulty: number
-    topics: string[]
-  }[]
-}
+import type { PlanModel } from '../types'
 
 export interface BuiltInPlanModel {
   id: string

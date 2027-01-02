@@ -1,6 +1,6 @@
 # Modelos de concursos de TI
 
-Catálogo de modelos para a futura seleção na criação de Planos. Pesquisa e revisão em 29/12/2026.
+Catálogo de modelos oferecidos na criação de Planos (`RF14`). Pesquisa e revisão em 29/12/2026.
 
 ## Modelos disponíveis como arquivos
 
@@ -13,7 +13,7 @@ Catálogo de modelos para a futura seleção na criação de Planos. Pesquisa e 
 | BNB | [Infraestrutura](modelos/bnb-2027-pre-edital-infraestrutura.json) | Pré-edital, cenário baseado no perfil de 2022 |
 | TJAM | [Analista de Sistemas](modelos/tjam-2027-pre-edital-analista-sistemas.json) | Pré-edital, cenário baseado no cargo de 2019 |
 
-Os arquivos JSON seguem o formato de [Modelo de plano](../modelo-de-plano.md). A [lista de modelos](../../src/modules/plans/models/built-in-plan-models.ts) disponibiliza os dados e a situação de cada modelo para o módulo de Planos. A tela de criação e a seleção de modelos ainda dependem da implementação dos fluxos do módulo `plans`.
+Os arquivos JSON seguem o formato de [Modelo de plano](../modelo-de-plano.md). A [lista de modelos](../../src/modules/plans/models/built-in-plan-models.ts) disponibiliza os dados e a situação de cada modelo para o módulo de Planos. A tela "Novo Plano" mostra esses modelos, que passam pela mesma validação e prévia da importação.
 
 ## Banco Central
 
@@ -37,10 +37,10 @@ O modelo pré-edital usa o [edital de servidores do TJAM de 2019](https://cdn.ce
 
 Não foi confirmado neste levantamento um edital de 2027 com conteúdo programático para a especialidade. A data da prova permanece `null`. Os pesos são sugestões inspiradas na distribuição histórica. As normas institucionais e versões de ferramentas devem ser conferidas quando houver novo edital.
 
-## Uso futuro e manutenção
+## Uso e manutenção
 
 - Mostrar a situação de cada modelo na seleção, especialmente o aviso de pré-edital para BNB e TJAM.
-- Validar os JSONs pelas regras de `RN14` e oferecer prévia editável antes de criar o Plano.
-- Solicitar Disponibilidade e durações ao usuário. Os modelos não incluem Sessões, Revisões ou tempo realizado.
+- Validar os JSONs pelas regras de `RN14`. A prévia permite ajustar a data da prova; a edição de Disciplinas e Tópicos na prévia fica para depois do MVP (`RF13`).
+- Disponibilidade e durações serão informadas pelo usuário quando o Ciclo for implementado. Os modelos não incluem Sessões, Revisões ou tempo realizado.
 - Ao atualizar um modelo, manter Planos existentes e seu histórico. A nova versão deve valer para novas criações.
 - Conferir retificações das fontes oficiais e atualizar data, tópicos e pesos com registro da origem. Para pré-editais, substituir as hipóteses pela versão oficial após a publicação.

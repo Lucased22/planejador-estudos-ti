@@ -49,6 +49,21 @@ export function createSupabasePlanRepository(client: SupabaseClient): PlanReposi
       return mapPlan(data);
     },
 
+    async createFromModel(id, model) {
+      const { data, error } = await client
+        .rpc('create_study_plan_from_model', {
+          p_id: id,
+          p_name: model.name,
+          p_subjects: model.subjects,
+          p_exam_date: model.exam_date,
+        })
+        .single<StudyPlanRow>();
+      if (error) {
+        throw new Error('Não foi possível criar o Plano.');
+      }
+      return mapPlan(data);
+    },
+
     async update(id, { name, examDate }, expectedVersion) {
       const failure = 'Não foi possível salvar o Plano.';
       const { data, error } = await client

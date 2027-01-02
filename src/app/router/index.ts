@@ -22,7 +22,30 @@ const router = createRouter({
       meta: { requiresAuth: true },
     },
     { path: '/planos', name: 'plans', component: PlansView, meta: { requiresAuth: true } },
-    { path: '/planos/novo', name: 'new-plan', component: PlanFormView, meta: { requiresAuth: true } },
+    {
+      path: '/planos/novo',
+      name: 'new-plan',
+      component: () => import('@/modules/plans/views/NewPlanView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/planos/novo/em-branco',
+      name: 'new-blank-plan',
+      component: PlanFormView,
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/planos/novo/importar',
+      name: 'import-plan-model',
+      component: () => import('@/modules/plans/views/PlanModelView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/planos/novo/modelo/:modelId',
+      name: 'built-in-plan-model',
+      component: () => import('@/modules/plans/views/PlanModelView.vue'),
+      meta: { requiresAuth: true },
+    },
     {
       path: '/planos/:id/disciplinas',
       name: 'subjects',

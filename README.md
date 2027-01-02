@@ -14,11 +14,12 @@ O projeto já tem código. O que funciona hoje:
 - recuperar a sessão em outro dispositivo com a mesma conta;
 - preencher o fuso horário com o do navegador no primeiro acesso e editá-lo no perfil;
 - criar e editar Planos em branco e escolher o Plano ativo;
+- criar Planos a partir dos Modelos de plano embutidos ou de um Modelo de plano em JSON, com prévia e confirmação;
 - cadastrar, editar, ativar e desativar Disciplinas e acompanhar o estado dos Tópicos;
 - isolar os dados de cada usuário no banco (RLS);
 - acessar o app publicado em [planejador-estudos-ti.pages.dev](https://planejador-estudos-ti.pages.dev).
 
-Ainda não implementado: Modelos de plano, Ciclo, Previsão, Cronômetro, Sessões, Revisões, Painel, arquivamento de Planos e exportação. As próximas fatias possíveis são [Modelos de plano](https://github.com/Lucased22/planejador-estudos-ti/issues/6), [Disponibilidade e geração da Volta](https://github.com/Lucased22/planejador-estudos-ti/issues/7) e [registro manual de Sessão](https://github.com/Lucased22/planejador-estudos-ti/issues/10).
+Ainda não implementado: Ciclo, Previsão, Cronômetro, Sessões, Revisões, Painel, arquivamento de Planos e exportação. As próximas fatias possíveis são [Disponibilidade e geração da Volta](https://github.com/Lucased22/planejador-estudos-ti/issues/7) e [registro manual de Sessão](https://github.com/Lucased22/planejador-estudos-ti/issues/10).
 
 ## Funcionalidades do MVP
 
@@ -26,7 +27,7 @@ Ainda não implementado: Modelos de plano, Ciclo, Previsão, Cronômetro, Sessõ
 |---|---|
 | Conta | E-mail e senha, sessão entre dispositivos, fuso horário por usuário |
 | Planos | Criar em branco, editar, escolher o Plano ativo, arquivar e excluir com confirmação |
-| Modelo de plano | Usar o modelo da ANPD 2026 – Cargo 4 ou importar JSON gerado por LLM externa, com prévia e confirmação |
+| Modelo de plano | Usar um modelo embutido (ANPD, Banco Central, BNB e TJAM) ou importar JSON gerado por LLM externa, com prévia e confirmação |
 | Disciplinas e Tópicos | Peso, dificuldade, ordem, conclusão e dispensa |
 | Ciclo e Previsão | Voltas proporcionais à Prioridade, próximo Bloco, pular, reordenar e previsão diária |
 | Estudo | Registro manual, Cronômetro retomável e Sessão parcial com tempo real |
@@ -34,7 +35,7 @@ Ainda não implementado: Modelos de plano, Ciclo, Previsão, Cronômetro, Sessõ
 | Painel | Tempo semanal, distribuição, aproveitamento, Revisões pendentes e Sequência de estudos |
 | Dados | Editar e apagar Sessões, exportar JSON e restaurar como Planos novos |
 
-Fora do MVP: `RF13` (outros modelos e colagem de listas), banco de questões, PDF, IA no aplicativo, edição offline e backend próprio.
+Fora do MVP: `RF13` (edição completa na prévia dos modelos e colagem de listas), banco de questões, PDF, IA no aplicativo, edição offline e backend próprio.
 
 ## Estrutura de pastas
 
@@ -48,7 +49,7 @@ planejador-estudos-ti/
 ├── src/
 │   ├── app/                   roteador, store de sessão e tela inicial
 │   ├── modules/auth/          login, perfil e fuso horário
-│   ├── modules/plans/         Planos, Plano ativo e lista de Modelos de plano embutidos
+│   ├── modules/plans/         Planos, Plano ativo e Modelos de plano
 │   ├── modules/subjects/      Disciplinas e Tópicos
 │   ├── shared/                carga de dados e avisos reutilizados entre módulos
 │   ├── infrastructure/supabase/  cliente e repositórios; único lugar que fala com o Supabase
@@ -133,7 +134,7 @@ Os testes de integração são pulados quando `VITE_SUPABASE_ANON_KEY` não est�
 | `docs/03-arquitetura-e-pastas.md` | Módulos, entidades e testes prioritários |
 | `docs/modelo-de-plano.md` | JSON de importação e prompt para LLM externa |
 | `docs/editais/anpd-2026-cargo-4.md` | Modelo embutido da ANPD 2026, Cargo 4 |
-| `docs/editais/catalogo-modelos-ti.md` | Catálogo de modelos de outros concursos, ainda fora do escopo do MVP (`RF13`) |
+| `docs/editais/catalogo-modelos-ti.md` | Catálogo dos modelos embutidos (`RF14`) |
 | `docs/adr/` | Escritas transacionais e importação sem IA no app |
 | `GLOSSARY.md` | Termos de domínio |
 | `AGENTS.md` | Convenções de código, testes e Git |

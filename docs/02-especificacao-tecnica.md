@@ -43,6 +43,7 @@ Navegador → aplicação Vue → serviço de dados da aplicação → API do Su
 - Leitura, limpeza da marcação de bloco de código e validação são funções puras executadas no navegador, sem serviços externos.
 - O sistema não chama nenhum serviço de IA e não lê PDF (ver `docs/adr/0002-importacao-por-llm-externa.md`).
 - Cada tentativa de criação gera um UUID no navegador, reaproveitado em repetições do botão, para que a mesma importação não crie dois planos.
+- A gravação usa a função `create_study_plan_from_model`, executada com os privilégios de quem chama e sujeita à RLS. Após uma falha, a prévia só permite repetir a mesma gravação ou sair para a lista de Planos.
 
 ### Exportação e restauração
 
