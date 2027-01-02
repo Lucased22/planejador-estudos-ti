@@ -40,7 +40,8 @@ import {
 } from '@/modules/plans/services/export-service';
 import { createSupabaseExportRepository } from './export-repository';
 import { getSupabaseClient } from './client';
-import { createSupabaseAuthRepository } from './auth-repository';
+import { createSupabaseAccountRepository, createSupabaseAuthRepository } from './auth-repository';
+import { createAccountService, type AccountService } from '@/modules/auth/services/account-service';
 import { createSupabaseProfileRepository } from './profile-repository';
 
 let cachedAuthService: AuthService | null = null;
@@ -130,6 +131,13 @@ export function getExportService(): ExportService {
 export function getPlanService(): PlanService {
   cachedPlanService ??= createPlanService(createSupabasePlanRepository(getSupabaseClient()));
   return cachedPlanService;
+}
+
+let cachedAccountService: AccountService | null = null;
+
+export function getAccountService(): AccountService {
+  cachedAccountService ??= createAccountService(createSupabaseAccountRepository(getSupabaseClient()));
+  return cachedAccountService;
 }
 
 export function getAuthService(): AuthService {

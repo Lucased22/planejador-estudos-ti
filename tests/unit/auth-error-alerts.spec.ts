@@ -107,12 +107,12 @@ describe('avisos de erro de conta e perfil (RNF04)', () => {
 
   it('mostra um único aviso quando o cadastro falha', async () => {
     startSignedOut();
-    service.signUp.mockRejectedValue(new Error('Já existe uma conta cadastrada com este e-mail.'));
+    service.signUp.mockRejectedValue(new Error('Muitas tentativas.'));
     const { wrapper } = await mountApp('/entrar');
 
     await click(wrapper, 'Não tem conta?');
     await submitCredentials(wrapper);
-    expect(alerts(wrapper)).toEqual([expect.stringContaining('Já existe uma conta')]);
+    expect(alerts(wrapper)).toEqual([expect.stringContaining('Muitas tentativas.')]);
   });
 
   it('mostra um único aviso quando sair falha e repete a saída', async () => {

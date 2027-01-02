@@ -88,6 +88,7 @@ const ignored: Attack[] = [
 ];
 
 const ownOnly: Attack[] = [
+  ['delete_own_account', () => ({})],
   ['get_study_timer', () => ({})],
   ['export_user_data', () => ({})],
   ['restore_user_data', (a) => ({ p_restore_id: randomUUID(), p_plans: [{ ...exportedPlan('Cópia'), id: a.plan }] })],
@@ -157,6 +158,15 @@ describe.skipIf(!SUPABASE_ANON_KEY)('Isolamento entre contas (RNF07)', { timeout
       and not exists (select 1 from unnest(proconfig) c where c like 'search_path=%')`)).toBe('');
   });
 
+  it('nenhuma tabela aceita escrita direta, nem do dono', async () => {
+    expect(sql(`select relname from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r'
+      and (has_any_column_privilege('authenticated', oid, 'insert,update') or has_table_privilege('authenticated', oid, 'delete'))`)).toBe('');
+    for (const table of TABLES) {
+      const { error } = await a.client.from(table).update(patches[table]).eq('user_id', a.id);
+      expect([table, error?.code]).toEqual([table, '42501']);
+    }
+  });
+
   describe.each(TABLES)('tabela %s', (table) => {
     it('recusa o visitante', async () => {
       const sample = samples.get(table)!;
@@ -211,7 +221,7 @@ describe.skipIf(!SUPABASE_ANON_KEY)('Isolamento entre contas (RNF07)', { timeout
   });
 
   it('leituras e restauração ficam restritas à própria conta', async () => {
-    for (const [fn, args] of ownOnly) {
+    for (const [fn, args] of ownOnly.filter(([name]) => name !== 'delete_own_account')) {
       const result = JSON.stringify(await call(b.client, fn, args(a, b)));
       for (const id of [a.plan, a.timer, a.session, a.review]) expect(result).not.toContain(id);
     }

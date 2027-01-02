@@ -55,7 +55,7 @@ describe('LoginView cadastro (RF01)', () => {
     await wrapper.get('form').trigger('submit');
     await flushPromises();
 
-    expect(wrapper.get('[role="status"]').text()).toContain('Confirme o e-mail');
+    expect(wrapper.get('[role="status"]').text()).toContain('Confira seu e-mail');
     expect(router.currentRoute.value.name).toBe('login');
   });
 

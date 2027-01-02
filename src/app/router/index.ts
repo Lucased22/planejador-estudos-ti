@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router';
 import { useAuthStore } from '@/app/stores/useAuthStore';
 import LoginView from '@/modules/auth/views/LoginView.vue';
 import ProfileView from '@/modules/auth/views/ProfileView.vue';
+import { passwordRecoveryEnabled } from '@/modules/auth/services/auth-features';
 import HomeView from '@/app/views/HomeView.vue';
 import PlansView from '@/modules/plans/views/PlansView.vue';
 import PlanFormView from '@/modules/plans/views/PlanFormView.vue';
@@ -17,6 +18,21 @@ const router = createRouter({
       component: LoginView,
       meta: { requiresGuest: true },
     },
+    ...(passwordRecoveryEnabled()
+      ? [
+          {
+            path: '/recuperar-senha',
+            name: 'forgot-password',
+            component: () => import('@/modules/auth/views/ForgotPasswordView.vue'),
+            meta: { requiresGuest: true },
+          },
+          {
+            path: '/nova-senha',
+            name: 'new-password',
+            component: () => import('@/modules/auth/views/NewPasswordView.vue'),
+          },
+        ]
+      : []),
     {
       path: '/',
       name: 'home',
