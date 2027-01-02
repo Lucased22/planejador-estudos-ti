@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import AppIcon from '@/shared/AppIcon.vue';
+import PageHeader from '@/shared/PageHeader.vue';
+import { syncPlanNav } from '../stores/usePlanNavStore';
 import { computed, nextTick, ref, shallowRef } from 'vue';
 import { useAuthStore } from '@/app/stores/useAuthStore';
 import { getExportService } from '@/infrastructure/supabase';
@@ -100,6 +103,7 @@ async function restore(): Promise<void> {
   try {
     await getExportService().restore(restoreId, data);
     restored.value = data.plans.length;
+    syncPlanNav();
     preview.value = null;
     await focusLater(result);
   } catch (err) {
@@ -126,29 +130,30 @@ function cancel() {
 </script>
 
 <template>
-  <section class="card" aria-labelledby="titulo-exportacao">
-    <div class="page-header">
-      <h1 id="titulo-exportacao" class="card__title">Exportação e restauração</h1>
-      <RouterLink to="/perfil" class="button button--secondary">Voltar ao Perfil</RouterLink>
-    </div>
+  <section class="page--medium" aria-labelledby="titulo-exportacao">
+    <PageHeader title-id="titulo-exportacao" title="Exportação e restauração">
+      <RouterLink to="/perfil" class="button button--secondary">
+        <AppIcon name="back" :size="16" />Voltar ao Perfil
+      </RouterLink>
+    </PageHeader>
 
-    <section class="model-section" aria-labelledby="titulo-exportar">
-      <h2 id="titulo-exportar" class="model-section__title">Exportar dados</h2>
+    <section class="card" aria-labelledby="titulo-exportar">
+      <h2 id="titulo-exportar" class="card__title">Exportar dados</h2>
       <p class="card__subtitle">
         Baixa um arquivo JSON com todos os seus Planos, inclusive os arquivados, com Disciplinas,
         Ciclo, Sessões e Revisões. Um Cronômetro em andamento não entra no arquivo.
       </p>
       <ErrorAlert v-if="exportFailure" :message="exportFailure.message" :retry="exportFailure.retry" />
-      <div v-if="exported" class="alert alert--success plans-feedback" role="status">
+      <div v-if="exported" class="alert alert--success feedback" role="status">
         Exportação gerada. Confira o arquivo nos seus downloads.
       </div>
       <button type="button" class="button button--primary" :disabled="exporting" @click="download">
-        {{ exporting ? 'Exportando...' : 'Exportar dados (JSON)' }}
+        <AppIcon name="download" :size="16" />{{ exporting ? 'Exportando...' : 'Exportar dados (JSON)' }}
       </button>
     </section>
 
-    <section class="model-section" aria-labelledby="titulo-restaurar">
-      <h2 id="titulo-restaurar" class="model-section__title">Restaurar Exportação</h2>
+    <section class="card card--stacked" aria-labelledby="titulo-restaurar">
+      <h2 id="titulo-restaurar" class="card__title">Restaurar Exportação</h2>
       <p class="card__subtitle">
         Recupera os Planos de uma Exportação como Planos novos nesta conta
         (<strong>{{ authStore.user?.email }}</strong>). Nada do que já existe é alterado. Para criar
@@ -156,16 +161,16 @@ function cancel() {
         <RouterLink to="/planos/novo/importar">Importar modelo</RouterLink>.
       </p>
 
-      <div v-if="restored !== null" ref="result" class="alert alert--success plans-feedback" role="status" tabindex="-1">
+      <div v-if="restored !== null" ref="result" class="alert alert--success feedback" role="status" tabindex="-1">
         <span>
           {{ plural(restored, 'Plano restaurado', 'Planos restaurados') }}.
           <RouterLink to="/planos">Ver Planos</RouterLink>
         </span>
       </div>
-      <div v-if="errors.length > 0" class="alert alert--error plans-feedback" role="alert">
+      <div v-if="errors.length > 0" class="alert alert--error feedback" role="alert">
         <div>
           <strong>Não é possível restaurar este arquivo.</strong>
-          <ul class="model-errors">
+          <ul class="alert-list">
             <li v-for="(error, i) in errors" :key="i">{{ error }}</li>
           </ul>
         </div>
@@ -180,7 +185,7 @@ function cancel() {
         @change="loadFile"
       />
 
-      <div v-if="preview && summary" class="form-stack">
+      <div v-if="preview && summary" class="form-stack panel">
         <h3 ref="previewHeading" class="restore-title" tabindex="-1">Confira antes de restaurar</h3>
         <p class="muted-text restore-text">
           {{ preview.fileName }}, exportado em {{ exportedOn }}:
@@ -190,11 +195,11 @@ function cancel() {
           {{ plural(summary.sessions, 'Sessão', 'Sessões') }} e
           {{ plural(summary.reviews, 'Revisão', 'Revisões') }}.
         </p>
-        <ul class="plan-list">
-          <li v-for="plan in preview.data.plans" :key="plan.id" class="plan-item cycle-share">
-            <p class="plan-name plan-item__info">
+        <ul class="list">
+          <li v-for="plan in preview.data.plans" :key="plan.id" class="list-item">
+            <p class="item-title list-item__info">
               {{ plan.name }}
-              <span v-if="plan.archived_at" class="status-badge">Arquivado</span>
+              <span v-if="plan.archived_at" class="badge">Arquivado</span>
             </p>
             <span class="muted-text">{{ plural(plan.study_sessions.length, 'Sessão', 'Sessões') }}</span>
           </li>
@@ -226,7 +231,7 @@ function cancel() {
         class="button button--secondary"
         @click="fileInput?.click()"
       >
-        Escolher arquivo de Exportação
+        <AppIcon name="upload" :size="16" />Escolher arquivo de Exportação
       </button>
       <p class="field__hint restore-hint">
         Para testar uma Exportação sem misturar com seus dados, entre com outra conta em uma janela

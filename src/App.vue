@@ -2,8 +2,13 @@
 import { ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/app/stores/useAuthStore';
+import AppNavigation from '@/app/components/AppNavigation.vue';
+import PlanTabs from '@/app/components/PlanTabs.vue';
+import { usePlanNavStore } from '@/modules/plans/stores/usePlanNavStore';
+import ErrorAlert from '@/shared/ErrorAlert.vue';
 
 const authStore = useAuthStore();
+const planNav = usePlanNavStore();
 const router = useRouter();
 const signOutError = ref<string | null>(null);
 
@@ -14,6 +19,15 @@ watch(
       await router.push({ name: 'login' });
     }
   },
+);
+
+watch(
+  [() => authStore.isAuthenticated, () => router.currentRoute.value.path],
+  ([authenticated]) => {
+    if (authenticated) void planNav.refresh();
+    else planNav.reset();
+  },
+  { immediate: true },
 );
 
 async function handleSignOut() {
@@ -28,58 +42,24 @@ async function handleSignOut() {
 </script>
 
 <template>
-  <a href="#conteudo-principal" class="skip-link">Pular para o conteúdo principal</a>
+  <div class="app-shell" :class="authStore.isAuthenticated ? 'app-shell--auth' : 'app-shell--guest'">
+    <a href="#conteudo-principal" class="skip-link">Pular para o conteúdo principal</a>
 
-  <header v-if="authStore.isAuthenticated" class="app-header">
-    <div class="app-header__inner">
-      <RouterLink to="/" class="app-brand">Planejador de Estudos TI</RouterLink>
-      <nav class="app-nav" aria-label="Navegação principal">
-        <RouterLink to="/" class="app-nav__link">Início</RouterLink>
-        <RouterLink to="/painel" class="app-nav__link">Painel</RouterLink>
-        <RouterLink
-          to="/planos"
-          class="app-nav__link"
-          :class="{ 'router-link-active': router.currentRoute.value.path.startsWith('/planos') }"
-        >
-          Planos
-        </RouterLink>
-        <RouterLink
-          to="/perfil"
-          class="app-nav__link"
-          :class="{ 'router-link-active': router.currentRoute.value.path.startsWith('/perfil') }"
-        >
-          Perfil
-        </RouterLink>
-        <button
-          type="button"
-          class="button button--secondary"
-          :disabled="authStore.loading"
-          @click="handleSignOut"
-        >
-          Sair
-        </button>
-      </nav>
-    </div>
-  </header>
+    <AppNavigation
+      v-if="authStore.isAuthenticated"
+      :busy="authStore.loading"
+      @sign-out="handleSignOut"
+    />
 
-  <main id="conteudo-principal" class="page-container">
-    <div v-if="authStore.sessionError" class="alert alert--error" role="alert">
-      <span>{{ authStore.sessionError }}</span>
-      <button
-        type="button"
-        class="button button--secondary"
-        :disabled="authStore.loading"
-        @click="authStore.retryInitialize"
-      >
-        Tentar novamente
-      </button>
-    </div>
-    <div v-if="signOutError" class="alert alert--error" role="alert">
-      <span>{{ signOutError }}</span>
-      <button type="button" class="button button--secondary" @click="handleSignOut">
-        Tentar novamente
-      </button>
-    </div>
-    <RouterView :key="router.currentRoute.value.path" />
-  </main>
+    <main id="conteudo-principal" class="page-container" tabindex="-1">
+      <ErrorAlert
+        v-if="authStore.sessionError"
+        :message="authStore.sessionError"
+        :retry="authStore.retryInitialize"
+      />
+      <ErrorAlert v-if="signOutError" :message="signOutError" :retry="handleSignOut" />
+      <PlanTabs v-if="authStore.isAuthenticated" />
+      <RouterView :key="router.currentRoute.value.path" />
+    </main>
+  </div>
 </template>

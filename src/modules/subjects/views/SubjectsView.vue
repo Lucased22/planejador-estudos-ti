@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import AppIcon from '@/shared/AppIcon.vue';
+import EmptyState from '@/shared/EmptyState.vue';
+import PageHeader from '@/shared/PageHeader.vue';
+import SaveFeedback from '@/shared/SaveFeedback.vue';
 import { ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { getPlanService, getSubjectService } from '@/infrastructure/supabase';
@@ -50,31 +54,19 @@ function create(input: SubjectInput) {
 </script>
 
 <template>
-  <section class="card" aria-labelledby="titulo-disciplinas">
-    <div class="page-header">
-      <div class="subject-card__info">
-        <h1 id="titulo-disciplinas" class="card__title">Disciplinas</h1>
-        <p v-if="data.planName" class="muted-text subject-page__plan">{{ data.planName }}</p>
-      </div>
-      <div v-if="data.planName" class="actions-row">
-        <RouterLink :to="`/planos/${planId}/ciclo`" class="button button--secondary">
-          Disponibilidade e Ciclo
-        </RouterLink>
-        <RouterLink :to="`/planos/${planId}/revisoes`" class="button button--secondary">
-          Revisões
-        </RouterLink>
-        <button
-          v-if="!newSubjectId"
-          type="button"
-          class="button button--primary"
-          @click="openForm"
-        >
-          Nova Disciplina
-        </button>
-      </div>
-    </div>
+  <section aria-labelledby="titulo-disciplinas">
+    <PageHeader title-id="titulo-disciplinas" title="Disciplinas" :subtitle="data.planName">
+      <button
+        v-if="data.planName && !newSubjectId"
+        type="button"
+        class="button button--primary"
+        @click="openForm"
+      >
+        <AppIcon name="plus" :size="16" />Nova Disciplina
+      </button>
+    </PageHeader>
 
-    <div class="subject-feedback">
+    <div class="feedback--sticky">
       <ErrorAlert v-if="failure" :message="failure.message" :retry="failure.retry" />
       <LoadState
         v-else
@@ -83,32 +75,38 @@ function create(input: SubjectInput) {
         loading-text="Carregando Disciplinas..."
         @retry="reload"
       />
-      <div v-if="saving" class="alert plans-feedback subject-feedback__saving" role="status">
-        Salvando...
-      </div>
-      <div v-else-if="success" class="alert alert--success plans-feedback" role="status">
-        {{ success }}
-      </div>
+      <SaveFeedback :saving="saving" :success="success" />
     </div>
 
     <template v-if="loaded">
-      <template v-if="!data.planName">
-        <p role="alert">Este Plano não está mais disponível.</p>
+      <EmptyState v-if="!data.planName" alert message="Este Plano não está mais disponível.">
         <RouterLink to="/planos" class="button button--secondary">Voltar para Planos</RouterLink>
-      </template>
+      </EmptyState>
       <template v-else>
-        <SubjectForm
-          v-if="newSubjectId"
-          submit-label="Criar Disciplina"
-          :saving="saving"
-          @submit="create"
-          @cancel="closeForm(); dismiss()"
+        <div v-if="newSubjectId" class="card new-subject">
+          <h2 class="card__title">Nova Disciplina</h2>
+          <SubjectForm
+            submit-label="Criar Disciplina"
+            :saving="saving"
+            @submit="create"
+            @cancel="closeForm(); dismiss()"
+          />
+        </div>
+        <EmptyState
+          v-else-if="data.subjects.length === 0"
+          icon="book"
+          message="Este Plano ainda não tem Disciplinas."
         />
-        <p v-else-if="data.subjects.length === 0">Este Plano ainda não tem Disciplinas.</p>
-        <ul class="subject-list">
+        <ul class="list stack">
           <SubjectCard v-for="subject in data.subjects" :key="subject.id" :subject="subject" :subjects="data.subjects" :plan-id="planId" />
         </ul>
       </template>
     </template>
   </section>
 </template>
+
+<style scoped>
+.new-subject {
+  margin-bottom: var(--space-4);
+}
+</style>

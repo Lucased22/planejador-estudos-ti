@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import EmptyState from '@/shared/EmptyState.vue';
+import PageHeader from '@/shared/PageHeader.vue';
+import SaveFeedback from '@/shared/SaveFeedback.vue';
 import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { getPlanService, getReviewService, getSubjectService } from '@/infrastructure/supabase';
@@ -95,42 +98,29 @@ function submit() {
 </script>
 
 <template>
-  <section class="card" aria-labelledby="titulo-revisoes">
-    <div class="page-header">
-      <div class="subject-card__info">
-        <h1 id="titulo-revisoes" class="card__title">Revisões</h1>
-        <p v-if="data.planName" class="muted-text subject-page__plan">{{ data.planName }}</p>
-      </div>
-      <RouterLink
-        v-if="data.planName"
-        :to="`/planos/${planId}/disciplinas`"
-        class="button button--secondary"
-      >
-        Disciplinas e Tópicos
-      </RouterLink>
-    </div>
+  <section aria-labelledby="titulo-revisoes">
+    <PageHeader title-id="titulo-revisoes" title="Revisões" :subtitle="data.planName" />
 
     <LoadState :loaded="loaded" :error="loadError" @retry="reload" />
 
     <template v-if="loaded">
-      <template v-if="!data.planName">
-        <p role="alert">Este Plano não está mais disponível.</p>
+      <EmptyState v-if="!data.planName" alert message="Este Plano não está mais disponível.">
         <RouterLink to="/planos" class="button button--secondary">Voltar para Planos</RouterLink>
-      </template>
-      <template v-else>
-        <ReviewList
-          :plan-id="planId"
-          :groups="groups"
-          :subjects="data.subjects"
-          :today="today"
-          :reload="reload"
-        />
-        <p v-if="data.reviews.length === 0">
-          Nenhuma Revisão pendente. Conclua um Tópico para agendar Revisões.
-        </p>
+      </EmptyState>
+      <div v-else class="grid grid--main">
+        <div>
+          <ReviewList
+            :plan-id="planId"
+            :groups="groups"
+            :subjects="data.subjects"
+            :today="today"
+            :reload="reload"
+          />
+          <EmptyState v-if="data.reviews.length === 0" icon="review" message="Nenhuma Revisão pendente. Conclua um Tópico para agendar Revisões." />
+        </div>
 
-        <section class="model-section" aria-labelledby="titulo-intervalos">
-          <h2 id="titulo-intervalos" class="model-section__title">Intervalos</h2>
+        <section class="card" aria-labelledby="titulo-intervalos">
+          <h2 id="titulo-intervalos" class="card__title">Intervalos</h2>
           <form class="form-stack" novalidate @submit.prevent="submit">
             <div class="field">
               <label for="intervalos" class="field__label">Dias após concluir o Tópico</label>
@@ -153,10 +143,9 @@ function submit() {
               </p>
             </div>
             <ErrorAlert v-if="failure" :message="failure.message" :retry="failure.retry" />
-            <div v-if="saving" class="alert subject-feedback__saving" role="status">
-              Salvando...
+            <div v-if="saving || success">
+              <SaveFeedback :saving="saving" :success="success" />
             </div>
-            <div v-else-if="success" class="alert alert--success" role="status">{{ success }}</div>
             <div class="actions-row">
               <button type="submit" class="button button--primary" :aria-disabled="saving">
                 Salvar intervalos
@@ -164,7 +153,13 @@ function submit() {
             </div>
           </form>
         </section>
-      </template>
+      </div>
     </template>
   </section>
 </template>
+
+<style scoped>
+.form-stack :deep(.feedback) {
+  margin: 0;
+}
+</style>

@@ -41,6 +41,7 @@ async function mountApp(path: string) {
     history: createMemoryHistory(),
     routes: [
       { path: '/entrar', name: 'login', component: LoginView },
+      { path: '/:rest(.*)*', component: { template: '<div />' } },
       { path: '/planos/:rest(.*)*', component: { template: '<div />' } },
       { path: '/', name: 'home', component: HomeView, meta: { requiresAuth: true } },
       { path: '/perfil', name: 'profile', component: ProfileView, meta: { requiresAuth: true } },

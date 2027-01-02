@@ -8,6 +8,8 @@ import PlanFormView from '@/modules/plans/views/PlanFormView.vue';
 
 const router = createRouter({
   history: createWebHistory(),
+  scrollBehavior: (to, from, saved) =>
+    saved ?? (to.hash ? { el: to.hash } : to.path !== from.path ? { top: 0 } : undefined),
   routes: [
     {
       path: '/entrar',

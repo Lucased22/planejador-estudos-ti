@@ -46,16 +46,16 @@ async function confirm(): Promise<void> {
 <template>
   <div
     ref="root"
-    class="session-item__full"
+    class="confirm"
     role="group"
     :aria-labelledby="`confirmar-${session.id}`"
   >
-    <p :id="`confirmar-${session.id}`" class="session-confirm">
+    <p :id="`confirmar-${session.id}`" class="confirm__title">
       Apagar esta Sessão definitivamente?
       <template v-if="session.blockId">O Bloco vinculado não será alterado.</template>
     </p>
     <ErrorAlert v-if="failure" :message="failure.message" :retry="failure.retry" />
-    <div v-if="saving" class="alert plans-feedback subject-feedback__saving" role="status">
+    <div v-if="saving" class="alert feedback alert--info" role="status">
       Apagando...
     </div>
     <div v-else class="actions-row">

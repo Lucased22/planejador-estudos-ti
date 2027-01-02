@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import AppIcon from '@/shared/AppIcon.vue';
+import EmptyState from '@/shared/EmptyState.vue';
+import PageHeader from '@/shared/PageHeader.vue';
 import { nextTick, ref, shallowRef } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/app/stores/useAuthStore';
@@ -85,15 +88,26 @@ async function back() {
 </script>
 
 <template>
-  <section class="card" aria-labelledby="titulo-modelo">
-    <h1 id="titulo-modelo" class="card__title">
-      {{ modelId ? 'Usar Modelo de plano' : 'Importar modelo (JSON)' }}
-    </h1>
+  <section aria-labelledby="titulo-modelo">
+    <PageHeader
+      title-id="titulo-modelo"
+      :title="modelId ? 'Usar Modelo de plano' : 'Importar modelo (JSON)'"
+    />
 
-    <template v-if="modelId && !builtIn">
-      <p role="alert">Este Modelo de plano não foi encontrado.</p>
+    <ol v-if="!modelId" class="list steps" aria-label="Etapas da importação">
+      <li
+        v-for="(step, index) in ['Gerar o JSON', 'Enviar o JSON', 'Conferir a prévia']"
+        :key="step"
+        :class="{ 'is-current': preview ? index === 2 : index < 2 }"
+        :aria-current="preview && index === 2 ? 'step' : undefined"
+      >
+        <span class="steps__number">{{ index + 1 }}</span>{{ step }}
+      </li>
+    </ol>
+
+    <EmptyState v-if="modelId && !builtIn" alert message="Este Modelo de plano não foi encontrado.">
       <RouterLink to="/planos/novo" class="button button--secondary">Voltar</RouterLink>
-    </template>
+    </EmptyState>
 
     <PlanModelPreview
       v-if="preview"
@@ -112,59 +126,102 @@ async function back() {
         todos os seus dados, inclusive Sessões e Revisões. Para isso, use
         <RouterLink to="/perfil/dados">Restaurar Exportação</RouterLink>.
       </p>
-      <PlanModelPrompt />
+      <div class="grid">
+        <PlanModelPrompt />
 
-      <section class="model-section" aria-labelledby="titulo-json">
-        <h2 id="titulo-json" class="model-section__title">2. Envie o JSON</h2>
-        <form class="form-stack" novalidate @submit.prevent="validate">
-          <div class="actions-row">
-            <input
-              id="campo-arquivo"
-              ref="fileInput"
-              type="file"
-              accept=".json,application/json"
-              aria-label="Arquivo .json"
-              hidden
-              @change="loadFile"
-            />
-            <button type="button" class="button button--secondary" @click="fileInput?.click()">
-              Enviar arquivo .json
-            </button>
-          </div>
-          <div class="field">
-            <label for="campo-json" class="field__label">Ou cole o JSON aqui</label>
-            <textarea
-              id="campo-json"
-              ref="jsonInput"
-              v-model="raw"
-              rows="10"
-              class="input model-json"
-              spellcheck="false"
-              :aria-invalid="errors.length > 0"
-              :aria-describedby="errors.length > 0 ? 'erros-modelo' : undefined"
-            ></textarea>
-          </div>
-          <div v-if="errors.length > 0" id="erros-modelo" class="alert alert--error" role="alert">
-            <div>
-              <strong>Corrija o Modelo de plano antes de continuar:</strong>
-              <ul class="model-errors">
-                <li v-for="(error, index) in errors" :key="index">{{ error }}</li>
-              </ul>
+        <section class="card" aria-labelledby="titulo-json">
+          <h2 id="titulo-json" class="card__title">2. Envie o JSON</h2>
+          <form class="form-stack" novalidate @submit.prevent="validate">
+            <div class="actions-row">
+              <input
+                id="campo-arquivo"
+                ref="fileInput"
+                type="file"
+                accept=".json,application/json"
+                aria-label="Arquivo .json"
+                hidden
+                @change="loadFile"
+              />
+              <button type="button" class="button button--secondary" @click="fileInput?.click()">
+                <AppIcon name="upload" :size="16" />Enviar arquivo .json
+              </button>
             </div>
-          </div>
-          <div class="actions-row">
-            <button type="submit" class="button button--primary">Ver prévia</button>
-            <RouterLink to="/planos/novo" class="button button--secondary">Voltar</RouterLink>
-          </div>
-        </form>
-      </section>
+            <div class="field">
+              <label for="campo-json" class="field__label">Ou cole o JSON aqui</label>
+              <textarea
+                id="campo-json"
+                ref="jsonInput"
+                v-model="raw"
+                rows="10"
+                class="input model-json"
+                spellcheck="false"
+                :aria-invalid="errors.length > 0"
+                :aria-describedby="errors.length > 0 ? 'erros-modelo' : undefined"
+              ></textarea>
+            </div>
+            <div v-if="errors.length > 0" id="erros-modelo" class="alert alert--error" role="alert">
+              <div>
+                <strong>Corrija o Modelo de plano antes de continuar:</strong>
+                <ul class="alert-list">
+                  <li v-for="(error, index) in errors" :key="index">{{ error }}</li>
+                </ul>
+              </div>
+            </div>
+            <div class="actions-row">
+              <button type="submit" class="button button--primary">Ver prévia</button>
+              <RouterLink to="/planos/novo" class="button button--secondary">Voltar</RouterLink>
+            </div>
+          </form>
+        </section>
+      </div>
     </div>
 
     <template v-else-if="builtIn && errors.length > 0">
-      <ul class="model-errors" role="alert">
+      <ul class="alert-list" role="alert">
         <li v-for="(error, index) in errors" :key="index">{{ error }}</li>
       </ul>
       <RouterLink to="/planos/novo" class="button button--secondary">Voltar</RouterLink>
     </template>
   </section>
 </template>
+
+<style scoped>
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  margin-bottom: var(--space-5);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.steps li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.steps__number {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-muted);
+}
+
+.steps .is-current {
+  color: var(--color-text);
+}
+
+.is-current .steps__number {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.model-json {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+</style>

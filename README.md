@@ -57,7 +57,7 @@ planejador-estudos-ti/
 │   └── editais/
 ├── documents/                 proposta pós-MVP de Conteúdo Base
 ├── src/
-│   ├── app/                   roteador, store de sessão e tela inicial
+│   ├── app/                   roteador, navegação, store de sessão e tela inicial
 │   ├── modules/auth/          login, perfil e fuso horário
 │   ├── modules/plans/         Planos, Plano ativo e Modelos de plano
 │   ├── modules/subjects/      Disciplinas e Tópicos
@@ -65,7 +65,8 @@ planejador-estudos-ti/
 │   ├── modules/study-sessions/  Sessões de estudo e histórico
 │   ├── modules/reviews/       Revisões
 │   ├── modules/dashboard/     Painel
-│   ├── shared/                carga de dados e avisos reutilizados entre módulos
+│   ├── shared/                componentes, tema e carga de dados reutilizados entre módulos
+│   ├── styles/                tokens e estilos globais dos temas claro e escuro
 │   ├── infrastructure/supabase/  cliente e repositórios; único lugar que fala com o Supabase
 │   ├── App.vue
 │   └── main.ts

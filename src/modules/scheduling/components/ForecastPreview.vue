@@ -12,6 +12,7 @@ import { useRemoteData } from '@/shared/useRemoteData';
 import { WEEKDAYS } from '../services/cycle-rules';
 import { forecastForPlan, formatForecastDate } from '../services/forecast';
 import type { Schedule } from '../types';
+import ForecastItems from './ForecastItems.vue';
 
 const props = defineProps<{ planId: string; schedule: Schedule; subjects: Subject[] }>();
 const authStore = useAuthStore();
@@ -71,20 +72,18 @@ const forecast = computed(() => {
       {{ forecast.shortfall.map((item) => `${names.get(item.subjectId)} (${item.missing})`).join(', ') }}.
     </p>
     <p v-if="forecast.days.length === 0" class="muted-text">Nada previsto para os próximos dias.</p>
-    <ol v-else class="topic-list cycle-order">
+    <ol v-else class="list stack">
       <li v-for="day in forecast.days" :key="day.date">
-        <strong><time :datetime="day.date">{{ formatForecastDate(day.date) }}</time></strong>
-        <ul class="forecast-items">
-          <li v-for="(item, index) in day.items" :key="index">
-            <template v-if="item.kind === 'review'">Revisão: {{ item.review.label }}</template>
-            <template v-else-if="item.kind === 'questions'">
-              Período de questões: {{ names.get(item.subjectId) }}
-            </template>
-            <template v-else>{{ names.get(item.subjectId) }}</template>
-            <span class="muted-text"> · {{ item.minutes }} min</span>
-          </li>
-        </ul>
+        <strong class="small-text"><time :datetime="day.date">{{ formatForecastDate(day.date) }}</time></strong>
+        <ForecastItems :items="day.items" :names="names" />
       </li>
     </ol>
   </template>
 </template>
+
+<style scoped>
+strong {
+  display: block;
+  margin-bottom: var(--space-2);
+}
+</style>

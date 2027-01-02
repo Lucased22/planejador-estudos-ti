@@ -75,3 +75,19 @@ function submit() {
     <p v-if="error" :id="`${uid}-error`" class="field__error" role="alert">{{ error }}</p>
   </form>
 </template>
+
+<style scoped>
+.topic-form {
+  margin-top: var(--space-2);
+}
+
+.topic-form__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.topic-form__row .input {
+  flex: 1 1 14rem;
+}
+</style>
