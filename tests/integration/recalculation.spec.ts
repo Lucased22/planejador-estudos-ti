@@ -22,7 +22,7 @@ import { assertLocalSupabaseUrl } from './local-supabase-url';
 
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL ?? 'http://127.0.0.1:54321';
 const SUPABASE_ANON_KEY = process.env.VITE_SUPABASE_ANON_KEY ?? '';
-const TODAY = '2027-01-10';
+const TODAY = '2026-01-10';
 const availability = (monday: number) => ({
   minutes: [monday, 0, 0, 0, 0, 0, 0],
   blockMinutes: 40,

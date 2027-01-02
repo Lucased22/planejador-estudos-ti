@@ -1,0 +1,3 @@
+# Limites essenciais conferidos no banco
+
+O cálculo do Ciclo e das Revisões continua no navegador, em funções puras (`RNF05`). Como qualquer cliente pode chamar a API diretamente, as funções transacionais do ADR 0001 passam a conferir os limites essenciais do resultado: datas no fuso do perfil, intervalos e vencimentos das Revisões, quantidade e duração dos Blocos, Disciplinas ativas e reuso de identificadores. Gatilhos aplicam as cotas por conta (`RN29`), inclusive na restauração. Alternativa descartada: reescrever todo o cálculo em SQL, o que duplicaria as regras mais testadas do sistema. Consequência: mudanças em `RN19`, `RN24` ou `RN25` precisam ser feitas no TypeScript e em uma migração ao mesmo tempo.

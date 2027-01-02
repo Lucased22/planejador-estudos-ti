@@ -27,7 +27,7 @@ if (SUPABASE_ANON_KEY) {
   assertLocalSupabaseUrl(SUPABASE_URL);
 }
 
-const TODAY = '2027-01-10';
+const TODAY = '2026-01-10';
 
 async function newPlan() {
   const client = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
@@ -84,7 +84,7 @@ async function newPlan() {
 describe.skipIf(!SUPABASE_ANON_KEY)('Sessões de estudo (RF07, RF08, RF11, RN06, RN09, RNF07)', () => {
   it('lista o histórico do mais recente e não mexe no Ciclo sem Bloco', async () => {
     const { record, history, round, blocks, input } = await newPlan();
-    await record({ date: '2027-01-08', topicId: null });
+    await record({ date: '2026-01-08', topicId: null });
     await record({ type: 'questions', answered: 20, correct: 15 });
 
     const list = await history();
@@ -93,7 +93,7 @@ describe.skipIf(!SUPABASE_ANON_KEY)('Sessões de estudo (RF07, RF08, RF11, RN06,
       ...input({ type: 'questions', answered: 20, correct: 15 }),
       blockId: null,
     });
-    expect(list[1]).toMatchObject({ date: '2027-01-08', topicId: null, answered: null });
+    expect(list[1]).toMatchObject({ date: '2026-01-08', topicId: null, answered: null });
     expect((await round()).blocks).toEqual(blocks);
   });
 
@@ -171,7 +171,7 @@ describe.skipIf(!SUPABASE_ANON_KEY)('Sessões de estudo (RF07, RF08, RF11, RN06,
     const changes = input({
       topicId: null,
       type: 'questions',
-      date: '2027-01-09',
+      date: '2026-01-09',
       minutes: 70,
       answered: 20,
       correct: 18,

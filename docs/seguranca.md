@@ -44,6 +44,12 @@ As funções internas `lock_own_topic`, `lock_own_review` e `restored_id` não p
 - O Dependabot propõe atualizações de dependências npm e de GitHub Actions.
 - `supabase/inventory.sql` lista privilégios, RLS e funções sem ler dados de usuários. Compare o resultado do ambiente local com o de produção depois de cada migração.
 
+## Regras e cotas no banco
+
+As funções transacionais conferem datas, Revisões, Blocos e reuso de identificadores (`docs/adr/0003-limites-conferidos-no-banco.md`). As cotas por conta e os limites de frequência estão na `RN29`. Contadores de frequência e registros de restauração ficam no schema `private`, que a API não expõe. `tests/integration/db-invariants.spec.ts` cobre essas regras.
+
+Os scripts em `supabase/rollback/` desfazem a migração correspondente. Para usá-los, copie o conteúdo para uma nova migração.
+
 ## Cabeçalhos HTTP
 
 `public/_headers` define os cabeçalhos enviados pelo Cloudflare Pages:

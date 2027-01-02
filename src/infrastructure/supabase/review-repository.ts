@@ -1,3 +1,4 @@
+import { failure } from './rule-error';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { ReviewChangedError } from '@/modules/reviews/services/review-service';
 import type { Review, ReviewRepository, ReviewStatus } from '@/modules/reviews/types';
@@ -28,7 +29,7 @@ export function createSupabaseReviewRepository(client: SupabaseClient): ReviewRe
     const { error } = await client.rpc(name, params);
     if (!error) return;
     if (error.code === CONFLICT || error.code === NOT_FOUND) throw new ReviewChangedError(conflict);
-    throw new Error(fallback);
+    throw failure(error, fallback);
   }
 
   const update = (review: VersionedRef, dueOn: string | null, fallback: string) =>
@@ -98,7 +99,7 @@ export function createSupabaseReviewRepository(client: SupabaseClient): ReviewRe
       if (!error) return;
       if (error.code === CONFLICT) throw new StaleRecordError();
       if (error.code === NOT_FOUND) throw new RecordUnavailableError();
-      throw new Error('Não foi possível concluir o Tópico.');
+      throw failure(error, 'Não foi possível concluir o Tópico.');
     },
 
     postpone: (review, dueDate) => update(review, dueDate, 'Não foi possível adiar a Revisão.'),
