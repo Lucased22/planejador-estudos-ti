@@ -10,9 +10,12 @@ import { createPlanService } from '@/modules/plans/services/plan-service';
 import { createSchedulingService } from '@/modules/scheduling/services/scheduling-service';
 import {
   BlockChangedError,
+  SessionChangedError,
+  SessionGoneError,
   SessionValidationError,
   createSessionService,
 } from '@/modules/study-sessions/services/session-service';
+import { summarizeSessions } from '@/modules/study-sessions/services/session-rules';
 import type { SessionInput } from '@/modules/study-sessions/types';
 import { createSubjectService } from '@/modules/subjects/services/subject-service';
 import { assertLocalSupabaseUrl } from './local-supabase-url';
@@ -158,6 +161,81 @@ describe.skipIf(!SUPABASE_ANON_KEY)('Sessões de estudo (RF07, RF08, RF11, RN06,
     ).rejects.toThrow();
     await expect(record({ topicId: second.topics[0].id })).rejects.toThrow();
     expect(await history()).toEqual([]);
+  });
+
+  it('editar e apagar corrigem os totais sem alterar o Bloco (RF12, RN07)', async () => {
+    const { sessions, record, history, round, link, blocks, input } = await newPlan();
+    await record({ minutes: 25, answered: 10, correct: 5 }, link(0, true));
+    const before = await round();
+    const [session] = await history();
+    const changes = input({
+      topicId: null,
+      type: 'questions',
+      date: '2027-01-09',
+      minutes: 70,
+      answered: 20,
+      correct: 18,
+    });
+
+    await sessions.update(session, changes, TODAY);
+    await sessions.update(session, changes, TODAY);
+    const [edited] = await history();
+    expect(edited).toMatchObject({ ...changes, blockId: blocks[0].id });
+    expect(summarizeSessions([edited])).toEqual({ minutes: 70, answered: 20, correct: 18 });
+    expect(await round()).toEqual(before);
+
+    await sessions.remove(edited);
+    await sessions.remove(edited);
+    expect(await history()).toEqual([]);
+    expect(await round()).toEqual(before);
+  });
+
+  it('de duas edições concorrentes, só uma é gravada', async () => {
+    const { sessions, record, history, input } = await newPlan();
+    await record();
+    const [session] = await history();
+    const results = await Promise.allSettled([
+      sessions.update(session, input({ minutes: 50 }), TODAY),
+      sessions.update(session, input({ minutes: 60 }), TODAY),
+    ]);
+    const winner = results[0].status === 'fulfilled' ? 50 : 60;
+    const rejected = results.filter((r) => r.status === 'rejected');
+    expect(rejected).toHaveLength(1);
+    expect(rejected[0].reason).toBeInstanceOf(SessionChangedError);
+
+    await expect(sessions.remove(session)).rejects.toBeInstanceOf(SessionChangedError);
+    const [current] = await history();
+    expect(current.minutes).toBe(winner);
+    await sessions.remove(current);
+    await expect(sessions.update(current, input(), TODAY)).rejects.toBeInstanceOf(
+      SessionGoneError,
+    );
+  });
+
+  it('edição mantém a Disciplina e valida os campos (RN08, RN22)', async () => {
+    const { sessions, record, history, input, first, second } = await newPlan();
+    await record();
+    const [session] = await history();
+    await expect(
+      sessions.update(session, input({ answered: 5, correct: 6 }), TODAY),
+    ).rejects.toBeInstanceOf(SessionValidationError);
+    await expect(
+      sessions.update(session, input({ subjectId: second.id, topicId: second.topics[0].id }), TODAY),
+    ).rejects.toThrow();
+    await sessions.update(session, input({ subjectId: second.id, minutes: 30 }), TODAY);
+    expect((await history())[0]).toMatchObject({ subjectId: first.id, minutes: 30 });
+  });
+
+  it('um usuário não edita nem apaga Sessões de outro (RNF07)', async () => {
+    const owner = await newPlan();
+    const other = await newPlan();
+    await owner.record();
+    const [session] = await owner.history();
+    await expect(
+      other.sessions.update(session, owner.input({ minutes: 5 }), TODAY),
+    ).rejects.toBeInstanceOf(SessionGoneError);
+    await other.sessions.remove(session);
+    expect(await owner.history()).toEqual([session]);
   });
 
   it('um usuário não vê nem grava Sessões de outro', async () => {

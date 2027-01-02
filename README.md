@@ -19,11 +19,11 @@ O projeto já tem código. O que funciona hoje:
 - informar a Disponibilidade semanal e as durações e gerar a primeira Volta do Ciclo;
 - ver o próximo Bloco na tela inicial, pular e reordenar Blocos pendentes;
 - consultar a Previsão diária, com avisos de dia curto e de prazo insuficiente;
-- registrar Sessões de estudo manualmente, avançar o Ciclo e consultar o histórico;
+- registrar Sessões de estudo manualmente, avançar o Ciclo, consultar o histórico e editar ou apagar Sessões;
 - isolar os dados de cada usuário no banco (RLS);
 - acessar o app publicado em [planejador-estudos-ti.pages.dev](https://planejador-estudos-ti.pages.dev).
 
-Ainda não implementado: recálculo, Cronômetro, edição de Sessões, Revisões, Painel, arquivamento de Planos e exportação. As próximas fatias possíveis são [edição de Sessões](https://github.com/Lucased22/planejador-estudos-ti/issues/11), [Cronômetro](https://github.com/Lucased22/planejador-estudos-ti/issues/12) e [recálculo](https://github.com/Lucased22/planejador-estudos-ti/issues/14).
+Ainda não implementado: recálculo, Cronômetro, Revisões, Painel, arquivamento de Planos e exportação. As próximas fatias possíveis são [Cronômetro](https://github.com/Lucased22/planejador-estudos-ti/issues/12) e [recálculo](https://github.com/Lucased22/planejador-estudos-ti/issues/14).
 
 ## Funcionalidades do MVP
 
@@ -73,7 +73,7 @@ planejador-estudos-ti/
 └── README.md
 ```
 
-Os módulos `scheduling`, `study-sessions`, `reviews` e `dashboard` entram em `src/modules/` conforme forem implementados. Detalhes em `docs/03-arquitetura-e-pastas.md`.
+Os módulos `reviews` e `dashboard` entram em `src/modules/` conforme forem implementados. Detalhes em `docs/03-arquitetura-e-pastas.md`.
 
 Fluxo do código: página ou componente → serviço de aplicação → repositório → Supabase. Componentes Vue não chamam o cliente Supabase diretamente.
 

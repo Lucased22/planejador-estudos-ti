@@ -4,7 +4,7 @@
 
 Aplicação única com módulos por funcionalidade. A interface chama serviços de aplicação, que utilizam repositórios para persistência. Regras puras de planejamento ficam independentes de Vue e do fornecedor de banco.
 
-O código atual cobre `auth` (conta, sessão e perfil com fuso horário), `plans` (criação, edição e ativação de Planos e criação por Modelo de plano embutido ou importado), `subjects` (Disciplinas e Tópicos), `scheduling` (Disponibilidade, Voltas, próximo Bloco e Previsão), `study-sessions` (registro manual e histórico), o roteamento e o cliente Supabase. Os demais módulos entram quando houver arquivo para eles.
+O código atual cobre `auth` (conta, sessão e perfil com fuso horário), `plans` (criação, edição e ativação de Planos e criação por Modelo de plano embutido ou importado), `subjects` (Disciplinas e Tópicos), `scheduling` (Disponibilidade, Voltas, próximo Bloco e Previsão), `study-sessions` (registro manual, histórico, edição e exclusão), o roteamento e o cliente Supabase. Os demais módulos entram quando houver arquivo para eles.
 
 ## Estrutura atual
 
@@ -72,7 +72,7 @@ Cada módulo pode conter views, components, services, repositories e types confo
 - topics — tópicos da disciplina, em ordem, com estado (pendente, concluído ou dispensado) e versão.
 - weekly_availability — uma linha por plano, com os minutos de cada dia da semana (segunda a domingo), as durações de bloco e de revisão e a versão.
 - cycle_items — número da volta, ordem, duração, estado (pendente ou concluído) e referência à disciplina. Gravados pela função `create_cycle_round` e reordenados por `reorder_cycle_items`. O tópico é sugerido ao abrir o bloco e registrado na sessão.
-- study_sessions — tempo real, tipo, data, disciplina, tópico opcional, bloco opcional, contagens opcionais e versão. Gravadas pela função `record_study_session`.
+- study_sessions — tempo real, tipo, data, disciplina, tópico opcional, bloco opcional, contagens opcionais e versão. Gravadas pela função `record_study_session`, editadas por `update_study_session` e apagadas por `delete_study_session`.
 - reviews — tópico, sessão de origem, intervalo, vencimento e estado.
 - timer_state — estado do cronômetro ativo por usuário.
 
@@ -93,7 +93,8 @@ Identificadores de usuários são associados às contas do serviço de autentica
 - Previsão com blocos inteiros, período de questões, revisões e avisos; coberto em `tests/unit/forecast.spec.ts`.
 - Sessão parcial com manutenção ou encerramento do restante; coberto em `tests/integration/study-sessions.spec.ts` e `tests/unit/session-rules.spec.ts`.
 - Revisão sem duplicação após repetição da gravação.
-- Reorganização sem alteração do histórico.
+- Edição, exclusão e conflito de versão de sessões sem alterar o bloco; coberto em `tests/integration/study-sessions.spec.ts`.
+- Reorganização sem alteração do histórico; reordenação coberta em `tests/integration/study-sessions.spec.ts`.
 - Isolamento de perfil entre dois usuários (RLS); já coberto em `tests/integration/profile-rls.spec.ts`.
 - Criação idempotente, Plano ativo único, conflito de versão e isolamento de planos; coberto em `tests/integration/plans.spec.ts`.
 - Cadastro, estados, conflito de versão e isolamento de disciplinas e tópicos; coberto em `tests/integration/subjects.spec.ts`.

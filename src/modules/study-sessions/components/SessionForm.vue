@@ -16,23 +16,31 @@ import {
 } from '../services/session-rules';
 import {
   BlockChangedError,
+  SessionChangedError,
+  SessionGoneError,
   SessionPlanUnavailableError,
   SessionValidationError,
 } from '../services/session-service';
-import type { BlockLink, SessionInput, SessionType } from '../types';
+import type { BlockLink, SessionInput, SessionType, StudySession } from '../types';
 
-const props = defineProps<{
-  planId: string;
-  subjects: Subject[];
-  next: NextBlock | null;
-  linkBlockId: string | null;
-  currentDay: () => CalendarDate;
-}>();
-const emit = defineEmits<{ saved: []; cancel: []; stale: [] }>();
+const props = withDefaults(
+  defineProps<{
+    planId: string;
+    subjects: Subject[];
+    next?: NextBlock | null;
+    linkBlockId?: string | null;
+    currentDay: () => CalendarDate;
+    session?: StudySession;
+  }>(),
+  { next: null, linkBlockId: null, session: undefined },
+);
+const emit = defineEmits<{ saved: []; cancel: []; stale: []; gone: [message: string] }>();
+
+const editing = ref<StudySession | null>(props.session ?? null);
 
 const sessionId = crypto.randomUUID();
 // O Bloco fica fixo enquanto o formulário está aberto, para detectar mudanças remotas.
-const target = ref<NextBlock | null>(props.next);
+const target = ref<NextBlock | null>(editing.value ? null : props.next);
 const linked = ref(target.value !== null && target.value.block.id === props.linkBlockId);
 const today = ref(props.currentDay());
 const remainder = ref<'keep' | 'close' | ''>('');
@@ -48,6 +56,18 @@ const form = reactive({
   answered: '' as Field,
   correct: '' as Field,
 });
+function fill(session: StudySession) {
+  Object.assign(form, {
+    subjectId: session.subjectId,
+    topicId: session.topicId ?? '',
+    type: session.type,
+    date: session.date,
+    minutes: session.minutes,
+    answered: session.answered ?? '',
+    correct: session.correct ?? '',
+  });
+}
+if (editing.value) fill(editing.value);
 const errors = ref<SessionErrors>({});
 const saving = ref(false);
 const failure = ref<SaveFailure | null>(
@@ -79,15 +99,15 @@ applyTarget();
 watch(linked, applyTarget);
 watch(props.currentDay, (day) => {
   if (locked.value) return;
-  if (form.date === today.value) form.date = day;
+  if (!editing.value && form.date === today.value) form.date = day;
   today.value = day;
 });
-onMounted(() => formElement.value?.querySelector<HTMLElement>('input, select')?.focus());
+onMounted(() => formElement.value?.querySelector<HTMLElement>('input, select:not(:disabled)')?.focus());
 
 watch(
   () => props.next,
   (latest) => {
-    if (locked.value || (linked.value && !refreshing)) return;
+    if (editing.value || locked.value || (linked.value && !refreshing)) return;
     if (refreshing) {
       form.minutes = '';
       remainder.value = '';
@@ -103,17 +123,50 @@ function changeSubject() {
   form.topicId = '';
 }
 
+async function loadCurrentVersion(id: string, message: string): Promise<void> {
+  saving.value = true;
+  failure.value = null;
+  emit('stale');
+  try {
+    const list = await getSessionService().listByPlan(props.planId);
+    const current = list.find((item) => item.id === id);
+    if (!current) {
+      emit('gone', new SessionGoneError().message);
+      return;
+    }
+    editing.value = current;
+    fill(current);
+    attempted.value = false;
+    failure.value = { message };
+  } catch {
+    failure.value = {
+      message: 'Esta Sessão mudou em outro dispositivo e não foi possível recarregá-la.',
+      retry: () => loadCurrentVersion(id, message),
+    };
+  } finally {
+    saving.value = false;
+  }
+}
+
 async function save(input: SessionInput, block: BlockLink | null): Promise<void> {
   if (saving.value) return;
   saving.value = true;
   attempted.value = true;
   failure.value = null;
   try {
-    await getSessionService().record(sessionId, props.planId, input, block, today.value);
+    if (editing.value) {
+      await getSessionService().update(editing.value, input, today.value);
+    } else {
+      await getSessionService().record(sessionId, props.planId, input, block, today.value);
+    }
     emit('saved');
   } catch (err) {
     const message = errorMessage(err, 'Não foi possível registrar a Sessão.');
-    if (err instanceof BlockChangedError) {
+    if (err instanceof SessionChangedError && editing.value) {
+      await loadCurrentVersion(editing.value.id, message);
+    } else if (err instanceof SessionGoneError) {
+      emit('gone', message);
+    } else if (err instanceof BlockChangedError) {
       attempted.value = false;
       refreshing = true;
       failure.value = { message };
@@ -123,7 +176,9 @@ async function save(input: SessionInput, block: BlockLink | null): Promise<void>
       failure.value = { message };
     } else {
       failure.value = {
-        message: `${message} Tente novamente para confirmar sem duplicar a Sessão.`,
+        message: editing.value
+          ? message
+          : `${message} Tente novamente para confirmar sem duplicar a Sessão.`,
         retry: () => save(input, block),
       };
     }
@@ -168,7 +223,12 @@ const describe = (key: keyof SessionInput) => (errors.value[key] ? `sessao-${key
 <template>
   <form ref="formElement" class="form-stack subject-form" novalidate @submit.prevent="submit">
     <fieldset class="scale form-stack" :disabled="locked">
-      <legend class="model-section__title">Registrar Sessão</legend>
+      <legend class="model-section__title">
+        {{ editing ? 'Editar Sessão' : 'Registrar Sessão' }}
+      </legend>
+      <p v-if="editing?.blockId" class="muted-text">
+        Editar esta Sessão não altera o Bloco vinculado.
+      </p>
 
       <label v-if="target" class="session-check">
         <input v-model="linked" type="checkbox" />
@@ -183,7 +243,7 @@ const describe = (key: keyof SessionInput) => (errors.value[key] ? `sessao-${key
           id="sessao-disciplina"
           v-model="form.subjectId"
           class="select"
-          :disabled="linked"
+          :disabled="linked || editing !== null"
           :aria-invalid="Boolean(errors.subjectId)"
           :aria-describedby="describe('subjectId')"
           @change="changeSubject"

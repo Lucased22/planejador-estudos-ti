@@ -35,11 +35,12 @@ Navegador → aplicação Vue → serviço de dados da aplicação → API do Su
 - A criação de plano também usa UUID gerado no navegador. Um índice único parcial garante no máximo um plano ativo por usuário.
 - Criar plano em branco, trocar o plano ativo, gravar uma volta do ciclo, reordenar blocos pendentes, registrar sessão, finalizar sessão, criar plano com disciplinas e tópicos, concluir tópico e refazer a volta são funções transacionais no PostgreSQL chamadas por RPC (ver `docs/adr/0001-escritas-criticas-em-funcoes-transacionais.md`). O restante usa a API comum protegida por RLS.
 - Até as revisões existirem, concluir tópico é uma atualização comum; a função transacional e o registro de conclusão entram junto com as revisões.
-- Gravação repetida com versão desatualizada, mas com os mesmos valores já gravados, é aceita como repetição idempotente em planos, disciplinas, tópicos, disponibilidade e reordenação de blocos.
+- Gravação repetida com versão desatualizada, mas com os mesmos valores já gravados, é aceita como repetição idempotente em planos, disciplinas, tópicos, disponibilidade, reordenação de blocos e sessões.
 - A volta é calculada no navegador e gravada pela função `create_cycle_round`. Repetir o número de uma volta já gravada não tem efeito, e uma volta calculada com disponibilidade desatualizada é recusada.
 - Pular e reordenar usam a função `reorder_cycle_items`, que recebe todos os blocos pendentes com suas versões e troca apenas as posições deles.
 - A próxima volta é gerada pelo serviço de agendamento ao carregar uma volta sem blocos pendentes; quem concluir um bloco deve chamar `loadCurrent` em seguida. Alguns testes do ciclo ainda concluem blocos direto no banco local, via `docker exec`.
 - A função `record_study_session` grava a sessão e atualiza o bloco vinculado na mesma transação. Após uma falha, o formulário só permite repetir a mesma gravação ou voltar ao histórico.
+- Como `study_sessions` só é gravada por RPC, as funções `update_study_session` e `delete_study_session` conferem a versão e não alteram blocos. Apagar uma sessão que já não existe é aceito como repetição.
 - A previsão é calculada no navegador a cada carregamento e não é gravada.
 - Até o recálculo (`RN12`) existir, mudanças de prioridade feitas depois de gerar o ciclo não alteram a volta atual.
 - Registros editáveis têm coluna de versão. Gravação com versão desatualizada é recusada; a interface avisa que o item foi alterado em outro dispositivo e recarrega, sem mesclagem automática.

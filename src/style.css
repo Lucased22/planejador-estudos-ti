@@ -630,6 +630,16 @@ textarea.input {
   overflow-wrap: anywhere;
 }
 
+.session-item__full {
+  flex: 1 0 100%;
+  min-width: 0;
+}
+
+.plan-item .session-confirm {
+  margin-bottom: 0.75rem;
+  font-weight: 600;
+}
+
 .cycle-order {
   overflow-wrap: anywhere;
 }

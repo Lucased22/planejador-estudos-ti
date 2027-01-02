@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/app/stores/useAuthStore';
 import {
@@ -17,12 +17,14 @@ import type { Subject } from '@/modules/subjects/types';
 import ErrorAlert from '@/shared/ErrorAlert.vue';
 import LoadState from '@/shared/LoadState.vue';
 import { useRemoteData } from '@/shared/useRemoteData';
+import DeleteSessionConfirm from '../components/DeleteSessionConfirm.vue';
 import SessionForm from '../components/SessionForm.vue';
 import {
   SESSION_TYPE_LABELS,
   describeAccuracy,
   summarizeSessions,
 } from '../services/session-rules';
+import { SessionChangedError, SessionGoneError } from '../services/session-service';
 import type { StudySession } from '../types';
 
 const PAGE = 30;
@@ -77,7 +79,17 @@ const linkBlockId = ref(typeof route.query.bloco === 'string' ? route.query.bloc
 const formOpen = ref(linkBlockId.value !== null);
 const closing = ref(false);
 const openButton = ref<HTMLButtonElement | null>(null);
-const success = ref(false);
+const success = ref('');
+const notice = ref('');
+const editing = ref<StudySession | null>(null);
+const deleting = ref<StudySession | null>(null);
+const historyTitle = ref<HTMLElement | null>(null);
+const stale = ref(false);
+let deleteAttempted = false;
+const markDeleteAttempted = () => {
+  deleteAttempted = true;
+};
+const panelOpen = computed(() => formOpen.value || editing.value !== null || deleting.value !== null);
 const limit = ref(PAGE);
 
 const next = computed(() => nextBlock(data.value.blocks, data.value.subjects));
@@ -92,16 +104,21 @@ const names = computed(
     ),
 );
 
+function clearFeedback() {
+  success.value = '';
+  notice.value = '';
+}
+
 function open() {
   if (closing.value) return;
-  success.value = false;
+  clearFeedback();
   linkBlockId.value = null;
   formOpen.value = true;
 }
 
 async function close(saved: boolean) {
   formOpen.value = false;
-  success.value = saved;
+  success.value = saved ? 'Sessão registrada.' : '';
   closing.value = true;
   if (route.query.bloco) void router.replace({ query: {} });
   await nextTick();
@@ -109,6 +126,59 @@ async function close(saved: boolean) {
   await reload();
   closing.value = false;
 }
+
+function startEdit(session: StudySession) {
+  if (closing.value) return;
+  clearFeedback();
+  editing.value = session;
+}
+
+function startDelete(session: StudySession) {
+  if (closing.value) return;
+  clearFeedback();
+  deleting.value = session;
+}
+
+async function finish(
+  id: string,
+  action: 'editar' | 'apagar',
+  { saved = '', problem = '' }: { saved?: string; problem?: string } = {},
+) {
+  editing.value = null;
+  deleting.value = null;
+  deleteAttempted = false;
+  closing.value = true;
+  const fresh = await reload();
+  stale.value = fresh === null && Boolean(saved || problem);
+  success.value = saved;
+  notice.value = problem;
+  const index = data.value.sessions.findIndex((item) => item.id === id);
+  if (index >= limit.value) limit.value = index + 1;
+  closing.value = false;
+  await nextTick();
+  (document.getElementById(`${action}-${id}`) ?? historyTitle.value)?.focus();
+}
+
+watch(
+  () => data.value.sessions,
+  (list) => {
+    stale.value = false;
+    const target = deleting.value;
+    if (!target) return;
+    const index = list.findIndex((item) => item.id === target.id);
+    if (index >= limit.value) limit.value = index + 1;
+    if (index < 0 && deleteAttempted) {
+      void finish(target.id, 'apagar', { saved: 'Sessão apagada.' });
+    } else if (index < 0) {
+      void finish(target.id, 'apagar', { problem: new SessionGoneError().message });
+    } else if (list[index].version !== target.version) {
+      void finish(target.id, 'apagar', { problem: new SessionChangedError().message });
+    }
+  },
+);
+
+const describeSession = (session: StudySession) =>
+  `Sessão de ${names.value.get(session.subjectId)} em ${formatExamDate(session.date)}, ${formatMinutes(session.minutes)}`;
 
 async function retryCycle() {
   await reload();
@@ -123,7 +193,7 @@ async function retryCycle() {
         <p v-if="data.planName" class="muted-text subject-page__plan">{{ data.planName }}</p>
       </div>
       <button
-        v-if="data.subjects.length > 0 && !formOpen"
+        v-if="data.subjects.length > 0 && !panelOpen"
         ref="openButton"
         type="button"
         :aria-disabled="closing"
@@ -136,7 +206,7 @@ async function retryCycle() {
 
     <LoadState :loaded="loaded" :error="loadError" @retry="reload" />
     <div v-if="success" class="alert alert--success plans-feedback" role="status">
-      <span>Sessão registrada.</span>
+      <span>{{ success }}</span>
       <RouterLink to="/">Ir para o início</RouterLink>
     </div>
 
@@ -170,8 +240,23 @@ async function retryCycle() {
         />
 
         <section aria-labelledby="titulo-historico">
-          <h2 id="titulo-historico" class="model-section__title">Histórico</h2>
-          <p v-if="data.sessions.length === 0">Nenhuma Sessão registrada neste Plano.</p>
+          <h2 id="titulo-historico" ref="historyTitle" class="model-section__title" tabindex="-1">
+            Histórico
+          </h2>
+          <ErrorAlert v-if="notice" :message="notice" />
+          <SessionForm
+            v-if="editing"
+            :plan-id="planId"
+            :subjects="data.subjects"
+            :current-day="currentDay"
+            :session="editing"
+            @saved="finish(editing.id, 'editar', { saved: 'Sessão atualizada.' })"
+            @cancel="finish(editing.id, 'editar')"
+            @gone="finish(editing.id, 'editar', { problem: $event })"
+            @stale="reload"
+          />
+          <p v-if="stale">O histórico será exibido quando os dados forem recarregados.</p>
+          <p v-else-if="data.sessions.length === 0">Nenhuma Sessão registrada neste Plano.</p>
           <template v-else>
             <p class="muted-text">
               Total: {{ formatMinutes(totals.minutes) }} · Aproveitamento:
@@ -200,6 +285,36 @@ async function retryCycle() {
                   </p>
                 </div>
                 <strong>{{ formatMinutes(session.minutes) }}</strong>
+                <DeleteSessionConfirm
+                  v-if="deleting?.id === session.id"
+                  :session="deleting"
+                  @attempted="markDeleteAttempted"
+                  @deleted="finish(session.id, 'apagar', { saved: 'Sessão apagada.' })"
+                  @cancel="finish(session.id, 'apagar')"
+                  @refused="finish(session.id, 'apagar', { problem: $event })"
+                />
+                <div v-else-if="!panelOpen" class="actions-row session-item__full">
+                  <button
+                    :id="`editar-${session.id}`"
+                    type="button"
+                    class="button button--secondary"
+                    :aria-label="`Editar ${describeSession(session)}`"
+                    :aria-disabled="closing"
+                    @click="startEdit(session)"
+                  >
+                    Editar
+                  </button>
+                  <button
+                    :id="`apagar-${session.id}`"
+                    type="button"
+                    class="button button--danger"
+                    :aria-label="`Apagar ${describeSession(session)}`"
+                    :aria-disabled="closing"
+                    @click="startDelete(session)"
+                  >
+                    Apagar
+                  </button>
+                </div>
               </li>
             </ul>
             <button

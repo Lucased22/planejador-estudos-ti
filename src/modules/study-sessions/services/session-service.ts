@@ -1,6 +1,13 @@
 import type { CalendarDate } from '@/modules/plans/types';
 import type { SchedulingService } from '@/modules/scheduling/services/scheduling-service';
-import type { BlockLink, SessionInput, SessionRepository, StudySession } from '../types';
+import type {
+  BlockLink,
+  SessionChanges,
+  SessionInput,
+  SessionRef,
+  SessionRepository,
+  StudySession,
+} from '../types';
 import { validateSession } from './session-rules';
 
 export class SessionValidationError extends Error {
@@ -24,7 +31,31 @@ export class SessionPlanUnavailableError extends Error {
   }
 }
 
+export class SessionChangedError extends Error {
+  constructor() {
+    super('Esta Sessão foi alterada em outro dispositivo. Confira a versão atual.');
+    this.name = 'SessionChangedError';
+  }
+}
+
+export class SessionGoneError extends Error {
+  constructor() {
+    super('Esta Sessão não está mais disponível. Ela pode ter sido apagada em outro dispositivo.');
+    this.name = 'SessionGoneError';
+  }
+}
+
+function validated(input: SessionInput, today: CalendarDate): SessionInput {
+  const result = validateSession(input, today);
+  if (!result.valid) {
+    throw new SessionValidationError(Object.values(result.errors).join(' '));
+  }
+  return result.value;
+}
+
 export interface SessionService {
+  update(session: StudySession, changes: SessionChanges, today: CalendarDate): Promise<void>;
+  remove(session: SessionRef): Promise<void>;
   listByPlan(planId: string): Promise<StudySession[]>;
   record(
     id: string,
@@ -41,12 +72,13 @@ export function createSessionService(
 ): SessionService {
   return {
     listByPlan: (planId) => repository.listByPlan(planId),
+    update: async (session, changes, today) => {
+      const value = validated({ ...changes, subjectId: session.subjectId }, today);
+      await repository.update(session, value);
+    },
+    remove: (session) => repository.remove(session),
     record: async (id, planId, input, block, today) => {
-      const result = validateSession(input, today);
-      if (!result.valid) {
-        throw new SessionValidationError(Object.values(result.errors).join(' '));
-      }
-      await repository.record(id, planId, result.value, block);
+      await repository.record(id, planId, validated(input, today), block);
       if (block) {
         // A Sessão já foi gravada; se isto falhar, a próxima Volta é gerada ao abrir o Ciclo.
         await scheduling.loadCurrent(planId).catch(() => undefined);
