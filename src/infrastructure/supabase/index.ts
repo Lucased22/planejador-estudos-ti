@@ -16,6 +16,11 @@ import {
   type SessionService,
 } from '@/modules/study-sessions/services/session-service';
 import { createSupabaseSessionRepository } from './session-repository';
+import {
+  createTimerService,
+  type TimerService,
+} from '@/modules/study-sessions/services/timer-service';
+import { createSupabaseTimerRepository } from './timer-repository';
 import { getSupabaseClient } from './client';
 import { createSupabaseAuthRepository } from './auth-repository';
 import { createSupabaseProfileRepository } from './profile-repository';
@@ -49,6 +54,17 @@ export function getSessionService(): SessionService {
     getSchedulingService(),
   );
   return cachedSessionService;
+}
+
+let cachedTimerService: TimerService | null = null;
+
+export function getTimerService(): TimerService {
+  cachedTimerService ??= createTimerService(
+    createSupabaseTimerRepository(getSupabaseClient()),
+    getSchedulingService(),
+    getSubjectService(),
+  );
+  return cachedTimerService;
 }
 
 export function getPlanService(): PlanService {

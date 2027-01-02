@@ -45,7 +45,7 @@ export class SessionGoneError extends Error {
   }
 }
 
-function validated(input: SessionInput, today: CalendarDate): SessionInput {
+export function requireValidSession(input: SessionInput, today: CalendarDate): SessionInput {
   const result = validateSession(input, today);
   if (!result.valid) {
     throw new SessionValidationError(Object.values(result.errors).join(' '));
@@ -73,12 +73,12 @@ export function createSessionService(
   return {
     listByPlan: (planId) => repository.listByPlan(planId),
     update: async (session, changes, today) => {
-      const value = validated({ ...changes, subjectId: session.subjectId }, today);
+      const value = requireValidSession({ ...changes, subjectId: session.subjectId }, today);
       await repository.update(session, value);
     },
     remove: (session) => repository.remove(session),
     record: async (id, planId, input, block, today) => {
-      await repository.record(id, planId, validated(input, today), block);
+      await repository.record(id, planId, requireValidSession(input, today), block);
       if (block) {
         // A Sessão já foi gravada; se isto falhar, a próxima Volta é gerada ao abrir o Ciclo.
         await scheduling.loadCurrent(planId).catch(() => undefined);

@@ -40,7 +40,7 @@ const mapSession = (row: SessionRow): StudySession => ({
   version: row.version,
 });
 
-const sessionParams = (input: SessionChanges) => ({
+export const sessionParams = (input: SessionChanges) => ({
   p_topic_id: input.topicId,
   p_type: input.type,
   p_studied_on: input.date,

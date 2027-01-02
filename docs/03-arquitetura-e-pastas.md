@@ -4,7 +4,7 @@
 
 Aplicação única com módulos por funcionalidade. A interface chama serviços de aplicação, que utilizam repositórios para persistência. Regras puras de planejamento ficam independentes de Vue e do fornecedor de banco.
 
-O código atual cobre `auth` (conta, sessão e perfil com fuso horário), `plans` (criação, edição e ativação de Planos e criação por Modelo de plano embutido ou importado), `subjects` (Disciplinas e Tópicos), `scheduling` (Disponibilidade, Voltas, próximo Bloco e Previsão), `study-sessions` (registro manual, histórico, edição e exclusão), o roteamento e o cliente Supabase. Os demais módulos entram quando houver arquivo para eles.
+O código atual cobre `auth` (conta, sessão e perfil com fuso horário), `plans` (criação, edição e ativação de Planos e criação por Modelo de plano embutido ou importado), `subjects` (Disciplinas e Tópicos), `scheduling` (Disponibilidade, Voltas, próximo Bloco e Previsão), `study-sessions` (Cronômetro, registro manual, histórico, edição e exclusão), o roteamento e o cliente Supabase. Os demais módulos entram quando houver arquivo para eles.
 
 ## Estrutura atual
 
@@ -74,7 +74,7 @@ Cada módulo pode conter views, components, services, repositories e types confo
 - cycle_items — número da volta, ordem, duração, estado (pendente ou concluído) e referência à disciplina. Gravados pela função `create_cycle_round` e reordenados por `reorder_cycle_items`. O tópico é sugerido ao abrir o bloco e registrado na sessão.
 - study_sessions — tempo real, tipo, data, disciplina, tópico opcional, bloco opcional, contagens opcionais e versão. Gravadas pela função `record_study_session`, editadas por `update_study_session` e apagadas por `delete_study_session`.
 - reviews — tópico, sessão de origem, intervalo, vencimento e estado.
-- timer_state — estado do cronômetro ativo por usuário.
+- timer_state — no máximo uma linha por usuário, com bloco, início do trecho em andamento, tempo acumulado, pausa e versão. Alterado pelas funções `start_study_timer`, `set_study_timer_paused`, `finish_study_timer` e `discard_study_timer`.
 
 Identificadores de usuários são associados às contas do serviço de autenticação. O histórico de sessões permanece separado dos blocos pendentes. Arquivar um plano preserva seus registros.
 
@@ -92,6 +92,7 @@ Identificadores de usuários são associados às contas do serviço de autentica
 - Próximo bloco, pulo, reordenação e geração da volta seguinte; coberto em `tests/unit/block-rules.spec.ts` e `tests/integration/scheduling.spec.ts`.
 - Previsão com blocos inteiros, período de questões, revisões e avisos; coberto em `tests/unit/forecast.spec.ts`.
 - Sessão parcial com manutenção ou encerramento do restante; coberto em `tests/integration/study-sessions.spec.ts` e `tests/unit/session-rules.spec.ts`.
+- Cronômetro único, retomado em outro dispositivo, com confirmações e finalização idempotente; coberto em `tests/unit/timer-rules.spec.ts`, `tests/unit/timer-card.spec.ts` e `tests/integration/study-timer.spec.ts`.
 - Revisão sem duplicação após repetição da gravação.
 - Edição, exclusão e conflito de versão de sessões sem alterar o bloco; coberto em `tests/integration/study-sessions.spec.ts`.
 - Reorganização sem alteração do histórico; reordenação coberta em `tests/integration/study-sessions.spec.ts`.

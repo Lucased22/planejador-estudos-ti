@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from 'vue';
-import { getSessionService } from '@/infrastructure/supabase';
+import { getSessionService, getTimerService } from '@/infrastructure/supabase';
 import type { CalendarDate } from '@/modules/plans/types';
 import type { NextBlock } from '@/modules/scheduling/services/block-rules';
 import type { Subject } from '@/modules/subjects/types';
@@ -21,7 +21,9 @@ import {
   SessionPlanUnavailableError,
   SessionValidationError,
 } from '../services/session-service';
-import type { BlockLink, SessionInput, SessionType, StudySession } from '../types';
+import { formatElapsed, needsTimeConfirmation, studiedMinutes } from '../services/timer-rules';
+import { TimerChangedError, TimerGoneError } from '../services/timer-service';
+import type { BlockLink, SessionInput, SessionType, StudySession, TimedSession } from '../types';
 
 const props = withDefaults(
   defineProps<{
@@ -31,17 +33,26 @@ const props = withDefaults(
     linkBlockId?: string | null;
     currentDay: () => CalendarDate;
     session?: StudySession;
+    timed?: TimedSession;
   }>(),
-  { next: null, linkBlockId: null, session: undefined },
+  { next: null, linkBlockId: null, session: undefined, timed: undefined },
 );
-const emit = defineEmits<{ saved: []; cancel: []; stale: []; gone: [message: string] }>();
+const emit = defineEmits<{
+  saved: [];
+  cancel: [];
+  stale: [];
+  gone: [message: string];
+  locked: [value: boolean];
+}>();
 
 const editing = ref<StudySession | null>(props.session ?? null);
 
 const sessionId = crypto.randomUUID();
 // O Bloco fica fixo enquanto o formulário está aberto, para detectar mudanças remotas.
 const target = ref<NextBlock | null>(editing.value ? null : props.next);
-const linked = ref(target.value !== null && target.value.block.id === props.linkBlockId);
+const linked = ref(
+  target.value !== null && (props.timed !== undefined || target.value.block.id === props.linkBlockId),
+);
 const today = ref(props.currentDay());
 const remainder = ref<'keep' | 'close' | ''>('');
 const remainderError = ref(false);
@@ -68,6 +79,20 @@ function fill(session: StudySession) {
   });
 }
 if (editing.value) fill(editing.value);
+const measured = props.timed ? studiedMinutes(props.timed.seconds) : 0;
+const confirmMeasured = computed(
+  () =>
+    props.timed !== undefined &&
+    needsTimeConfirmation(
+      props.timed.seconds,
+      target.value?.block.minutes ?? props.timed.timer.blockMinutes,
+    ),
+);
+if (props.timed) {
+  form.subjectId = props.timed.timer.subjectId;
+  form.date = props.timed.date;
+  form.minutes = confirmMeasured.value ? '' : measured;
+}
 const errors = ref<SessionErrors>({});
 const saving = ref(false);
 const failure = ref<SaveFailure | null>(
@@ -78,6 +103,7 @@ const failure = ref<SaveFailure | null>(
 const attempted = ref(false);
 // Depois de uma falha a Sessão pode ter sido gravada; só a mesma gravação pode ser repetida.
 const locked = computed(() => saving.value || attempted.value);
+watch(locked, (value) => emit('locked', value));
 const formElement = ref<HTMLFormElement | null>(null);
 let refreshing = false;
 
@@ -99,7 +125,7 @@ applyTarget();
 watch(linked, applyTarget);
 watch(props.currentDay, (day) => {
   if (locked.value) return;
-  if (!editing.value && form.date === today.value) form.date = day;
+  if (!editing.value && !props.timed && form.date === today.value) form.date = day;
   today.value = day;
 });
 onMounted(() => formElement.value?.querySelector<HTMLElement>('input, select:not(:disabled)')?.focus());
@@ -107,6 +133,16 @@ onMounted(() => formElement.value?.querySelector<HTMLElement>('input, select:not
 watch(
   () => props.next,
   (latest) => {
+    if (props.timed) {
+      if (!refreshing) return;
+      const confirmed = confirmMeasured.value;
+      refreshing = false;
+      remainder.value = '';
+      target.value = latest;
+      linked.value = latest !== null;
+      if (!confirmed && confirmMeasured.value) form.minutes = '';
+      return;
+    }
     if (editing.value || locked.value || (linked.value && !refreshing)) return;
     if (refreshing) {
       form.minutes = '';
@@ -154,7 +190,9 @@ async function save(input: SessionInput, block: BlockLink | null): Promise<void>
   attempted.value = true;
   failure.value = null;
   try {
-    if (editing.value) {
+    if (props.timed) {
+      await getTimerService().finish(props.timed.timer, input, block, today.value);
+    } else if (editing.value) {
       await getSessionService().update(editing.value, input, today.value);
     } else {
       await getSessionService().record(sessionId, props.planId, input, block, today.value);
@@ -164,7 +202,11 @@ async function save(input: SessionInput, block: BlockLink | null): Promise<void>
     const message = errorMessage(err, 'Não foi possível registrar a Sessão.');
     if (err instanceof SessionChangedError && editing.value) {
       await loadCurrentVersion(editing.value.id, message);
-    } else if (err instanceof SessionGoneError) {
+    } else if (
+      err instanceof SessionGoneError ||
+      err instanceof TimerChangedError ||
+      err instanceof TimerGoneError
+    ) {
       emit('gone', message);
     } else if (err instanceof BlockChangedError) {
       attempted.value = false;
@@ -224,13 +266,34 @@ const describe = (key: keyof SessionInput) => (errors.value[key] ? `sessao-${key
   <form ref="formElement" class="form-stack subject-form" novalidate @submit.prevent="submit">
     <fieldset class="scale form-stack" :disabled="locked">
       <legend class="model-section__title">
-        {{ editing ? 'Editar Sessão' : 'Registrar Sessão' }}
+        {{ editing ? 'Editar Sessão' : timed ? 'Finalizar Cronômetro' : 'Registrar Sessão' }}
       </legend>
+      <template v-if="timed">
+        <p v-if="target">Vinculada ao Bloco de {{ target.block.minutes }} min.</p>
+        <p v-else class="field__warning" role="status">
+          O Bloco deste Cronômetro não está mais pendente. A Sessão será gravada sem alterar o
+          Ciclo.
+        </p>
+        <div v-if="confirmMeasured" class="alert alert--error timer-alert" role="alert">
+          <span>
+            O Cronômetro marcou {{ formatElapsed(timed.seconds) }}, mais que o dobro do Bloco ou
+            que 4 horas. Confirme o tempo realmente estudado.
+          </span>
+          <button
+            v-if="measured <= MAX_SESSION_MINUTES"
+            type="button"
+            class="button button--secondary"
+            @click="form.minutes = measured"
+          >
+            Usar {{ measured }} min
+          </button>
+        </div>
+      </template>
       <p v-if="editing?.blockId" class="muted-text">
         Editar esta Sessão não altera o Bloco vinculado.
       </p>
 
-      <label v-if="target" class="session-check">
+      <label v-if="target && !timed" class="session-check">
         <input v-model="linked" type="checkbox" />
         <span>
           Vincular ao próximo Bloco: {{ target.subjectName }} ({{ target.block.minutes }} min)
@@ -243,7 +306,7 @@ const describe = (key: keyof SessionInput) => (errors.value[key] ? `sessao-${key
           id="sessao-disciplina"
           v-model="form.subjectId"
           class="select"
-          :disabled="linked || editing !== null"
+          :disabled="linked || editing !== null || timed !== undefined"
           :aria-invalid="Boolean(errors.subjectId)"
           :aria-describedby="describe('subjectId')"
           @change="changeSubject"
@@ -378,7 +441,7 @@ const describe = (key: keyof SessionInput) => (errors.value[key] ? `sessao-${key
           Salvar Sessão
         </button>
         <button v-if="!saving" type="button" class="button button--secondary" @click="emit('cancel')">
-          {{ attempted ? 'Fechar e ver histórico' : 'Cancelar' }}
+          {{ timed ? 'Voltar ao Cronômetro' : attempted ? 'Fechar e ver histórico' : 'Cancelar' }}
         </button>
       </div>
     </div>

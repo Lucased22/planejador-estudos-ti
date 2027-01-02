@@ -16,7 +16,8 @@ import {
 import type { CycleRound } from '../types';
 import BlockOrderList from './BlockOrderList.vue';
 
-const props = defineProps<{ planId: string }>();
+const props = defineProps<{ planId: string; starting?: boolean }>();
+const emit = defineEmits<{ start: [blockId: string] }>();
 
 const { data, loaded, loadError, reload } = useRemoteData<{
   round: CycleRound | null;
@@ -39,7 +40,7 @@ const next = computed(() => nextBlock(data.value.round?.blocks ?? [], data.value
 const remaining = computed(() => pendingBlocks(data.value.round?.blocks ?? []).length);
 
 function skip() {
-  if (!next.value || !data.value.round) return;
+  if (!next.value || !data.value.round || props.starting) return;
   const { block, subjectName } = next.value;
   void reorder(
     data.value.round.number,
@@ -73,10 +74,18 @@ function skip() {
           {{ remaining === 1 ? 'falta 1 Bloco' : `faltam ${remaining} Blocos` }}
         </p>
         <div class="actions-row">
+          <button
+            type="button"
+            class="button button--primary"
+            :aria-disabled="saving || starting"
+            @click="!saving && !starting && emit('start', next.block.id)"
+          >
+            Iniciar Cronômetro
+          </button>
           <RouterLink
             v-if="!saving"
             :to="`/planos/${planId}/sessoes?bloco=${next.block.id}`"
-            class="button button--primary"
+            class="button button--secondary"
           >
             Registrar Sessão
           </RouterLink>
@@ -84,13 +93,13 @@ function skip() {
             v-if="remaining > 1"
             type="button"
             class="button button--secondary"
-            :aria-disabled="saving"
+            :aria-disabled="saving || starting"
             @click="skip"
           >
             Pular Bloco
           </button>
         </div>
-        <template v-if="remaining > 1">
+        <template v-if="remaining > 1 && !starting">
           <details class="subject-card__topics">
             <summary>Reordenar Blocos</summary>
             <BlockOrderList

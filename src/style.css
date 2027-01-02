@@ -630,6 +630,17 @@ textarea.input {
   overflow-wrap: anywhere;
 }
 
+.timer-clock {
+  margin: 0.5rem 0;
+  font-size: 2.5rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.timer-alert {
+  flex-wrap: wrap;
+}
+
 .session-item__full {
   flex: 1 0 100%;
   min-width: 0;

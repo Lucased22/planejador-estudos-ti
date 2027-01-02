@@ -41,6 +41,7 @@ Navegador → aplicação Vue → serviço de dados da aplicação → API do Su
 - A próxima volta é gerada pelo serviço de agendamento ao carregar uma volta sem blocos pendentes; quem concluir um bloco deve chamar `loadCurrent` em seguida. Alguns testes do ciclo ainda concluem blocos direto no banco local, via `docker exec`.
 - A função `record_study_session` grava a sessão e atualiza o bloco vinculado na mesma transação. Após uma falha, o formulário só permite repetir a mesma gravação ou voltar ao histórico.
 - Como `study_sessions` só é gravada por RPC, as funções `update_study_session` e `delete_study_session` conferem a versão e não alteram blocos. Apagar uma sessão que já não existe é aceito como repetição.
+- O cronômetro é lido e alterado por RPC, com o horário do servidor. `finish_study_timer` usa o id do cronômetro como id da sessão e chama `record_study_session` na mesma transação em que limpa o cronômetro.
 - A previsão é calculada no navegador a cada carregamento e não é gravada.
 - Até o recálculo (`RN12`) existir, mudanças de prioridade feitas depois de gerar o ciclo não alteram a volta atual.
 - Registros editáveis têm coluna de versão. Gravação com versão desatualizada é recusada; a interface avisa que o item foi alterado em outro dispositivo e recarrega, sem mesclagem automática.
