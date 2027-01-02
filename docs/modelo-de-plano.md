@@ -31,8 +31,8 @@ Os nomes das chaves ficam em inglês (`AGENTS.md`). Os textos de nome e tópico 
 - Chaves desconhecidas são ignoradas, sem erro.
 - Cada disciplina tem `name` de 1 a 200 caracteres, `weight` inteiro de 1 a 5 e `difficulty` inteiro de 1 a 3.
 - Cada disciplina tem `topics` com de 1 a 150 tópicos, cada um de 1 a 200 caracteres. Disciplina sem tópicos é recusada.
-- Entrada aceita: texto colado ou arquivo `.json` de até 10 MB. A marcação de bloco de código (` ```json … ``` `) é removida antes da validação.
-- Todos os erros são listados em português, por disciplina, antes de qualquer gravação.
+- Entrada aceita: texto colado ou arquivo `.json`, ambos com até 10 MB. A marcação de bloco de código (` ```json … ``` `) é removida antes da validação.
+- Os erros são listados em português, por disciplina, antes de qualquer gravação. Aparecem os 20 primeiros e o total dos demais.
 - Após a validação, aparece uma prévia com a quantidade de disciplinas e tópicos. A data da prova pode ser ajustada na prévia. O plano só é criado depois da confirmação.
 - A criação grava plano, disciplinas e tópicos em uma única operação atômica e idempotente (ver `docs/02-especificacao-tecnica.md`).
 

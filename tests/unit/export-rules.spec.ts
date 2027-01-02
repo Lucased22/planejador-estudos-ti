@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseExport, summarizeExport } from '@/modules/plans/services/export-rules';
+import { MAX_EXPORT_BYTES, parseExport, summarizeExport } from '@/modules/plans/services/export-rules';
 import type { DataExport, ExportedPlan } from '@/modules/plans/types';
 
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
@@ -83,6 +83,19 @@ describe('validação da Exportação (RF12, RN16, RN28)', () => {
       sessions: 1,
       reviews: 1,
     });
+  });
+
+  it('recusa conteúdo acima de 20 MB', () => {
+    expect(parseExport('a'.repeat(MAX_EXPORT_BYTES + 1))).toEqual({
+      valid: false,
+      errors: ['O arquivo passa do limite de 20 MB.'],
+    });
+  });
+
+  it('mostra os 20 primeiros erros e o total restante', () => {
+    const result = parseExport(JSON.stringify({ ...file(), plans: Array(23).fill(0) }));
+    expect(result.valid ? [] : result.errors).toHaveLength(21);
+    expect(result.valid ? '' : result.errors[20]).toBe('E mais 3 erros.');
   });
 
   it('recusa JSON inválido, Modelo de plano, versão desconhecida e arquivo sem Planos', () => {

@@ -3,7 +3,7 @@ import { readonly, ref } from 'vue';
 export type ThemePreference = 'light' | 'dark' | 'system';
 export type Theme = 'light' | 'dark';
 
-// A chave também é lida por index.html.
+// A chave também é lida por public/theme.js.
 const STORAGE_KEY = 'theme';
 
 const preference = ref<ThemePreference>('system');
