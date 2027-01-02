@@ -84,7 +84,7 @@ export function formatMinutes(total: number): string {
 
 const sumPriority = (list: CycleSubject[]) => list.reduce((sum, item) => sum + item.priority, 0);
 
-function distribute(subjects: CycleSubject[], size: number): Map<CycleSubject, number> {
+export function distribute(subjects: CycleSubject[], size: number): Map<CycleSubject, number> {
   const counts = new Map<CycleSubject, number>();
   let open = subjects;
   let remaining = size;
@@ -113,7 +113,7 @@ function distribute(subjects: CycleSubject[], size: number): Map<CycleSubject, n
   return counts;
 }
 
-function interleave(subjects: CycleSubject[], counts: Map<CycleSubject, number>, size: number) {
+export function interleave(subjects: CycleSubject[], counts: Map<CycleSubject, number>, size: number) {
   const state = subjects.map((item) => ({
     item,
     count: counts.get(item)!,

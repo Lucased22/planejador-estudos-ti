@@ -106,7 +106,7 @@ function create(input: SubjectInput) {
         />
         <p v-else-if="data.subjects.length === 0">Este Plano ainda não tem Disciplinas.</p>
         <ul class="subject-list">
-          <SubjectCard v-for="subject in data.subjects" :key="subject.id" :subject="subject" :plan-id="planId" />
+          <SubjectCard v-for="subject in data.subjects" :key="subject.id" :subject="subject" :subjects="data.subjects" :plan-id="planId" />
         </ul>
       </template>
     </template>

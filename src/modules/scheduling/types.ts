@@ -1,3 +1,5 @@
+import type { SubjectInput, VersionedRef } from '@/modules/subjects/types';
+
 export interface AvailabilityInput {
   /** Minutos por dia da semana, de segunda (0) a domingo (6). */
   minutes: number[];
@@ -34,8 +36,31 @@ export interface Schedule {
   round: CycleRound | null;
 }
 
+export interface DistributionChange {
+  subjectId: string;
+  before: number;
+  after: number;
+}
+
+export interface SubjectChangePreview {
+  planId: string;
+  roundNumber: number;
+  subject: SubjectInput & { id: string; isActive: boolean };
+  /** Versões lidas de todas as Disciplinas e de todos os Blocos pendentes. */
+  subjects: VersionedRef[];
+  pending: BlockRef[];
+  added: PlannedBlock[];
+  keptCount: number;
+  /** Ciclo como ficará após a confirmação. */
+  schedule: Schedule;
+  comparison: DistributionChange[];
+}
+
 export interface SchedulingRepository {
   load(planId: string): Promise<Schedule>;
+  /** Dentre `blockIds`, os ligados a uma Sessão ou ao Cronômetro. */
+  blocksInUse(planId: string, blockIds: string[]): Promise<string[]>;
+  recalculate(preview: SubjectChangePreview): Promise<void>;
   /** `expectedVersion` nulo cria a primeira Disponibilidade do Plano. */
   saveAvailability(
     planId: string,

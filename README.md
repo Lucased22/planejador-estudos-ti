@@ -21,11 +21,12 @@ O projeto já tem código. O que funciona hoje:
 - consultar a Previsão diária, com avisos de dia curto e de prazo insuficiente;
 - medir o tempo do próximo Bloco com um Cronômetro retomável em outro dispositivo;
 - registrar Sessões de estudo manualmente, avançar o Ciclo, consultar o histórico e editar ou apagar Sessões;
+- recalcular os Blocos pendentes ao mudar a Prioridade de uma Disciplina ou ativá-la e desativá-la;
 - agendar Revisões ao concluir Tópicos, concluí-las, adiá-las ou dispensá-las;
 - isolar os dados de cada usuário no banco (RLS);
 - acessar o app publicado em [planejador-estudos-ti.pages.dev](https://planejador-estudos-ti.pages.dev).
 
-Ainda não implementado: recálculo, Painel, arquivamento de Planos e exportação. As próximas fatias possíveis são [Painel](https://github.com/Lucased22/planejador-estudos-ti/issues/15) e [recálculo](https://github.com/Lucased22/planejador-estudos-ti/issues/14).
+Ainda não implementado: Painel, arquivamento de Planos e exportação. A próxima fatia é o [Painel](https://github.com/Lucased22/planejador-estudos-ti/issues/15).
 
 ## Funcionalidades do MVP
 

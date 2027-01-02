@@ -46,7 +46,7 @@ export interface SubjectService {
   setTopicStatus(topic: Topic, status: TopicStatus): Promise<void>;
 }
 
-function validSubject(input: SubjectInput): SubjectInput {
+export function validSubject(input: SubjectInput): SubjectInput {
   const result = validateSubjectInput(input);
   if (!result.valid) throw new SubjectValidationError(Object.values(result.errors).join(' '));
   return result.value;

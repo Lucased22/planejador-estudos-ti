@@ -8,6 +8,7 @@ import LoadState from '@/shared/LoadState.vue';
 import { errorMessage, useRemoteData, type SaveFailure } from '@/shared/useRemoteData';
 import BlockOrderList from '../components/BlockOrderList.vue';
 import CycleRoundList from '../components/CycleRoundList.vue';
+import ForecastPreview from '../components/ForecastPreview.vue';
 import { useBlockOrder } from '../composables/useBlockOrder';
 import { ROUND_BLOCKED, isRoundFinished } from '../services/block-rules';
 import {
@@ -110,6 +111,14 @@ const proposal = computed(() =>
     ? generateRound(cycleSubjects.value, validation.value.value.minutes, validation.value.value.blockMinutes)
     : null,
 );
+const changedSchedule = computed<Schedule | null>(() => {
+  const { availability, round } = data.value;
+  const result = validation.value;
+  if (!availability || !round || !result.valid || sameAvailability(result.value, availability)) {
+    return null;
+  }
+  return { availability: { ...result.value, version: availability.version }, round };
+});
 const exceedsWeek = computed(() => {
   const blocks = proposal.value?.ok ? proposal.value.blocks : [];
   return blocks.reduce((sum, block) => sum + block.minutes, 0) > weekTotal.value;
@@ -139,7 +148,11 @@ async function run(input: AvailabilityInput, generate: boolean): Promise<void> {
     const service = getSchedulingService();
     if (generate) await service.generateCycle(planId, input, baseVersion);
     else await service.saveAvailability(planId, input, baseVersion);
-    success.value = generate ? 'Ciclo gerado.' : 'Disponibilidade salva.';
+    success.value = generate
+      ? 'Ciclo gerado.'
+      : data.value.round && data.value.isActive
+        ? 'Disponibilidade salva e Previsão recalculada.'
+        : 'Disponibilidade salva.';
     if (await reload()) fill();
     else Object.assign(base, input);
   } catch (err) {
@@ -269,9 +282,22 @@ function submit(generate: boolean) {
             </div>
           </div>
 
-          <p v-if="data.round" class="field__hint">
-            Mudanças nos minutos por dia e na duração do Bloco valem a partir da próxima Volta.
-          </p>
+          <template v-if="data.round">
+            <p v-if="!isRoundFinished(data.round)" class="field__hint">
+              Mudar a Disponibilidade recalcula a Previsão. Os Blocos da Volta atual continuam os
+              mesmos, e o novo tamanho vale a partir da próxima Volta.
+            </p>
+            <section v-if="changedSchedule" aria-labelledby="titulo-nova-previsao">
+              <h2 id="titulo-nova-previsao" class="model-section__title">
+                {{ data.isActive ? 'Nova Previsão' : 'Efeito da mudança' }}
+              </h2>
+              <p v-if="proposal?.ok" class="muted-text">
+                A próxima Volta terá
+                {{ proposal.blocks.length === 1 ? '1 Bloco' : `${proposal.blocks.length} Blocos` }}.
+              </p>
+              <ForecastPreview v-if="data.isActive" :plan-id="planId" :schedule="changedSchedule" :subjects="data.subjects" />
+            </section>
+          </template>
           <p v-else-if="exceedsWeek" class="field__warning">
             Cada Disciplina ativa recebe ao menos um Bloco, então esta Volta passa do tempo de uma
             semana.

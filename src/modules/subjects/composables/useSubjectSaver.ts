@@ -16,11 +16,15 @@ export interface SaveRequest {
   onSettled?: () => void;
 }
 
+type Prepare = () => Promise<((request: SaveRequest) => void) | null>;
+
 export interface SubjectSaver {
   saving: Ref<boolean>;
   failure: Ref<SaveFailure | null>;
   success: Ref<string | null>;
   save: (request: SaveRequest) => Promise<void>;
+  /** Salva direto, a menos que `prepare` devolva quem deve pedir confirmação. */
+  saveWithConfirmation: (request: SaveRequest, prepare: Prepare) => Promise<void>;
   dismiss: () => void;
 }
 
@@ -46,12 +50,20 @@ export function provideSubjectSaver(reload: () => Promise<unknown>): SubjectSave
     }
   }
 
-  async function save(request: SaveRequest): Promise<void> {
+
+  const save = (request: SaveRequest) => attempt(request);
+
+  async function attempt(request: SaveRequest, prepare?: Prepare): Promise<void> {
     if (saving.value) return;
     saving.value = true;
     failure.value = null;
     success.value = null;
     try {
+      const ask = await prepare?.();
+      if (ask) {
+        ask(request);
+        return;
+      }
       await request.run(getSubjectService());
       request.onDone?.();
       request.onSettled?.();
@@ -64,7 +76,7 @@ export function provideSubjectSaver(reload: () => Promise<unknown>): SubjectSave
       } else if (err instanceof DuplicateSubjectError) {
         failure.value = { message };
       } else {
-        failure.value = { message, retry: () => save(request) };
+        failure.value = { message, retry: () => attempt(request, prepare) };
       }
     } finally {
       saving.value = false;
@@ -78,7 +90,7 @@ export function provideSubjectSaver(reload: () => Promise<unknown>): SubjectSave
     success.value = null;
   }
 
-  const saver = { saving, failure, success, save, dismiss };
+  const saver = { saving, failure, success, save, saveWithConfirmation: attempt, dismiss };
   provide(KEY, saver);
   return saver;
 }

@@ -43,7 +43,7 @@ Navegador → aplicação Vue → serviço de dados da aplicação → API do Su
 - Como `study_sessions` só é gravada por RPC, as funções `update_study_session` e `delete_study_session` conferem a versão e não alteram blocos. Apagar uma sessão que já não existe é aceito como repetição.
 - O cronômetro é lido e alterado por RPC, com o horário do servidor. `finish_study_timer` usa o id do cronômetro como id da sessão e chama `record_study_session` na mesma transação em que limpa o cronômetro.
 - A previsão é calculada no navegador a cada carregamento e não é gravada.
-- Até o recálculo (`RN12`) existir, mudanças de prioridade feitas depois de gerar o ciclo não alteram a volta atual.
+- O recálculo (`RN12`, `RN25`) é calculado no navegador e gravado pela função `recalculate_cycle`, que altera a disciplina e substitui os blocos pendentes na mesma transação, conferindo as versões lidas.
 - Registros editáveis têm coluna de versão. Gravação com versão desatualizada é recusada; a interface avisa que o item foi alterado em outro dispositivo e recarrega, sem mesclagem automática.
 
 ### Importação de Modelo de plano

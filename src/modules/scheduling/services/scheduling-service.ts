@@ -1,5 +1,19 @@
-import type { SubjectService } from '@/modules/subjects/services/subject-service';
-import type { AvailabilityInput, BlockRef, Schedule, SchedulingRepository } from '../types';
+import {
+  DuplicateSubjectError,
+  RecordUnavailableError,
+  StaleRecordError,
+  validSubject,
+  type SubjectService,
+} from '@/modules/subjects/services/subject-service';
+import type { SubjectChanges, VersionedRef } from '@/modules/subjects/types';
+import type {
+  AvailabilityInput,
+  BlockRef,
+  Schedule,
+  SchedulingRepository,
+  SubjectChangePreview,
+} from '../types';
+import { affectsCycle, recalculateRound } from './recalculation';
 import { isRoundFinished } from './block-rules';
 import { generateRound, sameAvailability, toCycleSubjects, validateAvailability } from './cycle-rules';
 
@@ -40,7 +54,17 @@ export interface SchedulingService {
     input: AvailabilityInput,
     expectedVersion: number | null,
   ): Promise<void>;
+  /** Nulo quando a mudança não afeta Blocos pendentes e pode ser salva direto. */
+  previewSubjectChange(
+    planId: string,
+    subject: VersionedRef,
+    changes: SubjectChanges,
+  ): Promise<SubjectChangePreview | null>;
+  /** Salva a Disciplina e substitui os Blocos pendentes de uma só vez. */
+  confirmSubjectChange(preview: SubjectChangePreview): Promise<void>;
 }
+
+const toRef = ({ id, version }: VersionedRef): VersionedRef => ({ id, version });
 
 function validated(input: AvailabilityInput): AvailabilityInput {
   const result = validateAvailability(input);
@@ -98,5 +122,64 @@ export function createSchedulingService(
       }
       await repository.createRound(planId, 1, availability.version, result.blocks);
     },
+    previewSubjectChange: async (planId, subject, changes) => {
+      const [list, { availability, round }] = await Promise.all([
+        subjects.listByPlan(planId),
+        repository.load(planId),
+      ]);
+      const current = list.find((item) => item.id === subject.id);
+      if (!current) throw new RecordUnavailableError();
+
+      const next = {
+        ...validSubject({ ...current, ...changes }),
+        id: current.id,
+        isActive: changes.isActive ?? current.isActive,
+      };
+      if (current.version !== subject.version) {
+        // Repetição de uma gravação cuja resposta se perdeu: o salvamento direto a aceita.
+        if (Object.entries(next).every(([key, value]) => current[key as keyof typeof next] === value)) {
+          return null;
+        }
+        throw new StaleRecordError();
+      }
+      if (list.some((s) => s.id !== next.id && s.name.toLowerCase() === next.name.toLowerCase())) {
+        throw new DuplicateSubjectError();
+      }
+      if (!round || isRoundFinished(round) || !affectsCycle(current, next)) return null;
+      const active = toCycleSubjects(list.map((item) => (item.id === next.id ? next : item)));
+      if (active.length === 0) return null;
+
+      const pending = round.blocks.filter((block) => block.status === 'pending').map(toRef);
+      const inUse = await repository.blocksInUse(
+        planId,
+        pending.map((block) => block.id),
+      );
+      const { kept, added, result, comparison } = recalculateRound(round.blocks, active, inUse);
+      if (added.length === 0) return null;
+      return {
+        planId,
+        roundNumber: round.number,
+        subject: next,
+        subjects: list.map(toRef),
+        pending,
+        added,
+        keptCount: kept.length,
+        schedule: {
+          availability,
+          round: {
+            number: round.number,
+            blocks: result.map(({ subjectId, minutes }, index) => ({
+              id: String(index),
+              version: 1,
+              status: 'pending',
+              subjectId,
+              minutes,
+            })),
+          },
+        },
+        comparison,
+      };
+    },
+    confirmSubjectChange: (preview) => repository.recalculate(preview),
   };
 }

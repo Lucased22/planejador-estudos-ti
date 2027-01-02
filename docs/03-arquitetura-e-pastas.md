@@ -4,7 +4,7 @@
 
 Aplicação única com módulos por funcionalidade. A interface chama serviços de aplicação, que utilizam repositórios para persistência. Regras puras de planejamento ficam independentes de Vue e do fornecedor de banco.
 
-O código atual cobre `auth` (conta, sessão e perfil com fuso horário), `plans` (criação, edição e ativação de Planos e criação por Modelo de plano embutido ou importado), `subjects` (Disciplinas e Tópicos), `scheduling` (Disponibilidade, Voltas, próximo Bloco e Previsão), `study-sessions` (Cronômetro, registro manual, histórico, edição e exclusão), `reviews` (agendamento e acompanhamento de Revisões), o roteamento e o cliente Supabase. O módulo `dashboard` entra quando houver arquivo para ele.
+O código atual cobre `auth` (conta, sessão e perfil com fuso horário), `plans` (criação, edição e ativação de Planos e criação por Modelo de plano embutido ou importado), `subjects` (Disciplinas e Tópicos), `scheduling` (Disponibilidade, Voltas, próximo Bloco, Previsão e recálculo), `study-sessions` (Cronômetro, registro manual, histórico, edição e exclusão), `reviews` (agendamento e acompanhamento de Revisões), o roteamento e o cliente Supabase. O módulo `dashboard` entra quando houver arquivo para ele.
 
 ## Estrutura atual
 
@@ -72,7 +72,7 @@ Cada módulo pode conter views, components, services, repositories e types confo
 - subjects — disciplina do plano, com nome único no plano, peso, dificuldade, indicação de ativa, ordem de cadastro e versão.
 - topics — tópicos da disciplina, em ordem, com estado (pendente, concluído ou dispensado) e versão.
 - weekly_availability — uma linha por plano, com os minutos de cada dia da semana (segunda a domingo), as durações de bloco e de revisão e a versão.
-- cycle_items — número da volta, ordem, duração, estado (pendente ou concluído) e referência à disciplina. Gravados pela função `create_cycle_round` e reordenados por `reorder_cycle_items`. O tópico é sugerido ao abrir o bloco e registrado na sessão.
+- cycle_items — número da volta, ordem, duração, estado (pendente ou concluído) e referência à disciplina. Gravados pela função `create_cycle_round`, reordenados por `reorder_cycle_items` e recalculados por `recalculate_cycle`. O tópico é sugerido ao abrir o bloco e registrado na sessão.
 - study_sessions — tempo real, tipo, data, disciplina, tópico opcional, bloco opcional, contagens opcionais e versão. Gravadas pela função `record_study_session`, editadas por `update_study_session` e apagadas por `delete_study_session`.
 - review_settings — intervalos de revisão do plano e versão.
 - topic_completions — tópico e data de cada conclusão.
@@ -98,7 +98,7 @@ Identificadores de usuários são associados às contas do serviço de autentica
 - Cronômetro único, retomado em outro dispositivo, com confirmações e finalização idempotente; coberto em `tests/unit/timer-rules.spec.ts`, `tests/unit/timer-card.spec.ts` e `tests/integration/study-timer.spec.ts`.
 - Revisão sem duplicação após repetição da gravação, adiamento e reabertura; coberto em `tests/unit/review-rules.spec.ts` e `tests/integration/reviews.spec.ts`.
 - Edição, exclusão e conflito de versão de sessões sem alterar o bloco; coberto em `tests/integration/study-sessions.spec.ts`.
-- Reorganização sem alteração do histórico; reordenação coberta em `tests/integration/study-sessions.spec.ts`.
+- Reorganização sem alteração do histórico; reordenação coberta em `tests/integration/study-sessions.spec.ts` e recálculo em `tests/unit/recalculation.spec.ts` e `tests/integration/recalculation.spec.ts`.
 - Isolamento de perfil entre dois usuários (RLS); já coberto em `tests/integration/profile-rls.spec.ts`.
 - Criação idempotente, Plano ativo único, conflito de versão e isolamento de planos; coberto em `tests/integration/plans.spec.ts`.
 - Cadastro, estados, conflito de versão e isolamento de disciplinas e tópicos; coberto em `tests/integration/subjects.spec.ts`.

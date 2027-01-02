@@ -1,8 +1,11 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue';
-import { getReviewService } from '@/infrastructure/supabase';
+import { computed, nextTick, ref, shallowRef, watch } from 'vue';
+import { getReviewService, getSchedulingService } from '@/infrastructure/supabase';
 import { useCurrentDay } from '@/modules/auth/composables/useCurrentDay';
-import { useSubjectSaver } from '../composables/useSubjectSaver';
+import RecalculationPreview from '@/modules/scheduling/components/RecalculationPreview.vue';
+import { affectsCycle } from '@/modules/scheduling/services/recalculation';
+import type { SubjectChangePreview } from '@/modules/scheduling/types';
+import { useSubjectSaver, type SaveRequest } from '../composables/useSubjectSaver';
 import {
   DIFFICULTY_OPTIONS,
   TOPIC_STATUS_LABELS,
@@ -10,13 +13,13 @@ import {
   availableTopicActions,
   describeTopicProgress,
 } from '../services/subject-rules';
-import type { Subject, SubjectInput, Topic, TopicStatus } from '../types';
+import type { Subject, SubjectChanges, SubjectInput, Topic, TopicStatus } from '../types';
 import SubjectForm from './SubjectForm.vue';
 import TopicForm from './TopicForm.vue';
 
-const props = defineProps<{ subject: Subject; planId: string }>();
+const props = defineProps<{ subject: Subject; subjects: Subject[]; planId: string }>();
 const currentDay = useCurrentDay();
-const { saving, save, dismiss } = useSubjectSaver();
+const { saving, save, saveWithConfirmation, dismiss } = useSubjectSaver();
 
 const root = ref<HTMLElement | null>(null);
 const editedSubject = ref<Subject | null>(null);
@@ -56,9 +59,43 @@ function closeTopic() {
   focusLater(`[data-edit-topic="${id}"]`);
 }
 
+const recalculation = shallowRef<{ preview: SubjectChangePreview; request: SaveRequest } | null>(
+  null,
+);
+
+function changeSubject(target: Subject, changes: SubjectChanges, request: SaveRequest) {
+  if (!affectsCycle(target, changes)) {
+    void save(request);
+    return;
+  }
+  void saveWithConfirmation(request, async () => {
+    const preview = await getSchedulingService().previewSubjectChange(props.planId, target, changes);
+    return preview && ((checked) => (recalculation.value = { preview, request: checked }));
+  });
+}
+
+function confirmRecalculation() {
+  const { preview, request } = recalculation.value!;
+  void save({
+    ...request,
+    run: () => getSchedulingService().confirmSubjectChange(preview),
+    success: `${request.success} Ciclo recalculado.`,
+    onSettled: () => {
+      recalculation.value = null;
+      request.onSettled?.();
+    },
+  });
+}
+
+function cancelRecalculation() {
+  recalculation.value = null;
+  dismiss();
+  focusLater(editedSubject.value ? 'form button[type="submit"]' : '[data-toggle-subject]');
+}
+
 function updateSubject(input: SubjectInput) {
   const target = editedSubject.value!;
-  void save({
+  changeSubject(target, input, {
     run: (service) => service.updateSubject(target, input),
     success: 'Disciplina salva.',
     onSettled: closeSubject,
@@ -67,12 +104,12 @@ function updateSubject(input: SubjectInput) {
 
 function toggleActive() {
   const target = props.subject;
-  void save({
+  changeSubject(target, { isActive: !target.isActive }, {
     run: (service) => service.setSubjectActive(target, !target.isActive),
     success: target.isActive
       ? 'Disciplina desativada. Os Tópicos foram preservados.'
       : 'Disciplina ativada.',
-    onDone: () => focusLater('[data-toggle-subject]'),
+    onSettled: () => focusLater('[data-toggle-subject]'),
   });
 }
 
@@ -123,14 +160,15 @@ function setStatus(topic: Topic, status: TopicStatus) {
 
 <template>
   <li ref="root" class="subject-card" :class="{ 'subject-card--inactive': !subject.isActive }">
-    <SubjectForm
-      v-if="editedSubject"
-      :initial="editedSubject"
-      submit-label="Salvar Disciplina"
-      :saving="saving"
-      @submit="updateSubject"
-      @cancel="closeSubject(); dismiss()"
-    />
+    <div v-if="editedSubject" v-show="!recalculation">
+      <SubjectForm
+        :initial="editedSubject"
+        submit-label="Salvar Disciplina"
+        :saving="saving"
+        @submit="updateSubject"
+        @cancel="closeSubject(); dismiss()"
+      />
+    </div>
     <div v-else class="subject-card__header">
       <div class="subject-card__info">
         <h2 class="subject-card__title">
@@ -139,7 +177,7 @@ function setStatus(topic: Topic, status: TopicStatus) {
         </h2>
         <p class="muted-text">{{ summary }}</p>
       </div>
-      <div class="actions-row">
+      <div v-if="!recalculation" class="actions-row">
         <button
           type="button"
           class="button button--secondary"
@@ -162,6 +200,15 @@ function setStatus(topic: Topic, status: TopicStatus) {
         </button>
       </div>
     </div>
+
+    <RecalculationPreview
+      v-if="recalculation"
+      :preview="recalculation.preview"
+      :subjects="subjects"
+      :saving="saving"
+      @confirm="confirmRecalculation"
+      @cancel="cancelRecalculation"
+    />
 
     <details
       class="subject-card__topics" :open="topicsOpen"
