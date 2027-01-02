@@ -3,9 +3,11 @@ import type {
   AuthRepository,
   AuthUser,
   ProfileRepository,
+  SignOutScope,
   SignUpResult,
   UserProfile,
 } from '../types';
+import { validateNewPassword } from './password-rules';
 import { detectBrowserTimezone, isValidTimezone } from './timezone';
 
 export class VersionConflictError extends Error {
@@ -23,7 +25,7 @@ export interface AuthService {
   }>;
   signUp(credentials: AuthCredentials): Promise<SignUpResult>;
   signIn(credentials: AuthCredentials): Promise<{ user: AuthUser; profile: UserProfile }>;
-  signOut(): Promise<void>;
+  signOut(scope?: SignOutScope): Promise<void>;
   ensureProfile(userId: string): Promise<UserProfile>;
   updateTimezone(userId: string, timezone: string, expectedVersion: number): Promise<UserProfile>;
   onAuthStateChange(callback: (user: AuthUser | null) => void): () => void;
@@ -65,6 +67,8 @@ export function createAuthService(
     },
 
     async signUp(credentials: AuthCredentials) {
+      const invalid = validateNewPassword(credentials.password);
+      if (invalid) throw new Error(invalid);
       const result = await authRepository.signUp(credentials);
       if (result.status === 'confirmation_required') {
         return result;
@@ -80,8 +84,8 @@ export function createAuthService(
       return { user, profile };
     },
 
-    async signOut() {
-      await authRepository.signOut();
+    async signOut(scope) {
+      await authRepository.signOut(scope);
     },
 
     ensureProfile,

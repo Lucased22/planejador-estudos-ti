@@ -64,6 +64,34 @@ Os scripts em `supabase/rollback/` desfazem a migração correspondente. Para us
 
 Scripts embutidos no HTML são bloqueados. Por isso o tema inicial fica em `public/theme.js`. `npm run preview` aplica os mesmos cabeçalhos, apontando para o Supabase configurado localmente.
 
+## Autenticação
+
+- Senhas novas têm no mínimo 10 caracteres (`RN30`). O login não aplica esse mínimo.
+- Cadastro e recuperação respondem de forma neutra. A neutralidade completa do cadastro depende da confirmação de e-mail ligada no Supabase.
+- "Sair" encerra só a sessão atual. "Sair de todos os dispositivos", no Perfil, revoga todas. Um token de acesso já emitido em outro dispositivo vale até expirar.
+- O Cloudflare Turnstile protege login, cadastro e recuperação quando `VITE_TURNSTILE_SITE_KEY` está definida.
+
+### Opções gratuitas de SMTP
+
+O e-mail padrão do Supabase só entrega para membros da equipe. Levantamento de janeiro de 2027:
+
+| Serviço | Limite gratuito | Domínio próprio |
+|---|---|---|
+| Gmail com senha de app | Cerca de 500 por dia | Não |
+| Brevo | 300 por dia | Exigido para autenticação do remetente |
+| Resend | 100 por dia, 3.000 por mês | Exigido para enviar a terceiros |
+
+Sem domínio próprio, a opção viável é uma conta Gmail dedicada ao projeto.
+
+### Ordem de ativação em produção
+
+1. No painel do Supabase, configure o SMTP, ligue a confirmação de e-mail e cadastre as URLs exatas `https://planejador-estudos-ti.pages.dev` e `https://planejador-estudos-ti.pages.dev/nova-senha`.
+2. Crie um widget Turnstile e defina no Pages `VITE_TURNSTILE_SITE_KEY` e `VITE_PASSWORD_RECOVERY=true`.
+3. Publique o front e confira que o widget aparece.
+4. No Supabase, ative o CAPTCHA Turnstile com a chave secreta e defina o tamanho mínimo de senha 10.
+
+Sem SMTP, mantenha `VITE_PASSWORD_RECOVERY` desligada. Não use `supabase config push`, que levaria a configuração local para produção.
+
 ## Contas administrativas
 
 As contas do GitHub, do Supabase e da Cloudflare devem usar autenticação em dois fatores. A chave `service_role` nunca entra no repositório nem no front-end.

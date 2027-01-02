@@ -1,6 +1,6 @@
 import { computed, ref } from 'vue';
 import { defineStore } from 'pinia';
-import type { AuthCredentials, AuthUser, SignUpResult, UserProfile } from '@/modules/auth/types';
+import type { AuthCredentials, AuthUser, SignOutScope, SignUpResult, UserProfile } from '@/modules/auth/types';
 import { VersionConflictError } from '@/modules/auth/services/auth-service';
 import { getAuthService } from '@/infrastructure/supabase';
 
@@ -143,12 +143,12 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
-  async function signOut() {
+  async function signOut(scope: SignOutScope = 'local') {
     beginSessionChange();
     loading.value = true;
     errorMessage.value = null;
     try {
-      await getAuthService().signOut();
+      await getAuthService().signOut(scope);
       user.value = null;
       profile.value = null;
       profileError.value = null;
