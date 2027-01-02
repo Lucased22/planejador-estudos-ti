@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { downloadJson } from '@/shared/download-json';
 import AppIcon from '@/shared/AppIcon.vue';
 import PageHeader from '@/shared/PageHeader.vue';
 import { syncPlanNav } from '../stores/usePlanNavStore';
@@ -9,7 +10,7 @@ import { useCurrentDay } from '@/modules/auth/composables/useCurrentDay';
 import { detectBrowserTimezone } from '@/modules/auth/services/timezone';
 import ErrorAlert from '@/shared/ErrorAlert.vue';
 import { errorMessage, type SaveFailure } from '@/shared/useRemoteData';
-import { MAX_EXPORT_BYTES, summarizeExport } from '../services/export-rules';
+import { EXPORT_TOO_LARGE, MAX_EXPORT_BYTES, summarizeExport } from '../services/export-rules';
 import { InvalidExportError } from '../services/export-service';
 import { formatExamDate, todayInTimezone } from '../services/plan-rules';
 import type { DataExport } from '../types';
@@ -28,12 +29,7 @@ async function download(): Promise<void> {
   exportFailure.value = null;
   try {
     const text = await getExportService().exportData();
-    const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `planejador-estudos-${currentDay()}.json`;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    downloadJson(text, `planejador-estudos-${currentDay()}.json`);
     exported.value = true;
   } catch (err) {
     exportFailure.value = {
@@ -80,7 +76,7 @@ async function loadFile(event: Event) {
     return;
   }
   if (file.size > MAX_EXPORT_BYTES) {
-    errors.value = ['O arquivo passa do limite de 20 MB.'];
+    errors.value = [EXPORT_TOO_LARGE];
     return;
   }
   try {

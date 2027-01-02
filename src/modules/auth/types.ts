@@ -6,6 +6,16 @@ export interface AuthUser {
 export interface AuthCredentials {
   email: string;
   password: string;
+  captchaToken?: string;
+}
+
+export type SignOutScope = 'local' | 'global';
+
+export interface AccountRepository {
+  requestPasswordReset(email: string, captchaToken?: string): Promise<void>;
+  updatePassword(password: string): Promise<void>;
+  /** Confirma a senha e exclui a conta conectada. */
+  deleteAccount(credentials: AuthCredentials): Promise<void>;
 }
 
 export type SignUpRepositoryResult =
@@ -28,7 +38,7 @@ export interface AuthRepository {
   getCurrentUser(): Promise<AuthUser | null>;
   signUp(credentials: AuthCredentials): Promise<SignUpRepositoryResult>;
   signIn(credentials: AuthCredentials): Promise<AuthUser>;
-  signOut(): Promise<void>;
+  signOut(scope?: SignOutScope): Promise<void>;
   onAuthStateChange(callback: (user: AuthUser | null) => void): () => void;
 }
 

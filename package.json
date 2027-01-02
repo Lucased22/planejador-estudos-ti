@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "test": "vitest run tests/unit",
     "test:integration": "vitest run tests/integration",
+    "check:secrets": "node scripts/check-secrets.mjs dist",
     "lint": "eslint . && vue-tsc --noEmit"
   },
   "dependencies": {

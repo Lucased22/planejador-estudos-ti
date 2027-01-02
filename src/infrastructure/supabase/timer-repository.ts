@@ -1,3 +1,4 @@
+import { failure } from './rule-error';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import {
   BlockChangedError,
@@ -40,7 +41,7 @@ export function createSupabaseTimerRepository(client: SupabaseClient): TimerRepo
       case 'P0002':
         throw new SessionPlanUnavailableError();
       default:
-        throw new Error(fallback);
+        throw failure(error, fallback);
     }
   }
 

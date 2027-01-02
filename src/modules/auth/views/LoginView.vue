@@ -2,7 +2,10 @@
 import AppIcon from '@/shared/AppIcon.vue';
 import ErrorAlert from '@/shared/ErrorAlert.vue';
 import SaveFeedback from '@/shared/SaveFeedback.vue';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
+import CaptchaWidget from '../components/CaptchaWidget.vue';
+import { captchaSiteKey, passwordRecoveryEnabled } from '../services/auth-features';
+import { MIN_PASSWORD_LENGTH, validateNewPassword } from '../services/password-rules';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/app/stores/useAuthStore';
 
@@ -16,6 +19,10 @@ const email = ref('');
 const password = ref('');
 const localError = ref<string | null>(null);
 const confirmationMessage = ref<string | null>(null);
+const captcha = ref('');
+const widget = ref<InstanceType<typeof CaptchaWidget> | null>(null);
+const recovery = passwordRecoveryEnabled();
+const isSignUp = computed(() => mode.value === 'signup');
 
 function toggleMode() {
   mode.value = mode.value === 'signin' ? 'signup' : 'signin';
@@ -32,19 +39,32 @@ async function submitForm() {
     localError.value = 'Informe seu e-mail.';
     return;
   }
-  if (password.value.length < 6) {
-    localError.value = 'A senha deve ter pelo menos 6 caracteres.';
+  // Contas antigas podem ter senhas mais curtas que o mínimo atual.
+  const invalid = isSignUp.value
+    ? validateNewPassword(password.value)
+    : password.value ? null : 'Informe sua senha.';
+  if (invalid) {
+    localError.value = invalid;
     return;
   }
+  if (captchaSiteKey() && !captcha.value) {
+    localError.value = 'Conclua a verificação de segurança.';
+    return;
+  }
+  const credentials = {
+    email: trimmedEmail,
+    password: password.value,
+    ...(captcha.value ? { captchaToken: captcha.value } : {}),
+  };
 
   try {
     if (mode.value === 'signin') {
-      await authStore.signIn({ email: trimmedEmail, password: password.value });
+      await authStore.signIn(credentials);
     } else {
-      const result = await authStore.signUp({ email: trimmedEmail, password: password.value });
+      const result = await authStore.signUp(credentials);
       if (result.status === 'confirmation_required') {
         confirmationMessage.value =
-          'Conta criada. Confirme o e-mail enviado para entrar e acessar seu perfil.';
+          'Confira seu e-mail. Se o cadastro puder ser concluído, você receberá as instruções para entrar. Se já tiver conta, use a tela de login.';
         return;
       }
     }
@@ -52,6 +72,8 @@ async function submitForm() {
   } catch (err) {
     localError.value =
       err instanceof Error ? err.message : 'Não foi possível concluir a operação. Tente novamente.';
+  } finally {
+    widget.value?.reset();
   }
 }
 </script>
@@ -99,12 +121,17 @@ async function submitForm() {
             type="password"
             class="input"
             :autocomplete="mode === 'signin' ? 'current-password' : 'new-password'"
-            minlength="6"
+            :minlength="isSignUp ? MIN_PASSWORD_LENGTH : undefined"
+            :aria-describedby="isSignUp ? 'dica-senha' : undefined"
             required
             :disabled="authStore.loading"
           />
-          <p class="field__hint">Mínimo de 6 caracteres.</p>
+          <p v-if="isSignUp" id="dica-senha" class="field__hint">
+            Mínimo de {{ MIN_PASSWORD_LENGTH }} caracteres.
+          </p>
         </div>
+
+        <CaptchaWidget ref="widget" v-model="captcha" />
 
         <button type="submit" class="button button--primary" :disabled="authStore.loading">
           {{
@@ -118,6 +145,10 @@ async function submitForm() {
           }}
         </button>
       </form>
+
+      <RouterLink v-if="recovery && !isSignUp" to="/recuperar-senha" class="login__forgot">
+        Esqueci minha senha
+      </RouterLink>
 
       <div class="login__switch">
         <button
@@ -166,6 +197,12 @@ async function submitForm() {
 .card__title {
   margin-bottom: var(--space-2);
   font-size: var(--text-xl);
+}
+
+.login__forgot {
+  display: block;
+  margin-top: var(--space-4);
+  text-align: center;
 }
 
 .login__switch {

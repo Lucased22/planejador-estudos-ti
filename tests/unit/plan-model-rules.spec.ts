@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import doc from '../../docs/modelo-de-plano.md?raw';
 import { builtInPlanModels } from '@/modules/plans/models/built-in-plan-models';
-import { parsePlanModel } from '@/modules/plans/services/plan-model-rules';
+import { MAX_PLAN_MODEL_BYTES, parsePlanModel } from '@/modules/plans/services/plan-model-rules';
 import { buildPlanModelPrompt } from '@/modules/plans/services/plan-model-prompt';
 
 const TODAY = '2027-01-01';
@@ -50,7 +50,26 @@ describe('validação do Modelo de plano (RF15, RN14)', () => {
     expect(errorsOf([])).toEqual(['O JSON deve conter um objeto com os dados do Modelo de plano.']);
   });
 
-  it('lista todos os erros de uma vez, indicando a Disciplina', () => {
+  it('recusa texto acima de 10 MB, contando bytes', () => {
+    const tooLarge = { valid: false, errors: ['O Modelo de plano passa do limite de 10 MB.'] };
+    expect(parsePlanModel('a'.repeat(MAX_PLAN_MODEL_BYTES + 1), TODAY)).toEqual(tooLarge);
+    expect(parsePlanModel('ç'.repeat(MAX_PLAN_MODEL_BYTES / 2 + 1), TODAY)).toEqual(tooLarge);
+    const json = JSON.stringify(model());
+    expect(parsePlanModel(json.padEnd(MAX_PLAN_MODEL_BYTES), TODAY).valid).toBe(true);
+  });
+
+  it('mostra os 20 primeiros erros e o total restante', () => {
+    const errors = errorsOf(model({ subjects: [subject({ topics: many(25, () => '') })] }));
+    expect(errors).toHaveLength(21);
+    expect(errors[19]).toContain('Tópico 20');
+    expect(errors[20]).toBe('E mais 5 erros.');
+  });
+
+  it('recusa rapidamente uma marcação de código sem fechamento', () => {
+    expect(parsePlanModel('```' + ' '.repeat(200_000) + 'x', TODAY).valid).toBe(false);
+  });
+
+  it('lista os erros de uma vez, indicando a Disciplina', () => {
     expect(
       errorsOf(
         model({
