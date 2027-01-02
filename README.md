@@ -19,10 +19,11 @@ O projeto já tem código. O que funciona hoje:
 - informar a Disponibilidade semanal e as durações e gerar a primeira Volta do Ciclo;
 - ver o próximo Bloco na tela inicial, pular e reordenar Blocos pendentes;
 - consultar a Previsão diária, com avisos de dia curto e de prazo insuficiente;
+- registrar Sessões de estudo manualmente, avançar o Ciclo e consultar o histórico;
 - isolar os dados de cada usuário no banco (RLS);
 - acessar o app publicado em [planejador-estudos-ti.pages.dev](https://planejador-estudos-ti.pages.dev).
 
-Ainda não implementado: avanço do Ciclo, recálculo, Cronômetro, Sessões, Revisões, Painel, arquivamento de Planos e exportação. As próximas fatias possíveis são [registro manual de Sessão](https://github.com/Lucased22/planejador-estudos-ti/issues/10) e [recálculo](https://github.com/Lucased22/planejador-estudos-ti/issues/14).
+Ainda não implementado: recálculo, Cronômetro, edição de Sessões, Revisões, Painel, arquivamento de Planos e exportação. As próximas fatias possíveis são [edição de Sessões](https://github.com/Lucased22/planejador-estudos-ti/issues/11), [Cronômetro](https://github.com/Lucased22/planejador-estudos-ti/issues/12) e [recálculo](https://github.com/Lucased22/planejador-estudos-ti/issues/14).
 
 ## Funcionalidades do MVP
 
@@ -55,6 +56,7 @@ planejador-estudos-ti/
 │   ├── modules/plans/         Planos, Plano ativo e Modelos de plano
 │   ├── modules/subjects/      Disciplinas e Tópicos
 │   ├── modules/scheduling/    Disponibilidade, Voltas, próximo Bloco e Previsão
+│   ├── modules/study-sessions/  Sessões de estudo e histórico
 │   ├── shared/                carga de dados e avisos reutilizados entre módulos
 │   ├── infrastructure/supabase/  cliente e repositórios; único lugar que fala com o Supabase
 │   ├── App.vue

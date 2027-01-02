@@ -65,6 +65,12 @@ const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
+      path: '/planos/:id/sessoes',
+      name: 'sessions',
+      component: () => import('@/modules/study-sessions/views/SessionsView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
       path: '/planos/:id/editar',
       name: 'edit-plan',
       component: PlanFormView,

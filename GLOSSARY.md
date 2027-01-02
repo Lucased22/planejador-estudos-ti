@@ -63,7 +63,7 @@ Arquivo JSON com todos os dados do usuário, inclusive sessões e revisões, usa
 _Avoid_: Backup, export, modelo
 
 **Sessão de estudo**:
-Tempo realmente estudado, com tipo, data e tópico. Nunca é inferida a partir de um bloco.
+Tempo realmente estudado, com tipo, data, disciplina e tópico opcional. Nunca é inferida a partir de um bloco.
 _Avoid_: Estudo, registro, atividade
 
 **Cronômetro**:

@@ -74,6 +74,13 @@ async function activate(plan: Plan): Promise<void> {
           >
             Ciclo
           </RouterLink>
+          <RouterLink
+            :to="`/planos/${plan.id}/sessoes`"
+            class="button button--secondary"
+            :aria-label="`Sessões de ${plan.name}`"
+          >
+            Sessões
+          </RouterLink>
           <button
             v-if="!plan.isActive"
             type="button"

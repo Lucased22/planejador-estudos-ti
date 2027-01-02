@@ -19,6 +19,8 @@ function parseCalendarDate(value: string): Date | null {
   return date;
 }
 
+export const isCalendarDate = (value: string) => parseCalendarDate(value) !== null;
+
 export function validatePlanInput(input: PlanInput): PlanValidation {
   const name = input.name.trim();
   const examDate = input.examDate || null;

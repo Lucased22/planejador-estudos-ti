@@ -72,8 +72,16 @@ function skip() {
           Volta {{ data.round.number }} ·
           {{ remaining === 1 ? 'falta 1 Bloco' : `faltam ${remaining} Blocos` }}
         </p>
-        <template v-if="remaining > 1">
+        <div class="actions-row">
+          <RouterLink
+            v-if="!saving"
+            :to="`/planos/${planId}/sessoes?bloco=${next.block.id}`"
+            class="button button--primary"
+          >
+            Registrar Sessão
+          </RouterLink>
           <button
+            v-if="remaining > 1"
             type="button"
             class="button button--secondary"
             :aria-disabled="saving"
@@ -81,6 +89,8 @@ function skip() {
           >
             Pular Bloco
           </button>
+        </div>
+        <template v-if="remaining > 1">
           <details class="subject-card__topics">
             <summary>Reordenar Blocos</summary>
             <BlockOrderList

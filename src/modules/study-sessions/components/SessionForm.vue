@@ -1,0 +1,326 @@
+<script setup lang="ts">
+import { computed, onMounted, reactive, ref, watch } from 'vue';
+import { getSessionService } from '@/infrastructure/supabase';
+import type { CalendarDate } from '@/modules/plans/types';
+import type { NextBlock } from '@/modules/scheduling/services/block-rules';
+import type { Subject } from '@/modules/subjects/types';
+import ErrorAlert from '@/shared/ErrorAlert.vue';
+import { errorMessage, type SaveFailure } from '@/shared/useRemoteData';
+import {
+  MAX_QUESTIONS,
+  MAX_SESSION_MINUTES,
+  SESSION_TYPE_LABELS,
+  remainingMinutes,
+  validateSession,
+  type SessionErrors,
+} from '../services/session-rules';
+import {
+  BlockChangedError,
+  SessionPlanUnavailableError,
+  SessionValidationError,
+} from '../services/session-service';
+import type { BlockLink, SessionInput, SessionType } from '../types';
+
+const props = defineProps<{
+  planId: string;
+  subjects: Subject[];
+  next: NextBlock | null;
+  linkBlockId: string | null;
+  currentDay: () => CalendarDate;
+}>();
+const emit = defineEmits<{ saved: []; cancel: []; stale: [] }>();
+
+const sessionId = crypto.randomUUID();
+// O Bloco fica fixo enquanto o formulário está aberto, para detectar mudanças remotas.
+const target = ref<NextBlock | null>(props.next);
+const linked = ref(target.value !== null && target.value.block.id === props.linkBlockId);
+const today = ref(props.currentDay());
+const remainder = ref<'keep' | 'close' | ''>('');
+const remainderError = ref(false);
+
+type Field = number | '';
+const form = reactive({
+  subjectId: '',
+  topicId: '',
+  type: 'theory' as SessionType,
+  date: today.value,
+  minutes: '' as Field,
+  answered: '' as Field,
+  correct: '' as Field,
+});
+const errors = ref<SessionErrors>({});
+const saving = ref(false);
+const failure = ref<SaveFailure | null>(
+  props.linkBlockId && !linked.value
+    ? { message: 'O Ciclo mudou desde que você viu esse Bloco. Confira antes de registrar.' }
+    : null,
+);
+const attempted = ref(false);
+// Depois de uma falha a Sessão pode ter sido gravada; só a mesma gravação pode ser repetida.
+const locked = computed(() => saving.value || attempted.value);
+const formElement = ref<HTMLFormElement | null>(null);
+let refreshing = false;
+
+const subject = computed(() => props.subjects.find((s) => s.id === form.subjectId));
+const toNumber = (value: Field) => (value === '' ? null : value);
+const remaining = computed(() =>
+  linked.value && target.value
+    ? remainingMinutes(target.value.block.minutes, toNumber(form.minutes) ?? 0)
+    : 0,
+);
+
+function applyTarget() {
+  if (!linked.value || !target.value) return;
+  form.subjectId = target.value.block.subjectId;
+  form.topicId = target.value.topic?.id ?? '';
+  form.type = target.value.type;
+}
+applyTarget();
+watch(linked, applyTarget);
+watch(props.currentDay, (day) => {
+  if (locked.value) return;
+  if (form.date === today.value) form.date = day;
+  today.value = day;
+});
+onMounted(() => formElement.value?.querySelector<HTMLElement>('input, select')?.focus());
+
+watch(
+  () => props.next,
+  (latest) => {
+    if (locked.value || (linked.value && !refreshing)) return;
+    if (refreshing) {
+      form.minutes = '';
+      remainder.value = '';
+    }
+    refreshing = false;
+    target.value = latest;
+    linked.value = linked.value && latest !== null;
+    applyTarget();
+  },
+);
+
+function changeSubject() {
+  form.topicId = '';
+}
+
+async function save(input: SessionInput, block: BlockLink | null): Promise<void> {
+  if (saving.value) return;
+  saving.value = true;
+  attempted.value = true;
+  failure.value = null;
+  try {
+    await getSessionService().record(sessionId, props.planId, input, block, today.value);
+    emit('saved');
+  } catch (err) {
+    const message = errorMessage(err, 'Não foi possível registrar a Sessão.');
+    if (err instanceof BlockChangedError) {
+      attempted.value = false;
+      refreshing = true;
+      failure.value = { message };
+      emit('stale');
+    } else if (err instanceof SessionPlanUnavailableError || err instanceof SessionValidationError) {
+      attempted.value = false;
+      failure.value = { message };
+    } else {
+      failure.value = {
+        message: `${message} Tente novamente para confirmar sem duplicar a Sessão.`,
+        retry: () => save(input, block),
+      };
+    }
+  } finally {
+    saving.value = false;
+  }
+}
+
+function submit() {
+  if (locked.value) return;
+  failure.value = null;
+  today.value = props.currentDay();
+  const result = validateSession(
+    {
+      subjectId: form.subjectId,
+      topicId: form.topicId || null,
+      type: form.type,
+      date: form.date,
+      minutes: toNumber(form.minutes) ?? Number.NaN,
+      answered: toNumber(form.answered),
+      correct: toNumber(form.correct),
+    },
+    today.value,
+  );
+  errors.value = result.valid ? {} : result.errors;
+  remainderError.value = remaining.value > 0 && !remainder.value;
+  if (!result.valid || remainderError.value) return;
+  const block =
+    linked.value && target.value
+      ? {
+          id: target.value.block.id,
+          version: target.value.block.version,
+          keepRemainder: remaining.value > 0 && remainder.value === 'keep',
+        }
+      : null;
+  void save(result.value, block);
+}
+
+const describe = (key: keyof SessionInput) => (errors.value[key] ? `sessao-${key}-erro` : undefined);
+</script>
+
+<template>
+  <form ref="formElement" class="form-stack subject-form" novalidate @submit.prevent="submit">
+    <fieldset class="scale form-stack" :disabled="locked">
+      <legend class="model-section__title">Registrar Sessão</legend>
+
+      <label v-if="target" class="session-check">
+        <input v-model="linked" type="checkbox" />
+        <span>
+          Vincular ao próximo Bloco: {{ target.subjectName }} ({{ target.block.minutes }} min)
+        </span>
+      </label>
+
+      <div class="field">
+        <label for="sessao-disciplina" class="field__label">Disciplina</label>
+        <select
+          id="sessao-disciplina"
+          v-model="form.subjectId"
+          class="select"
+          :disabled="linked"
+          :aria-invalid="Boolean(errors.subjectId)"
+          :aria-describedby="describe('subjectId')"
+          @change="changeSubject"
+        >
+          <option value="" disabled>Escolha uma Disciplina</option>
+          <option v-for="item in subjects" :key="item.id" :value="item.id">
+            {{ item.name }}{{ item.isActive ? '' : ' (inativa)' }}
+          </option>
+        </select>
+        <p v-if="errors.subjectId" id="sessao-subjectId-erro" class="field__error" role="alert">
+          {{ errors.subjectId }}
+        </p>
+      </div>
+
+      <div class="field">
+        <label for="sessao-topico" class="field__label">Tópico (opcional)</label>
+        <select id="sessao-topico" v-model="form.topicId" class="select">
+          <option value="">Sem Tópico</option>
+          <option v-for="topic in subject?.topics ?? []" :key="topic.id" :value="topic.id">
+            {{ topic.name }}
+          </option>
+        </select>
+      </div>
+
+      <div class="cycle-grid cycle-grid--wide">
+        <div class="field">
+          <label for="sessao-tipo" class="field__label">Tipo</label>
+          <select id="sessao-tipo" v-model="form.type" class="select">
+            <option v-for="(label, value) in SESSION_TYPE_LABELS" :key="value" :value="value">
+              {{ label }}
+            </option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="sessao-data" class="field__label">Data</label>
+          <input
+            id="sessao-data"
+            v-model="form.date"
+            type="date"
+            class="input"
+            :max="today"
+            :aria-invalid="Boolean(errors.date)"
+            :aria-describedby="describe('date')"
+            @focus="today = currentDay()"
+          />
+          <p v-if="errors.date" id="sessao-date-erro" class="field__error" role="alert">
+            {{ errors.date }}
+          </p>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="sessao-minutos" class="field__label">Tempo estudado (min)</label>
+        <input
+          id="sessao-minutos"
+          v-model="form.minutes"
+          type="number"
+          inputmode="numeric"
+          min="1"
+          :max="MAX_SESSION_MINUTES"
+          class="input"
+          :aria-invalid="Boolean(errors.minutes)"
+          :aria-describedby="describe('minutes')"
+        />
+        <p v-if="errors.minutes" id="sessao-minutes-erro" class="field__error" role="alert">
+          {{ errors.minutes }}
+        </p>
+      </div>
+
+      <fieldset v-if="remaining > 0" class="scale">
+        <legend class="field__label">Faltaram {{ remaining }} min do Bloco. O que fazer?</legend>
+        <div class="scale__options">
+          <label class="scale__option">
+            <input v-model="remainder" type="radio" name="restante" value="keep" />
+            Manter {{ remaining }} min como próximo Bloco
+          </label>
+          <label class="scale__option">
+            <input v-model="remainder" type="radio" name="restante" value="close" />
+            Encerrar o Bloco
+          </label>
+        </div>
+        <p v-if="remainderError && !remainder" class="field__error" role="alert">
+          Escolha o que fazer com o restante do Bloco.
+        </p>
+      </fieldset>
+
+      <div class="cycle-grid cycle-grid--wide">
+        <div class="field">
+          <label for="sessao-respondidas" class="field__label">Questões respondidas (opcional)</label>
+          <input
+            id="sessao-respondidas"
+            v-model="form.answered"
+            type="number"
+            inputmode="numeric"
+            min="1"
+            :max="MAX_QUESTIONS"
+            class="input"
+            :aria-invalid="Boolean(errors.answered)"
+            :aria-describedby="describe('answered')"
+          />
+          <p v-if="errors.answered" id="sessao-answered-erro" class="field__error" role="alert">
+            {{ errors.answered }}
+          </p>
+        </div>
+        <div class="field">
+          <label for="sessao-corretas" class="field__label">Questões corretas</label>
+          <input
+            id="sessao-corretas"
+            v-model="form.correct"
+            type="number"
+            inputmode="numeric"
+            min="0"
+            :max="form.answered || MAX_QUESTIONS"
+            class="input"
+            :aria-invalid="Boolean(errors.correct)"
+            :aria-describedby="describe('correct')"
+          />
+          <p v-if="errors.correct" id="sessao-correct-erro" class="field__error" role="alert">
+            {{ errors.correct }}
+          </p>
+        </div>
+      </div>
+    </fieldset>
+
+    <div>
+      <ErrorAlert v-if="failure" :message="failure.message" :retry="failure.retry" />
+      <div v-if="saving" class="alert plans-feedback subject-feedback__saving" role="status">
+        Salvando...
+      </div>
+      <div class="actions-row">
+        <button v-if="!attempted" type="submit" class="button button--primary">
+          Salvar Sessão
+        </button>
+        <button v-if="!saving" type="button" class="button button--secondary" @click="emit('cancel')">
+          {{ attempted ? 'Fechar e ver histórico' : 'Cancelar' }}
+        </button>
+      </div>
+    </div>
+  </form>
+</template>

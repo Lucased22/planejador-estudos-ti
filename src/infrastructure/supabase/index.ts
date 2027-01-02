@@ -11,6 +11,11 @@ import {
   type SchedulingService,
 } from '@/modules/scheduling/services/scheduling-service';
 import { createSupabaseSchedulingRepository } from './scheduling-repository';
+import {
+  createSessionService,
+  type SessionService,
+} from '@/modules/study-sessions/services/session-service';
+import { createSupabaseSessionRepository } from './session-repository';
 import { getSupabaseClient } from './client';
 import { createSupabaseAuthRepository } from './auth-repository';
 import { createSupabaseProfileRepository } from './profile-repository';
@@ -34,6 +39,16 @@ export function getSchedulingService(): SchedulingService {
     getSubjectService(),
   );
   return cachedSchedulingService;
+}
+
+let cachedSessionService: SessionService | null = null;
+
+export function getSessionService(): SessionService {
+  cachedSessionService ??= createSessionService(
+    createSupabaseSessionRepository(getSupabaseClient()),
+    getSchedulingService(),
+  );
+  return cachedSessionService;
 }
 
 export function getPlanService(): PlanService {
