@@ -6,7 +6,10 @@ import type { Subject } from '@/modules/subjects/types';
 import ErrorAlert from '@/shared/ErrorAlert.vue';
 import LoadState from '@/shared/LoadState.vue';
 import { errorMessage, useRemoteData, type SaveFailure } from '@/shared/useRemoteData';
+import BlockOrderList from '../components/BlockOrderList.vue';
 import CycleRoundList from '../components/CycleRoundList.vue';
+import { useBlockOrder } from '../composables/useBlockOrder';
+import { ROUND_BLOCKED, isRoundFinished } from '../services/block-rules';
 import {
   BLOCK_LIMITS,
   DAY_LIMITS,
@@ -45,13 +48,15 @@ const { data, loaded, loadError, reload } = useRemoteData<PageData>(
     if (!plan) return empty;
     const [subjects, schedule] = await Promise.all([
       getSubjectService().listByPlan(planId),
-      getSchedulingService().load(planId),
+      getSchedulingService().loadCurrent(planId),
     ]);
     return { planName: plan.name, subjects, ...schedule };
   },
   empty,
   'Não foi possível carregar a Disponibilidade e o Ciclo.',
 );
+
+const order = useBlockOrder(() => planId, reload);
 
 type Field = number | '';
 const form = reactive<{ minutes: Field[]; blockMinutes: Field; reviewMinutes: Field }>(
@@ -294,7 +299,19 @@ function submit(generate: boolean) {
           <h2 id="titulo-volta" ref="roundHeading" class="model-section__title" tabindex="-1">
             Volta {{ data.round.number }}
           </h2>
-          <CycleRoundList :blocks="data.round.blocks" :subjects="data.subjects" />
+          <CycleRoundList :blocks="data.round.blocks" :subjects="data.subjects" hide-order />
+          <p v-if="isRoundFinished(data.round)" class="field__warning">
+            Esta Volta terminou. {{ ROUND_BLOCKED }}
+          </p>
+          <details v-else class="subject-card__topics">
+            <summary>Ver e reordenar Blocos pendentes</summary>
+            <BlockOrderList
+              allow-skip
+              :order="order"
+              :round="data.round"
+              :subjects="data.subjects"
+            />
+          </details>
         </section>
         <section v-else-if="proposal?.ok" class="model-section" aria-labelledby="titulo-previa-volta">
           <h2 id="titulo-previa-volta" class="model-section__title">Prévia da Volta</h2>

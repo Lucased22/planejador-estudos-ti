@@ -4,7 +4,7 @@ import type { Subject } from '@/modules/subjects/types';
 import { formatMinutes, priorityOf } from '../services/cycle-rules';
 import type { PlannedBlock } from '../types';
 
-const props = defineProps<{ blocks: PlannedBlock[]; subjects: Subject[]; showPriority?: boolean }>();
+const props = defineProps<{ blocks: PlannedBlock[]; subjects: Subject[]; showPriority?: boolean; hideOrder?: boolean }>();
 
 const names = computed(() => new Map(props.subjects.map((s) => [s.id, s.name])));
 const total = computed(() => props.blocks.reduce((sum, block) => sum + block.minutes, 0));
@@ -30,7 +30,7 @@ const plural = (count: number) => `${count} ${count === 1 ? 'Bloco' : 'Blocos'}`
       <strong>{{ plural(count) }}</strong>
     </li>
   </ul>
-  <details class="subject-card__topics">
+  <details v-if="!hideOrder" class="subject-card__topics">
     <summary>Ver ordem dos Blocos</summary>
     <ol class="topic-list cycle-order">
       <li v-for="(block, index) in blocks" :key="index">

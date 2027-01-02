@@ -192,7 +192,8 @@ summary:focus-visible {
   gap: 0.5rem;
 }
 
-.button:disabled {
+.button:disabled,
+.button[aria-disabled='true'] {
   opacity: 0.65;
   cursor: not-allowed;
 }
@@ -570,6 +571,21 @@ textarea.input {
 
 .cycle-share .plan-item__info {
   flex-basis: 10rem;
+}
+
+.next-block__subject,
+.next-block__topic {
+  margin: 0.25rem 0;
+  overflow-wrap: anywhere;
+}
+
+.next-block__subject {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.next-block__progress {
+  margin-bottom: 1rem;
 }
 
 .cycle-order {

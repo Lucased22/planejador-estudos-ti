@@ -7,6 +7,7 @@ const { plans, activePlan, loaded, loadError, reload } = usePlans();
 </script>
 
 <template>
+  <slot v-if="activePlan" name="before" :plan="activePlan" />
   <section class="card card--stacked" aria-labelledby="titulo-plano-ativo">
     <h2 id="titulo-plano-ativo" class="card__title">Plano ativo</h2>
     <LoadState :loaded="loaded" :error="loadError" @retry="reload" />

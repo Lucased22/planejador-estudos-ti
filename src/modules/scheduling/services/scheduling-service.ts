@@ -1,5 +1,6 @@
 import type { SubjectService } from '@/modules/subjects/services/subject-service';
-import type { AvailabilityInput, Schedule, SchedulingRepository } from '../types';
+import type { AvailabilityInput, BlockRef, Schedule, SchedulingRepository } from '../types';
+import { isRoundFinished } from './block-rules';
 import { generateRound, sameAvailability, toCycleSubjects, validateAvailability } from './cycle-rules';
 
 export class ScheduleValidationError extends Error {
@@ -25,6 +26,9 @@ export class ScheduleUnavailableError extends Error {
 
 export interface SchedulingService {
   load(planId: string): Promise<Schedule>;
+  /** Como `load`, mas gera a próxima Volta quando a atual terminou. */
+  loadCurrent(planId: string): Promise<Schedule>;
+  reorderBlocks(planId: string, roundNumber: number, order: BlockRef[]): Promise<void>;
   saveAvailability(
     planId: string,
     input: AvailabilityInput,
@@ -55,6 +59,30 @@ export function createSchedulingService(
 ): SchedulingService {
   return {
     load: (planId) => repository.load(planId),
+    loadCurrent: async (planId) => {
+      for (let attempt = 1; ; attempt++) {
+        const schedule = await repository.load(planId);
+        const { availability, round } = schedule;
+        if (!availability || !round || !isRoundFinished(round)) return schedule;
+        const active = toCycleSubjects(await subjects.listByPlan(planId));
+        const result = generateRound(active, availability.minutes, availability.blockMinutes);
+        if (!result.ok) return schedule;
+        try {
+          await repository.createRound(
+            planId,
+            round.number + 1,
+            availability.version,
+            result.blocks,
+          );
+          return await repository.load(planId);
+        } catch (err) {
+          if (!(err instanceof ScheduleConflictError)) throw err;
+          if (attempt >= 3) throw new Error('Não foi possível gerar a próxima Volta.');
+        }
+      }
+    },
+    reorderBlocks: (planId, roundNumber, order) =>
+      repository.reorderBlocks(planId, roundNumber, order),
     saveAvailability: async (planId, input, expectedVersion) =>
       repository.saveAvailability(planId, validated(input), expectedVersion),
     generateCycle: async (planId, input, expectedVersion) => {

@@ -23,6 +23,7 @@ interface CycleItemRow {
   subject_id: string;
   duration_minutes: number;
   status: BlockStatus;
+  version: number;
 }
 
 const COLUMNS = 'minutes, block_minutes, review_minutes, version';
@@ -64,7 +65,7 @@ export function createSupabaseSchedulingRepository(client: SupabaseClient): Sche
 
     const { data, error } = await client
       .from('cycle_items')
-      .select('id, subject_id, duration_minutes, status')
+      .select('id, subject_id, duration_minutes, status, version')
       .eq('plan_id', planId)
       .eq('round_number', last.data.round_number)
       .order('position')
@@ -77,6 +78,7 @@ export function createSupabaseSchedulingRepository(client: SupabaseClient): Sche
         subjectId: row.subject_id,
         minutes: row.duration_minutes,
         status: row.status,
+        version: row.version,
       })),
     };
   }
@@ -117,6 +119,18 @@ export function createSupabaseSchedulingRepository(client: SupabaseClient): Sche
       if (!current || current.version === expectedVersion) throw new ScheduleUnavailableError();
       // Repetição de uma gravação cuja resposta se perdeu.
       if (!sameAvailability(current, input)) throw new ScheduleConflictError();
+    },
+
+    async reorderBlocks(planId, roundNumber, order) {
+      const { error } = await client.rpc('reorder_cycle_items', {
+        p_plan_id: planId,
+        p_round_number: roundNumber,
+        p_items: order.map(({ id, version }) => ({ id, version })),
+      });
+      if (!error) return;
+      if (error.code === CONFLICT) throw new ScheduleConflictError();
+      if (error.code === NOT_FOUND) throw new ScheduleUnavailableError();
+      throw new Error('Não foi possível mudar a ordem dos Blocos.');
     },
 
     async createRound(planId, roundNumber, availabilityVersion, blocks) {

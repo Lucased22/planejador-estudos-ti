@@ -19,7 +19,10 @@ export type BlockStatus = 'pending' | 'completed';
 export interface CycleBlock extends PlannedBlock {
   id: string;
   status: BlockStatus;
+  version: number;
 }
+
+export type BlockRef = Pick<CycleBlock, 'id' | 'version'>;
 
 export interface CycleRound {
   number: number;
@@ -45,4 +48,6 @@ export interface SchedulingRepository {
     availabilityVersion: number,
     blocks: PlannedBlock[],
   ): Promise<void>;
+  /** `order` traz todos os Blocos pendentes da Volta, com as versões lidas. */
+  reorderBlocks(planId: string, roundNumber: number, order: BlockRef[]): Promise<void>;
 }

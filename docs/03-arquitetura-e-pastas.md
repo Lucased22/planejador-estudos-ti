@@ -4,7 +4,7 @@
 
 Aplicação única com módulos por funcionalidade. A interface chama serviços de aplicação, que utilizam repositórios para persistência. Regras puras de planejamento ficam independentes de Vue e do fornecedor de banco.
 
-O código atual cobre `auth` (conta, sessão e perfil com fuso horário), `plans` (criação, edição e ativação de Planos e criação por Modelo de plano embutido ou importado), `subjects` (Disciplinas e Tópicos), `scheduling` (Disponibilidade e geração da Volta), o roteamento e o cliente Supabase. Os demais módulos entram quando houver arquivo para eles.
+O código atual cobre `auth` (conta, sessão e perfil com fuso horário), `plans` (criação, edição e ativação de Planos e criação por Modelo de plano embutido ou importado), `subjects` (Disciplinas e Tópicos), `scheduling` (Disponibilidade, Voltas e próximo Bloco), o roteamento e o cliente Supabase. Os demais módulos entram quando houver arquivo para eles.
 
 ## Estrutura atual
 
@@ -70,7 +70,7 @@ Cada módulo pode conter views, components, services, repositories e types confo
 - subjects — disciplina do plano, com nome único no plano, peso, dificuldade, indicação de ativa, ordem de cadastro e versão.
 - topics — tópicos da disciplina, em ordem, com estado (pendente, concluído ou dispensado) e versão.
 - weekly_availability — uma linha por plano, com os minutos de cada dia da semana (segunda a domingo), as durações de bloco e de revisão e a versão.
-- cycle_items — número da volta, ordem, duração, estado (pendente ou concluído) e referência à disciplina. Gravados pela função `create_cycle_round`. O tópico é sugerido ao abrir o bloco e registrado na sessão.
+- cycle_items — número da volta, ordem, duração, estado (pendente ou concluído) e referência à disciplina. Gravados pela função `create_cycle_round` e reordenados por `reorder_cycle_items`. O tópico é sugerido ao abrir o bloco e registrado na sessão.
 - study_sessions — tempo real, tipo, data, tópico, bloco opcional e contagens opcionais.
 - reviews — tópico, sessão de origem, intervalo, vencimento e estado.
 - timer_state — estado do cronômetro ativo por usuário.
@@ -88,6 +88,7 @@ Identificadores de usuários são associados às contas do serviço de autentica
 ## Testes prioritários
 
 - Distribuição com capacidade zero, pesos distintos e disponibilidade reduzida; coberto em `tests/unit/cycle-rules.spec.ts` e `tests/integration/scheduling.spec.ts`.
+- Próximo bloco, pulo, reordenação e geração da volta seguinte; coberto em `tests/unit/block-rules.spec.ts` e `tests/integration/scheduling.spec.ts`.
 - Sessão parcial com manutenção ou encerramento do restante.
 - Revisão sem duplicação após repetição da gravação.
 - Reorganização sem alteração do histórico.
