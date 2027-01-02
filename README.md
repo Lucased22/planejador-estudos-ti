@@ -135,6 +135,7 @@ npm run lint              # ESLint e verificação de tipos
 npm run test              # testes unitários
 npm run test:integration  # RLS e persistência; precisa do Supabase local e de .env.local
 npm run build             # gera dist/
+npm run check:secrets     # procura segredos em dist/
 npm run preview           # serve o build localmente
 ```
 
@@ -150,6 +151,7 @@ Os testes de integração são pulados quando `VITE_SUPABASE_ANON_KEY` não est�
 | `docs/modelo-de-plano.md` | JSON de importação e prompt para LLM externa |
 | `docs/editais/anpd-2026-cargo-4.md` | Modelo embutido da ANPD 2026, Cargo 4 |
 | `docs/editais/catalogo-modelos-ti.md` | Catálogo dos modelos embutidos (`RF14`) |
+| `docs/seguranca.md` | Matriz de acesso, CI e práticas de segurança |
 | `docs/adr/` | Escritas transacionais e importação sem IA no app |
 | `GLOSSARY.md` | Termos de domínio |
 | `AGENTS.md` | Convenções de código, testes e Git |
