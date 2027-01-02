@@ -26,6 +26,10 @@ import {
   type ReviewService,
 } from '@/modules/reviews/services/review-service';
 import { createSupabaseReviewRepository } from './review-repository';
+import {
+  createDashboardService,
+  type DashboardService,
+} from '@/modules/dashboard/services/dashboard-service';
 import { getSupabaseClient } from './client';
 import { createSupabaseAuthRepository } from './auth-repository';
 import { createSupabaseProfileRepository } from './profile-repository';
@@ -80,6 +84,19 @@ export function getReviewService(): ReviewService {
     getSchedulingService(),
   );
   return cachedReviewService;
+}
+
+let cachedDashboardService: DashboardService | null = null;
+
+export function getDashboardService(): DashboardService {
+  cachedDashboardService ??= createDashboardService({
+    plans: getPlanService(),
+    subjects: getSubjectService(),
+    sessions: getSessionService(),
+    reviews: getReviewService(),
+    schedule: getSchedulingService(),
+  });
+  return cachedDashboardService;
 }
 
 export function getPlanService(): PlanService {

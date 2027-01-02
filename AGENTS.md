@@ -1,6 +1,6 @@
 # AGENTS.md — Planejador de Estudos TI
 
-Aplicação web pessoal para planejar e acompanhar estudos para concursos de TI, acessível pelo mesmo usuário em vários dispositivos. A especificação do MVP está fechada. O código já cobre o esqueleto Vue, o login com e-mail e senha, o perfil com fuso horário a criação, edição e ativação de Planos o cadastro de Disciplinas e Tópicos a criação de Planos por Modelo de plano e a Disponibilidade com a geração das Voltas, o próximo Bloco, a Previsão diária e o Cronômetro, o registro manual, a edição e a exclusão de Sessões, as Revisões, o recálculo do Ciclo, e o app está publicado em `https://planejador-estudos-ti.pages.dev`. As demais funcionalidades do MVP ainda serão implementadas. Visão geral para pessoas: `README.md`.
+Aplicação web pessoal para planejar e acompanhar estudos para concursos de TI, acessível pelo mesmo usuário em vários dispositivos. A especificação do MVP está fechada. O código já cobre o esqueleto Vue, o login com e-mail e senha, o perfil com fuso horário a criação, edição e ativação de Planos o cadastro de Disciplinas e Tópicos a criação de Planos por Modelo de plano e a Disponibilidade com a geração das Voltas, o próximo Bloco, a Previsão diária e o Cronômetro, o registro manual, a edição e a exclusão de Sessões, as Revisões, o recálculo do Ciclo, o Painel, e o app está publicado em `https://planejador-estudos-ti.pages.dev`. As demais funcionalidades do MVP ainda serão implementadas. Visão geral para pessoas: `README.md`.
 
 ## Fontes de verdade
 
@@ -18,7 +18,7 @@ Ao implementar algo ligado a um requisito ou regra, cite o identificador (`RF05`
 
 ## Stack
 
-- Vue 3 + TypeScript + Vite, Vue Router, Pinia, Chart.js (Chart.js entra com o painel).
+- Vue 3 + TypeScript + Vite, Vue Router, Pinia, Chart.js.
 - Supabase Free (PostgreSQL, Auth, API) via `@supabase/supabase-js`.
 - Vitest + Vue Test Utils.
 - Publicação estática no Cloudflare Pages Free (`*.pages.dev`).

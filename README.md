@@ -22,11 +22,12 @@ O projeto já tem código. O que funciona hoje:
 - medir o tempo do próximo Bloco com um Cronômetro retomável em outro dispositivo;
 - registrar Sessões de estudo manualmente, avançar o Ciclo, consultar o histórico e editar ou apagar Sessões;
 - recalcular os Blocos pendentes ao mudar a Prioridade de uma Disciplina ou ativá-la e desativá-la;
+- acompanhar no Painel o tempo da semana, a distribuição, o aproveitamento, as Revisões e a Sequência de estudos;
 - agendar Revisões ao concluir Tópicos, concluí-las, adiá-las ou dispensá-las;
 - isolar os dados de cada usuário no banco (RLS);
 - acessar o app publicado em [planejador-estudos-ti.pages.dev](https://planejador-estudos-ti.pages.dev).
 
-Ainda não implementado: Painel, arquivamento de Planos e exportação. A próxima fatia é o [Painel](https://github.com/Lucased22/planejador-estudos-ti/issues/15).
+Ainda não implementado: arquivamento de Planos e exportação. A próxima fatia é [arquivar e excluir Planos](https://github.com/Lucased22/planejador-estudos-ti/issues/16).
 
 ## Funcionalidades do MVP
 
@@ -61,6 +62,7 @@ planejador-estudos-ti/
 │   ├── modules/scheduling/    Disponibilidade, Voltas, próximo Bloco e Previsão
 │   ├── modules/study-sessions/  Sessões de estudo e histórico
 │   ├── modules/reviews/       Revisões
+│   ├── modules/dashboard/     Painel
 │   ├── shared/                carga de dados e avisos reutilizados entre módulos
 │   ├── infrastructure/supabase/  cliente e repositórios; único lugar que fala com o Supabase
 │   ├── App.vue
@@ -77,7 +79,7 @@ planejador-estudos-ti/
 └── README.md
 ```
 
-O módulo `dashboard` entra em `src/modules/` quando for implementado. Detalhes em `docs/03-arquitetura-e-pastas.md`.
+Detalhes em `docs/03-arquitetura-e-pastas.md`.
 
 Fluxo do código: página ou componente → serviço de aplicação → repositório → Supabase. Componentes Vue não chamam o cliente Supabase diretamente.
 
@@ -87,7 +89,7 @@ Fluxo do código: página ou componente → serviço de aplicação → reposit�
 - Supabase Free (PostgreSQL, Auth e API)
 - Vitest e Vue Test Utils
 - Cloudflare Pages Free para a publicação estática
-- Chart.js quando o Painel for implementado
+- Chart.js
 - Node.js LTS e npm
 
 ## Como rodar

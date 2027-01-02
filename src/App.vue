@@ -35,6 +35,7 @@ async function handleSignOut() {
       <RouterLink to="/" class="app-brand">Planejador de Estudos TI</RouterLink>
       <nav class="app-nav" aria-label="Navegação principal">
         <RouterLink to="/" class="app-nav__link">Início</RouterLink>
+        <RouterLink to="/painel" class="app-nav__link">Painel</RouterLink>
         <RouterLink
           to="/planos"
           class="app-nav__link"

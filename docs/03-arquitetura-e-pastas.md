@@ -4,7 +4,7 @@
 
 Aplicação única com módulos por funcionalidade. A interface chama serviços de aplicação, que utilizam repositórios para persistência. Regras puras de planejamento ficam independentes de Vue e do fornecedor de banco.
 
-O código atual cobre `auth` (conta, sessão e perfil com fuso horário), `plans` (criação, edição e ativação de Planos e criação por Modelo de plano embutido ou importado), `subjects` (Disciplinas e Tópicos), `scheduling` (Disponibilidade, Voltas, próximo Bloco, Previsão e recálculo), `study-sessions` (Cronômetro, registro manual, histórico, edição e exclusão), `reviews` (agendamento e acompanhamento de Revisões), o roteamento e o cliente Supabase. O módulo `dashboard` entra quando houver arquivo para ele.
+O código atual cobre `auth` (conta, sessão e perfil com fuso horário), `plans` (criação, edição e ativação de Planos e criação por Modelo de plano embutido ou importado), `subjects` (Disciplinas e Tópicos), `scheduling` (Disponibilidade, Voltas, próximo Bloco, Previsão e recálculo), `study-sessions` (Cronômetro, registro manual, histórico, edição e exclusão), `reviews` (agendamento e acompanhamento de Revisões), `dashboard` (Painel), o roteamento e o cliente Supabase.
 
 ## Estrutura atual
 
@@ -29,7 +29,8 @@ planejador-estudos-ti/
 │   │   ├── subjects/
 │   │   ├── scheduling/
 │   │   ├── study-sessions/
-│   │   └── reviews/
+│   │   ├── reviews/
+│   │   └── dashboard/
 │   ├── shared/
 │   ├── infrastructure/
 │   │   └── supabase/
@@ -50,7 +51,7 @@ planejador-estudos-ti/
 └── README.md
 ~~~
 
-Pasta prevista para o restante do MVP, criada sob demanda em `src/modules/`: `dashboard`. `src/shared/` guarda apenas o que já é reutilizado entre módulos.
+`src/shared/` guarda apenas o que já é reutilizado entre módulos.
 
 ## Organização interna
 
@@ -99,6 +100,7 @@ Identificadores de usuários são associados às contas do serviço de autentica
 - Revisão sem duplicação após repetição da gravação, adiamento e reabertura; coberto em `tests/unit/review-rules.spec.ts` e `tests/integration/reviews.spec.ts`.
 - Edição, exclusão e conflito de versão de sessões sem alterar o bloco; coberto em `tests/integration/study-sessions.spec.ts`.
 - Reorganização sem alteração do histórico; reordenação coberta em `tests/integration/study-sessions.spec.ts` e recálculo em `tests/unit/recalculation.spec.ts` e `tests/integration/recalculation.spec.ts`.
+- Indicadores do painel: semana no fuso do usuário, aproveitamento sem dados, sequência de estudos e tempo realizado; coberto em `tests/unit/dashboard-metrics.spec.ts` e `tests/integration/dashboard.spec.ts`.
 - Isolamento de perfil entre dois usuários (RLS); já coberto em `tests/integration/profile-rls.spec.ts`.
 - Criação idempotente, Plano ativo único, conflito de versão e isolamento de planos; coberto em `tests/integration/plans.spec.ts`.
 - Cadastro, estados, conflito de versão e isolamento de disciplinas e tópicos; coberto em `tests/integration/subjects.spec.ts`.

@@ -19,7 +19,7 @@ Neon também oferece PostgreSQL gratuito e é uma alternativa viável. A escolha
 | Estado | Pinia | Sessão e estado compartilhado de interface |
 | Dados | Supabase JS e PostgreSQL | Persistência central e consultas |
 | Identificação | Supabase Auth | Conta pessoal e acesso entre dispositivos |
-| Gráficos | Chart.js | Indicadores simples; entra com o painel |
+| Gráficos | Chart.js | Indicadores simples, carregados só com o painel |
 | Testes | Vitest e Vue Test Utils | Regras e componentes |
 | Hospedagem | Cloudflare Pages Free | Publicação estática com endereço fornecido |
 
